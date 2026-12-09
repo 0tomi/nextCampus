@@ -21,7 +21,7 @@ export function AnimateIn({
 
   return (
     <div
-      className={cn('animate-in', className)}
+      className={cn('enter-rise', className)}
       style={animationStyle}
       {...props}
     >

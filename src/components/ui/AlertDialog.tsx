@@ -70,7 +70,7 @@ export function AlertDialog({
       dialog.removeEventListener('click', closeFromBackdrop)
       if (dialog.open) dialog.close()
     }
-  }, [open])
+  }, [open, mounted])
 
   // Lock scroll while open. Native <dialog> owns focus trapping and Escape.
   useEffect(() => {
@@ -82,7 +82,7 @@ export function AlertDialog({
     }
   }, [open])
 
-  if (!open || !mounted) return null
+  if (!mounted) return null
 
 
   return createPortal(
@@ -91,7 +91,7 @@ export function AlertDialog({
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       className={cn(
-        'modal-dialog m-auto flex flex-col w-[calc(100%-2rem)] max-w-md border border-white/10 bg-surface-1 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.8)] backdrop:bg-black/80 backdrop:backdrop-blur-sm animate-in md:w-full',
+        'modal-dialog m-auto flex flex-col w-[calc(100%-2rem)] max-w-md border border-white/10 bg-surface-1 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.8)] backdrop:bg-black/80 backdrop:backdrop-blur-sm md:w-full',
         className,
       )}
     >
@@ -115,7 +115,7 @@ export function AlertDialog({
           type="button"
           disabled={confirmDisabled}
           onClick={onClose}
-          className="inline-flex justify-center border border-white/8 bg-surface-3 px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:border-white/15 hover:text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex justify-center border border-white/8 bg-surface-3 px-4 py-2 text-sm font-semibold text-white/80 transition-[color,border-color] duration-150 ease-out hover:border-white/15 hover:text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           {cancelText}
         </button>
@@ -124,7 +124,7 @@ export function AlertDialog({
           disabled={confirmDisabled}
           onClick={onConfirm}
           className={cn(
-            'inline-flex justify-center px-4 py-2 text-sm font-bold text-white transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+            'inline-flex justify-center px-4 py-2 text-sm font-bold text-white transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
             variant === 'destructive'
               ? 'bg-rose-600 hover:bg-rose-500'
               : 'bg-primary hover:bg-primary-light',

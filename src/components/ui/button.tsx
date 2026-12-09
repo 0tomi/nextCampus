@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 // los tokens semánticos de shadcn: son las clases exactas del repo para
 // garantizar cero cambio visual al migrar.
 const buttonVariants = cva(
-  'cursor-pointer transition-[transform,opacity,colors] duration-150 ease-out active:scale-[0.97] disabled:active:scale-100 motion-reduce:active:scale-100',
+  'cursor-pointer transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:active:scale-100 motion-reduce:active:scale-100',
   {
     variants: {
       variant: {

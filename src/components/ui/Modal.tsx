@@ -106,7 +106,7 @@ export function Modal({
           type="button"
           onClick={onClose}
           aria-label="Cerrar"
-          className="inline-flex size-8 items-center justify-center text-white/46 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer"
+          className="relative -mr-2 inline-flex size-8 items-center justify-center text-white/46 transition-colors duration-150 ease-out after:absolute after:-inset-1.5 after:content-[''] hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer"
         >
           <X className="size-4" />
         </button>
