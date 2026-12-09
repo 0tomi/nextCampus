@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { expect, it, vi } from 'vitest'
 
 const queries = vi.hoisted(() => ({ subject: vi.fn(), names: vi.fn(), list: vi.fn(), summaries: vi.fn(), fullBanks: vi.fn(), runner: vi.fn() }))
 vi.mock('@/lib/queries', () => ({ getSubjectQuizMeta: queries.subject, getUserNamesByAccountId: queries.names }))
@@ -23,8 +23,5 @@ it('configures the runner from summaries and resolves author names concurrently'
   renderToStaticMarkup(await pendingPage)
   expect(queries.runner).toHaveBeenCalledWith(expect.objectContaining({ bancos: [expect.objectContaining({ unidades: [{ nombre: 'Límites', totalPreguntas: 2 }], subidoPorNombre: 'Ana' })] }))
   expect(JSON.stringify(queries.runner.mock.calls)).not.toContain('private@example.com')
-})
-
-describe('quiz summary source', () => {
-  it('does not request full banks while rendering configuration', () => expect(queries.fullBanks).not.toHaveBeenCalled())
+  expect(queries.fullBanks).not.toHaveBeenCalled()
 })

@@ -242,7 +242,6 @@ describe('lean mobile and modal projections', () => {
     const before = Buffer.byteLength(JSON.stringify(legacy))
     const after = Buffer.byteLength(JSON.stringify(mobile))
     expect(after).toBeLessThan(before / 2)
-    console.info(`mobile fixture DTO bytes: ${before} -> ${after}`)
   })
   it('preserves null agendas and ID fallback for commission-only subjects', () => {
     const year = makeYear()
@@ -270,6 +269,5 @@ describe('shared year event projection', () => {
     const before = Buffer.byteLength(JSON.stringify({ overviewEvents: buildYearOverviewEvents(year.subjects), nextEvents: buildYearUpcomingEvents(year.subjects, '2026-06-04') }))
     const after = Buffer.byteLength(JSON.stringify({ events }))
     expect(after).toBeLessThan(before / 2)
-    console.info(`shared year event DTO bytes: ${before} -> ${after}`)
   })
 })

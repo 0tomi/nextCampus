@@ -289,3 +289,15 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
       }
   }
 }
+
+/**
+ * Orders questions for the results review: wrong or unanswered first, then
+ * correct ones, each group keeping its original order and position number.
+ */
+export function orderQuestionsForReview(preguntas: PublicQuestion[], resultados: Record<string, Resultado>) {
+  const questions = preguntas.map((question, index) => ({ question, index }))
+  return [
+    ...questions.filter(({ question }) => !resultados[question.id]?.correcta),
+    ...questions.filter(({ question }) => resultados[question.id]?.correcta),
+  ]
+}

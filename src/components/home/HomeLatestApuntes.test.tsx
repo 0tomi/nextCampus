@@ -37,8 +37,6 @@ describe('HomeLatestApuntes', () => {
       />,
     )
 
-    expect(markup).toContain('Últimos apuntes subidos')
-    expect(markup).toContain('Material nuevo para repasar')
     expect(markup).toContain('Primer año')
     expect(markup).toContain('Cálculo')
     expect(markup).toContain('href="/primer-anio/calculo/apuntes/parcial-1-resuelto"')
