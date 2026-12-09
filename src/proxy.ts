@@ -7,6 +7,20 @@ import {
   isSupabaseAuthCookie,
 } from '@/lib/supabase/auth-errors'
 import { apiRatelimit, loginRatelimit, getClientIp } from '@/lib/ratelimit'
+import { isUnknownCampusRoute } from '@/lib/route-catalog'
+import { loadRouteCatalog } from '@/lib/route-catalog.server'
+
+// Con Cache Components la página empieza a transmitirse antes de validar los
+// slugs, así que un año o materia inexistente se resuelve acá para devolver un
+// 404 real en lugar de un 200 con la pantalla de "no encontrada".
+async function isMissingCampusRoute(request: NextRequest): Promise<boolean> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false
+  const { pathname } = request.nextUrl
+  if (pathname === '/') return false
+
+  const catalog = await loadRouteCatalog()
+  return catalog !== null && isUnknownCampusRoute(pathname, catalog)
+}
 
 function clearSupabaseAuthCookies(request: NextRequest, response: NextResponse) {
   for (const cookie of request.cookies.getAll()) {
@@ -70,6 +84,14 @@ export async function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
   ].join('; ')
+
+  if (await isMissingCampusRoute(request)) {
+    const notFoundResponse = NextResponse.rewrite(new URL('/_not-found', request.url), {
+      status: 404,
+    })
+    notFoundResponse.headers.set('Content-Security-Policy', csp)
+    return notFoundResponse
+  }
 
   let response = NextResponse.next()
 

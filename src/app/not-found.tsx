@@ -1,4 +1,10 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { APP_NAME } from '@/lib/brand'
+
+export const metadata: Metadata = {
+  title: `Página no encontrada | ${APP_NAME}`,
+}
 
 export default function NotFound() {
   return (
@@ -14,7 +20,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-10 inline-flex cursor-pointer items-center gap-2 rounded border border-white/10 bg-surface-1 px-6 py-3 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+        className="mt-10 inline-flex cursor-pointer items-center gap-2 rounded border border-white/10 bg-surface-1 px-6 py-3 text-sm font-semibold text-white/80 transition-colors duration-150 ease-out hover:bg-white/10 hover:text-white"
       >
         Volver al inicio
       </Link>
