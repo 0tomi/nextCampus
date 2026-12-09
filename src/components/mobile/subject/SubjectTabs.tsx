@@ -1,7 +1,10 @@
 'use client'
 
 import {
+  useEffect,
   useId,
+  useRef,
+  useState,
   useSyncExternalStore,
   type KeyboardEvent,
   type ReactNode,
@@ -73,6 +76,7 @@ interface SubjectTabsProps {
   commissions: readonly CommissionOption[]
   focusApunteSlug?: string
   activeCommissionName?: string
+  hasQuiz?: boolean
 }
 
 const TABS: Array<{ key: TabKey; label: string; Icon: typeof CalendarDays }> = [
@@ -101,6 +105,31 @@ export function getAdjacentTabKey(current: TabKey, key: string): TabKey | null {
     default:
       return null
   }
+}
+
+/** Altura del header mobile fijo (3.5rem) para detectar cuándo las pestañas quedan pegadas. */
+const MOBILE_HEADER_OFFSET_PX = 56
+
+function useStuckSentinel() {
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return
+        setStuck(!entry.isIntersecting && entry.boundingClientRect.top < MOBILE_HEADER_OFFSET_PX)
+      },
+      { rootMargin: `-${MOBILE_HEADER_OFFSET_PX + 1}px 0px 0px 0px`, threshold: 0 },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [])
+
+  return { sentinelRef, stuck }
 }
 
 function subscribeToHash(callback: () => void) {
@@ -138,7 +167,9 @@ export function SubjectTabs({
   commissions,
   focusApunteSlug,
   activeCommissionName,
+  hasQuiz = true,
 }: SubjectTabsProps) {
+  const { sentinelRef, stuck } = useStuckSentinel()
   const rawHash = useSyncExternalStore(
     subscribeToHash,
     getHashSnapshot,
@@ -161,12 +192,18 @@ export function SubjectTabs({
     id: panelId(key),
     role: 'tabpanel' as const,
     'aria-labelledby': tabId(key),
+    style: { scrollMarginTop: 'calc(7.5rem + var(--spacing-safe-top))' },
   })
 
   const onSelect = (key: TabKey) => {
-    if (typeof window !== 'undefined') {
-      history.replaceState(null, '', `#${key}`)
-      window.dispatchEvent(new Event('hashchange'))
+    if (typeof window === 'undefined') return
+    history.replaceState(null, '', `#${key}`)
+    window.dispatchEvent(new Event('hashchange'))
+    // Si las pestañas ya quedaron pegadas arriba, llevamos el contenido a la vista.
+    if (stuck) {
+      requestAnimationFrame(() => {
+        document.getElementById(panelId(key))?.scrollIntoView({ block: 'start' })
+      })
     }
   }
 
@@ -180,11 +217,22 @@ export function SubjectTabs({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={desktopAgenda ? 'px-[18px] lg:hidden' : 'px-[18px]'}>
+      <div ref={sentinelRef} aria-hidden className={desktopAgenda ? 'h-px -mb-4 lg:hidden' : 'h-px -mb-4'} />
+      <div
+        data-stuck={stuck}
+        className={[
+          'group sticky top-[calc(3.5rem+var(--spacing-safe-top))] z-20 px-[18px] py-2 -my-2',
+          desktopAgenda ? 'lg:hidden' : '',
+        ].join(' ')}
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 border-b border-white/6 bg-surface-0/85 opacity-0 backdrop-blur-md transition-opacity duration-150 ease group-data-[stuck=true]:opacity-100"
+        />
         <div
           role="tablist"
           aria-label="Secciones de la materia"
-          className="flex p-1 rounded-[10px] bg-[#0f0f0f] gap-1"
+          className="relative flex p-1 rounded-[10px] bg-[#0f0f0f] gap-1"
         >
           {TABS.map(({ key, label, Icon }) => {
             const isActive = active === key
@@ -201,7 +249,7 @@ export function SubjectTabs({
                 onKeyDown={onTabKeyDown}
                 className={[
                   'flex-1 flex items-center justify-center gap-1.5 h-11 rounded-md',
-                  'text-xs font-bold cursor-pointer transition-colors',
+                  'text-xs font-bold cursor-pointer transition-colors duration-150 ease-out',
                   isActive
                     ? 'bg-[#1f1f1f] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]'
                     : 'text-white/50 hover:text-white/80',
@@ -247,6 +295,7 @@ export function SubjectTabs({
               yearSlug={yearSlug}
               yearColor={yearColor}
               yearId={yearId}
+              hasQuiz={hasQuiz}
             />
           </div>
           <section
@@ -294,6 +343,7 @@ export function SubjectTabs({
               yearSlug={yearSlug}
               yearColor={yearColor}
               yearId={yearId}
+              hasQuiz={hasQuiz}
             />
           )}
           {active === 'apuntes' && (

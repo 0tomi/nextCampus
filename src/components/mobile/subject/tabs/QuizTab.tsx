@@ -12,12 +12,14 @@ export function QuizTab({
   yearSlug,
   yearColor,
   yearId,
+  hasQuiz = true,
 }: {
   subjectSlug: string
   subjectName: string
   yearSlug: string
   yearColor?: string | null
   yearId: string
+  hasQuiz?: boolean
 }) {
   const colors = getYearColorClasses({ slug: yearSlug, color: yearColor })
   return (
@@ -32,17 +34,25 @@ export function QuizTab({
               Quiz de {subjectName}
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-white/55">
-              Practicá con bancos de preguntas en modo práctica (con explicaciones) o examen.
+              {hasQuiz
+                ? 'Practicá con bancos de preguntas en modo práctica (con explicaciones) o examen.'
+                : 'Todavía no hay preguntas para esta materia. Cuando se carguen, vas a poder practicar acá.'}
             </p>
           </div>
         </div>
-        <Link
-          href={buildSubjectQuizHref({ yearSlug, subjectSlug })}
-          className={['flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-gradient-to-r text-sm font-bold text-white', colors.badgeClassName].join(' ')}
-        >
-          Empezar quiz
-          <ArrowRight size={16} strokeWidth={2.5} />
-        </Link>
+        {hasQuiz ? (
+          <Link
+            href={buildSubjectQuizHref({ yearSlug, subjectSlug })}
+            className={['flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-gradient-to-r text-sm font-bold text-white transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100', colors.badgeClassName].join(' ')}
+          >
+            Empezar quiz
+            <ArrowRight size={16} strokeWidth={2.5} />
+          </Link>
+        ) : (
+          <span className="flex h-11 items-center justify-center rounded-md border border-white/10 text-xs font-bold uppercase tracking-[0.18em] text-white/52">
+            Próximamente
+          </span>
+        )}
 
         <AdminControls yearId={yearId} noWrapper>
           <button

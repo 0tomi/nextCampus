@@ -27,11 +27,11 @@ export function SubjectLinkButtons({
           className={
             variant === 'desktop'
               ? 'inline-flex cursor-pointer items-center gap-2 rounded border border-white/10 bg-surface-1 px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white'
-              : 'flex items-center justify-center gap-2 w-full h-11 rounded-md bg-white/[0.04] border border-white/10 text-sm font-bold text-white cursor-pointer hover:bg-white/10 transition-colors'
+              : 'inline-flex h-11 min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 text-[13px] font-bold text-white transition-colors duration-150 ease-out hover:bg-white/10'
           }
         >
-          <LinkFavicon url={link.url} className="size-5 rounded-sm" />
-          {link.label}
+          <LinkFavicon url={link.url} className="size-5 shrink-0 rounded-sm" />
+          <span className="truncate">{link.label}</span>
         </a>
       ))}
     </>

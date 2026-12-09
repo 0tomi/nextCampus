@@ -46,6 +46,7 @@ export function SubjectRoutePage({
   visibleEvents,
   periodos,
   agendaId,
+  hasQuiz,
   focusApunteSlug,
 }: SubjectRouteContext & { focusApunteSlug?: string }) {
   const colors = getYearColorClasses({
@@ -70,6 +71,7 @@ export function SubjectRoutePage({
         commissions={subject.commissions}
         events={toMobileEvents(visibleEvents)}
         periodos={periodos}
+        hasQuiz={hasQuiz}
         activeCommissionName={activeCommission?.nombre}
         tiposEvento={tiposEvento}
         desktop={{
@@ -77,7 +79,7 @@ export function SubjectRoutePage({
             <Sidebar
               eyebrow="Materia"
               title={subject.nombre}
-              items={getSubjectSidebarItems({ colors, subject, visibleEvents })}
+              items={getSubjectSidebarItems({ colors, hasQuiz, subject, visibleEvents })}
             />
           ),
           topbar: <SubjectTopbar subject={subject} />,
@@ -112,6 +114,7 @@ export function SubjectRoutePage({
         desktopQuiz={
           <SubjectQuizSection
             colors={colors}
+            hasQuiz={hasQuiz}
             quizHref={quizHref}
             subject={subject}
           />
@@ -147,10 +150,12 @@ export function SubjectRoutePage({
 
 function getSubjectSidebarItems({
   colors,
+  hasQuiz,
   subject,
   visibleEvents,
 }: {
   colors: YearColorClasses
+  hasQuiz: boolean
   subject: SubjectRouteContext['subject']
   visibleEvents: readonly VisibleEvent[]
 }) {
@@ -176,7 +181,7 @@ function getSubjectSidebarItems({
       href: '#quiz',
       label: 'Quiz',
       badge: <Sparkles className="size-4" />,
-      meta: 'Practicá',
+      meta: hasQuiz ? 'Practicá' : 'Próximamente',
       badgeClassName: 'from-violet-400 to-purple-500 text-white',
     },
     {
@@ -350,7 +355,7 @@ function SubjectResourceActions({
           className="group relative inline-flex size-9 cursor-pointer items-center justify-center rounded border border-white/10 bg-surface-1 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
         >
           <Pencil className="size-4" />
-          <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 scale-0 whitespace-nowrap rounded border border-white/5 bg-black/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white opacity-0 shadow-md transition-all group-hover:scale-100 group-hover:opacity-100">
+          <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 origin-bottom scale-[0.97] whitespace-nowrap rounded border border-white/5 bg-black/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white opacity-0 shadow-md transition-[opacity,scale] duration-150 ease-out group-hover:scale-100 group-hover:opacity-100">
             Editar materia
           </span>
         </AdminTriggerButton>
@@ -361,13 +366,47 @@ function SubjectResourceActions({
 
 function SubjectQuizSection({
   colors,
+  hasQuiz,
   quizHref,
   subject,
 }: {
   colors: YearColorClasses
+  hasQuiz: boolean
   quizHref: string
   subject: SubjectRouteContext['subject']
 }) {
+  const content = (
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-4">
+        <span
+          className={`inline-flex size-12 shrink-0 items-center justify-center bg-gradient-to-r ${colors.progressClassName}`}
+        >
+          <Sparkles className="size-5" />
+        </span>
+        <div>
+          <h3 className="text-xl font-black tracking-tight text-white">
+            Quiz de {subject.nombre}
+          </h3>
+          <p className="mt-2 max-w-md text-sm leading-6 text-white/58">
+            {hasQuiz
+              ? 'Elegí uno o varios bancos de preguntas y practicá en modo práctica (con explicaciones) o examen.'
+              : 'Todavía no hay preguntas para esta materia. Cuando se carguen, vas a poder practicar acá.'}
+          </p>
+        </div>
+      </div>
+      {hasQuiz ? (
+        <span className="inline-flex shrink-0 cursor-pointer items-center gap-2 self-start bg-primary px-5 py-3 text-sm font-bold text-white transition-colors group-hover:bg-primary-light">
+          Empezar quiz
+          <ArrowRight className="size-4" />
+        </span>
+      ) : (
+        <span className="inline-flex shrink-0 items-center self-start border border-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/52">
+          Próximamente
+        </span>
+      )}
+    </div>
+  )
+
   return (
     <section id="quiz" className="space-y-4">
       <SubjectSectionTitle
@@ -377,33 +416,16 @@ function SubjectQuizSection({
         title="Poné a prueba lo que sabés"
         yearId={subject.year.id}
       />
-      <Link
-        href={quizHref}
-        className="group block cursor-pointer border border-white/5 bg-surface-1 p-6 transition-colors duration-150 hover:border-white/15 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70 sm:p-8"
-      >
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-4">
-            <span
-              className={`inline-flex size-12 shrink-0 items-center justify-center bg-gradient-to-r ${colors.progressClassName}`}
-            >
-              <Sparkles className="size-5" />
-            </span>
-            <div>
-              <h3 className="text-xl font-black tracking-tight text-white">
-                Quiz de {subject.nombre}
-              </h3>
-              <p className="mt-2 max-w-md text-sm leading-6 text-white/58">
-                Elegí uno o varios bancos de preguntas y practicá en modo
-                práctica (con explicaciones) o examen.
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex shrink-0 cursor-pointer items-center gap-2 self-start bg-primary px-5 py-3 text-sm font-bold text-white transition-colors group-hover:bg-primary-light">
-            Empezar quiz
-            <ArrowRight className="size-4" />
-          </span>
-        </div>
-      </Link>
+      {hasQuiz ? (
+        <Link
+          href={quizHref}
+          className="group block cursor-pointer border border-white/5 bg-surface-1 p-6 transition-colors duration-150 hover:border-white/15 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70 sm:p-8"
+        >
+          {content}
+        </Link>
+      ) : (
+        <div className="border border-white/5 bg-surface-1 p-6 sm:p-8">{content}</div>
+      )}
     </section>
   )
 }
