@@ -83,6 +83,16 @@ const inlineMarkdownComponents: Components = {
 
 const markdownPlugins = [remarkGfm]
 
+// En modo inline no hay listas, títulos ni citas: se escapa el marcador de
+// bloque al inicio de cada línea para que "1. Etapa" o "- Opción" se lean tal
+// cual sin perder el formato en línea.
+const ORDERED_LIST_MARKER = /^(\s{0,3})(\d{1,9})([.)])(?=\s|$)/gm
+const BLOCK_MARKER = /^(\s{0,3})(>|#{1,6}(?=\s|$)|[-+*](?=\s|$))/gm
+
+export function escapeInlineBlockMarkers(content: string): string {
+  return content.replace(ORDERED_LIST_MARKER, '$1$2\\$3').replace(BLOCK_MARKER, '$1\\$2')
+}
+
 export const SafeMarkdown = React.memo(function SafeMarkdown({
   content,
   className,
@@ -102,7 +112,7 @@ export const SafeMarkdown = React.memo(function SafeMarkdown({
           unwrapDisallowed
           components={inlineMarkdownComponents}
         >
-          {content}
+          {escapeInlineBlockMarkers(content)}
         </Markdown>
       </span>
     )
