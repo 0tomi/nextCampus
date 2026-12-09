@@ -38,22 +38,20 @@ export function HomeDesktop({
         sidebar={
           <HomeSidebar initialPrefs={initialPrefs} years={career.years} />
         }
-        headerOverlay={
-          <div className="absolute bottom-[-1px] left-[332px] z-10 hidden lg:block">
-            <Mascot size={60} />
-          </div>
-        }
         mainClassName="space-y-12"
       >
         <AnimateIn className="space-y-10">
-          <section className="relative px-1 pt-2">
-            <div>
+          <section className="relative flex items-start justify-between gap-6 px-1 pt-2">
+            <div className="min-w-0">
               <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
                 {career.nombre}
               </h1>
               <p className="mt-4 text-base font-medium text-white/50">
                 {career.descripcion}
               </p>
+            </div>
+            <div className="shrink-0">
+              <Mascot size={72} />
             </div>
           </section>
 

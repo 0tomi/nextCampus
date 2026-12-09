@@ -331,20 +331,25 @@ export function MobileHome({
         </section>
 
         {desktopSidebar ? (
-          <section className="hidden px-1 pt-2 lg:block">
-            <h1 className="text-5xl font-bold tracking-tight text-white">
-              {career.nombre}
-            </h1>
-            <p className="mt-4 text-base font-medium text-white/50">
-              {career.descripcion}
-            </p>
-            <button
-              type="button"
-              onClick={() => setIsAboutOpen(true)}
-              className="mt-4 cursor-pointer text-sm font-semibold text-white/70"
-            >
-              Nosotros
-            </button>
+          <section className="hidden items-start justify-between gap-6 px-1 pt-2 lg:flex">
+            <div className="min-w-0">
+              <h1 className="text-5xl font-bold tracking-tight text-white">
+                {career.nombre}
+              </h1>
+              <p className="mt-4 text-base font-medium text-white/50">
+                {career.descripcion}
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsAboutOpen(true)}
+                className="mt-4 inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-white/70 transition-colors duration-150 ease-out hover:text-white"
+              >
+                Nosotros
+              </button>
+            </div>
+            <div className="shrink-0">
+              <Mascot size={72} />
+            </div>
           </section>
         ) : null}
         {desktopCalendar ? (

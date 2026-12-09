@@ -201,13 +201,13 @@ function SubjectTopbar({
   subject: SubjectRouteContext['subject']
 }) {
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex min-w-0 items-center gap-4">
       <Link
         href={`/${subject.year.slug}`}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-white/56 transition-colors hover:text-white/80"
+        className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-white/56 transition-colors hover:text-white/80"
       >
-        <ArrowLeft className="size-4" />
-        {subject.year.nombre}
+        <ArrowLeft className="size-4 shrink-0" />
+        <span className="truncate">{subject.year.nombre}</span>
       </Link>
       <InstallPWATopbarButton />
     </div>

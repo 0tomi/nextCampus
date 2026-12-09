@@ -442,7 +442,7 @@ function MobileTopbar({
             <CampusHeaderBrand />
           </div>
         ) : null}
-        <div className="flex shrink-0 items-center gap-1 lg:gap-3">
+        <div className="flex min-w-0 shrink-0 items-center justify-end gap-1 lg:max-w-[calc(50%-min(180px,16vw)-1.5rem)] lg:gap-3">
           <GlobalApunteSearch variant={desktop ? 'responsive' : 'mobile'} />
           {showNotifications ? (
             <NotificationBell target={desktop ? 'all' : 'mobile'} />

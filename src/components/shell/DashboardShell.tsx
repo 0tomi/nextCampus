@@ -12,7 +12,10 @@ import { NotificationBell } from '@/components/changelog/NotificationBell'
 import { CampusHeaderBrand } from '@/components/shell/CampusHeaderBrand'
 import { GlobalApunteSearch } from '@/components/search/GlobalApunteSearch'
 
-const Mascot = dynamic(() => import('@/components/ui/Mascot').then((module) => module.Mascot))
+
+// Ancho reservado a cada lado del buscador centrado del header, para que la
+// marca y las acciones nunca se pisen con él.
+const HEADER_SIDE_MAX = 'lg:max-w-[calc(50%-min(180px,16vw)-1.5rem)]'
 const NosotrosModal = dynamic(() =>
   import('@/components/ui/NosotrosModal').then((module) => module.NosotrosModal),
 )
@@ -83,11 +86,9 @@ export function DashboardShell({
     }
   }, [isOpen])
 
-  const resolvedHeaderOverlay = headerOverlay === undefined ? (
-    <div className="absolute bottom-[-1px] left-[332px] z-10 hidden lg:block">
-      <Mascot size={60} />
-    </div>
-  ) : headerOverlay
+  // La mascota ya no cuelga del header junto al logo (se leía como una segunda
+  // marca): cada vista la ubica dentro de su contenido si la necesita.
+  const resolvedHeaderOverlay = headerOverlay ?? null
   const shouldShowNotifications = session?.isAdmin === true
 
   return (
@@ -97,11 +98,11 @@ export function DashboardShell({
         <>{resolvedHeaderOverlay}</>
         <div className="relative flex h-full items-center justify-between gap-4 px-6">
           <GlobalApunteSearch variant="desktop" />
-          <div className="flex items-center gap-3">
+          <div className={cn('flex min-w-0 items-center gap-3', HEADER_SIDE_MAX)}>
             <button
               type="button"
               onClick={() => setIsOpen(true)}
-              className="flex size-11 cursor-pointer items-center justify-center rounded-lg text-white/70 hover:bg-white/5 hover:text-white lg:hidden transition-colors"
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/70 hover:bg-white/5 hover:text-white lg:hidden transition-colors"
               aria-label="Abrir menú"
             >
               <Menu size={22} strokeWidth={2} />
@@ -110,7 +111,7 @@ export function DashboardShell({
               <CampusHeaderBrand />
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className={cn('flex min-w-0 items-center justify-end gap-3', HEADER_SIDE_MAX)}>
             {shouldShowNotifications ? <NotificationBell target="all" /> : null}
             {topbar}
             {pathname === '/' ? (
@@ -135,10 +136,7 @@ export function DashboardShell({
       <dialog
         ref={drawerRef}
         aria-label="Menú de navegación"
-        className={cn(
-          'dashboard-drawer-dialog fixed inset-y-0 left-0 z-50 m-0 h-full max-h-none w-72 max-w-none flex-col border-r border-white/5 bg-[#141414] p-0 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm transition-transform duration-300 ease-out lg:hidden',
-          isOpen ? 'translate-x-0' : '-translate-x-full',
-        )}
+        className="drawer-left fixed inset-y-0 left-0 z-50 m-0 h-full max-h-none w-72 max-w-none flex-col border-r border-white/5 bg-[#141414] p-0 text-white shadow-2xl lg:hidden"
       >
         <div className="flex items-center justify-between border-b border-white/5 px-5 pb-4 pt-[calc(1rem+var(--spacing-safe-top))]">
           <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/38">

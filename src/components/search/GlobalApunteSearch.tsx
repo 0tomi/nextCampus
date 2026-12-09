@@ -75,6 +75,7 @@ export function GlobalApunteSearch({
   })
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const searchControllerRef = useRef<AbortController | null>(null)
   const searchTimeoutRef = useRef<number | null>(null)
   const titleId = useId()
@@ -94,6 +95,8 @@ export function GlobalApunteSearch({
     clearPendingSearch()
     dispatch({ type: 'reset' })
     setOpen(false)
+    // Devolvemos el foco al botón que abrió la búsqueda.
+    window.requestAnimationFrame(() => triggerRef.current?.focus())
   }, [clearPendingSearch])
 
   const closeSearchEvent = useEffectEvent(() => closeSearch())
@@ -199,7 +202,7 @@ export function GlobalApunteSearch({
 
   return (
     <>
-      <SearchTrigger variant={variant} onOpen={() => setOpen(true)} />
+      <SearchTrigger ref={triggerRef} variant={variant} onOpen={() => setOpen(true)} />
       {open ? (
         <dialog
           ref={dialogRef}
@@ -234,9 +237,17 @@ export function GlobalApunteSearch({
                   id={inputId}
                   value={state.query}
                   onChange={(event) => handleQueryChange(event.target.value)}
+                  onKeyDown={(event) => {
+                    // Escape cierra siempre en la primera pulsación (el input
+                    // de búsqueda nativo, si no, primero solo borra el texto).
+                    if (event.key === 'Escape') {
+                      event.preventDefault()
+                      closeSearch()
+                    }
+                  }}
                   type="search"
                   placeholder="Buscar apuntes por tema o materia"
-                  className="h-12 min-w-0 flex-1 border-0 bg-transparent px-0 text-sm font-semibold text-white placeholder:text-white/34 focus:ring-0"
+                  className="h-12 min-w-0 flex-1 border-0 bg-transparent px-0 text-sm font-semibold text-white placeholder:text-white/34 focus:ring-0 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
                 />
                 {state.loading ? (
                   <Loader2 className="size-4 animate-spin text-white/42" />
@@ -250,7 +261,7 @@ export function GlobalApunteSearch({
                       inputRef.current?.focus()
                     }}
                     aria-label="Limpiar búsqueda"
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-white/42 transition-colors hover:bg-white/5 hover:text-white"
+                    className="relative inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-white/42 transition-colors duration-150 ease-out after:absolute after:-inset-1.5 after:content-[''] hover:bg-white/5 hover:text-white"
                   >
                     <X className="size-4" />
                   </button>
@@ -276,15 +287,18 @@ export function GlobalApunteSearch({
 }
 
 function SearchTrigger({
+  ref,
   variant,
   onOpen,
 }: {
+  ref?: React.Ref<HTMLButtonElement>
   variant: GlobalApunteSearchVariant
   onOpen: () => void
 }) {
   if (variant === 'mobile') {
     return (
       <button
+        ref={ref}
         type="button"
         onClick={onOpen}
         aria-label="Buscar apuntes"
@@ -297,6 +311,7 @@ function SearchTrigger({
 
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onOpen}
       aria-label="Buscar apuntes"
