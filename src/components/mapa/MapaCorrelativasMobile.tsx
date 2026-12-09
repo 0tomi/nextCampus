@@ -238,9 +238,9 @@ function MapaMobileHero({
         <div className="relative flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-100/62">Seguimiento personal</p>
-            <h1 className="mt-2 max-w-[14rem] text-[28px] font-black leading-[1.02] tracking-[-0.04em] text-white">
+            <p role="heading" aria-level={1} className="mt-2 max-w-[14rem] text-[28px] font-black leading-[1.02] tracking-[-0.04em] text-white">
               Calculá tu camino materia por materia
-            </h1>
+            </p>
             <p className="mt-3 max-w-[16.5rem] text-[13px] leading-5 text-white/60">
               Marcá lo que ya cursaste y descubrí enseguida qué materias ya tenés listas para seguir.
             </p>
