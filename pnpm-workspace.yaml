@@ -10,24 +10,17 @@ ignoredBuiltDependencies:
 minimumReleaseAge: 10080
 trustPolicy: no-downgrade
 trustPolicyExclude:
-  - undici-types@6.21.0
   - eslint-import-resolver-typescript@3.10.1
   - semver@6.3.1
-minimumReleaseAgeExclude:
-  - '@hono/node-server@1.19.17'
-  - 'postcss@8.5.23'
+  # Prisma 7.10.x was published by the official prismabot account without OIDC provenance.
+  - prisma@7.10.1
 
 overrides:
-  '@hono/node-server': '1.19.17'
-  'postcss': '8.5.23'
-  # Prisma 7.8 imports deepmerge() only; v8 fixes recursive-graph stack exhaustion.
-  '@prisma/config>deepmerge-ts': '8.0.2'
-  # Prisma pins the vulnerable MySQL driver even when the app uses PostgreSQL.
-  'prisma>mysql2': '3.23.1'
-  '@prisma/dev>valibot': '1.4.2'
+  # Prisma pins effect 3.20.0; 3.22.1+ fixes GHSA-7589-6fvf-x4pw.
+  '@prisma/config>effect': '3.22.6'
   'vitest>vite': '7.3.7'
   'vite>esbuild': '0.28.2'
   'tsx>esbuild': '0.28.2'
 
 patchedDependencies:
-  next@16.3.8: patches/next@16.3.8.patch
+  next@16.4.6: patches/next@16.4.6.patch
