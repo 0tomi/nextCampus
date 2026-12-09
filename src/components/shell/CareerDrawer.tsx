@@ -47,7 +47,6 @@ interface CareerDrawerProps {
 
 interface DrawerNavigationProps {
   isSubjectsView: boolean
-  hasPreferences: boolean
   pathname: string
   currentYearSlug?: string
   years: CareerDrawerYear[]
@@ -99,7 +98,9 @@ export function CareerDrawer({
   const session = useAdminSessionContext()
   const { prefs } = usePreferences(initialPrefs)
   const years = useVisibleDrawerYears(drawerYears, prefs)
-  const isSubjectsView = countVisibleSubjects(years) < SUBJECTS_VIEW_THRESHOLD
+  const visibleSubjectsCount = countVisibleSubjects(years)
+  const isSubjectsView =
+    prefs !== null && visibleSubjectsCount > 0 && visibleSubjectsCount < SUBJECTS_VIEW_THRESHOLD
 
   return (
     <ShellDrawer
@@ -111,7 +112,6 @@ export function CareerDrawer({
       <DrawerHeader careerName={careerName} onClose={onClose} />
       <DrawerNavigation
         isSubjectsView={isSubjectsView}
-        hasPreferences={prefs !== null}
         pathname={pathname}
         currentYearSlug={currentYearSlug}
         years={years}
@@ -181,7 +181,6 @@ function DrawerHeader({
 
 function DrawerNavigation({
   isSubjectsView,
-  hasPreferences,
   pathname,
   currentYearSlug,
   years,
@@ -193,7 +192,7 @@ function DrawerNavigation({
       {isSubjectsView ? (
         <div className="mb-5">
           <span className="mb-2 block px-3 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">
-            {hasPreferences ? 'MIS MATERIAS' : 'MATERIAS'}
+            MIS MATERIAS
           </span>
           <DrawerSubjectList
             pathname={pathname}
