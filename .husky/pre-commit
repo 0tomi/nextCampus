@@ -1,32 +1,32 @@
-# Obtener los archivos en el stage de commit
-staged_files=$(git diff --cached --name-only)
+# Obtener los archivos agregados/modificados en el stage de commit
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
 
 # Si no hay archivos staged, no hacemos nada
 if [ -z "$staged_files" ]; then
   exit 0
 fi
 
-# Bandera para saber si debemos omitir el pre-commit
-skip_hooks=true
+# Solo correr lint-staged si hay archivos JS/TS staged fuera de rutas ignoradas
+has_lintable_files=false
 
-for file in $staged_files; do
-  # Evaluamos si el archivo NO es .md Y NO está en .agents/ Y NO está en docs/
+while IFS= read -r file; do
   case "$file" in
-    *.md | .agents/* | docs/*)
-      # Es un archivo excluido, continua evaluando el resto
+    .agents/* | .claude/* | docs/*)
+      # Rutas ignoradas por ESLint
       ;;
-    *)
-      # Hay al menos un archivo que requiere validacion (codigo, etc.)
-      skip_hooks=false
+    *.js | *.jsx | *.ts | *.tsx | *.mjs | *.cjs)
+      has_lintable_files=true
       break
       ;;
   esac
-done
+done <<EOF
+$staged_files
+EOF
 
-if [ "$skip_hooks" = true ]; then
-  echo "Husky: Omitiendo validación de linter (solo cambios en archivos markdown, .agents o docs)."
+if [ "$has_lintable_files" = false ]; then
+  echo "Husky: Omitiendo linter (no hay archivos JS/TS fuera de .agents/, .claude/ o docs/)."
   exit 0
 fi
 
-echo "Husky: Corriendo linter pre-commit..."
+echo "Husky: Corriendo linter pre-commit sobre archivos staged..."
 pnpm exec lint-staged
