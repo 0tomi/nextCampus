@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { FileText, SlidersHorizontal } from 'lucide-react'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildApunteHref } from '@/lib/routes'
 import { DarkCard } from '@/components/ui/DarkCard'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useSeenApuntes } from '@/hooks/useSeenApuntes'
@@ -37,10 +37,11 @@ interface HomeLatestApuntesProps {
 function buildLatestApunteHref(
   apunte: Pick<HomeLatestApunte, 'yearSlug' | 'subjectSlug' | 'slug'>,
 ) {
-  return `${buildSubjectHref({
+  return buildApunteHref({
     yearSlug: apunte.yearSlug,
     subjectSlug: apunte.subjectSlug,
-  })}/apuntes/${apunte.slug}`
+    apunteSlug: apunte.slug,
+  })
 }
 
 function isLatestApunteVisible(

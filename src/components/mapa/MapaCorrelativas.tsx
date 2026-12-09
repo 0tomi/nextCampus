@@ -39,7 +39,7 @@ import {
 } from '@/hooks/useMapaState';
 import { cn } from '@/lib/utils';
 import { yearSlugFromNumber } from '@/lib/slug';
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes';
+import { buildSubjectHref } from '@/lib/routes';
 import { MapaResetDialog } from './MapaResetDialog';
 
 type MapaCorrelativasProps = {

@@ -35,7 +35,7 @@ import {
 } from '@/hooks/useMapaState';
 import { getSubjectDetails } from '@/hooks/useSubjectSelection';
 import { yearSlugFromNumber } from '@/lib/slug';
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes';
+import { buildSubjectHref } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { MapaResetDialog } from './MapaResetDialog';
 

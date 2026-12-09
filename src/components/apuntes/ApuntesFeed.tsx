@@ -13,6 +13,7 @@ import { EditApunteButton } from '@/components/admin/EditApunteButton'
 import { createApuntesPageLoader } from './apuntes-page-loader'
 import { ApuntesFeedRecovery } from './ApuntesFeedRecovery'
 import type { RecursoTipo } from '@/lib/recursos'
+import { buildApunteHref } from '@/lib/routes'
 
 export interface CategoriaItem {
   id: string
@@ -418,7 +419,7 @@ function DesktopApunteCard({
   yearSlug: string
   setRef: (node: HTMLDivElement | null) => void
 }) {
-  const apunteHref = `/${yearSlug}/${subjectSlug}/apuntes/${apunte.slug}`
+  const apunteHref = buildApunteHref({ yearSlug, subjectSlug, apunteSlug: apunte.slug })
   const enfocado = focusApunteSlug === apunte.slug
 
   return (
@@ -529,7 +530,7 @@ function ApunteCard({
   setRef: (node: HTMLDivElement | null) => void
 }) {
   const enfocado = focusApunteSlug === apunte.slug
-  const apunteHref = `/${yearSlug}/${subjectSlug}/apuntes/${apunte.slug}`
+  const apunteHref = buildApunteHref({ yearSlug, subjectSlug, apunteSlug: apunte.slug })
   const content = (
     <>
       <div className="flex items-start justify-between gap-4">

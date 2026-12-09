@@ -8,7 +8,7 @@ import { MobileShell, type MobileShellDrawerYear } from '@/components/mobile/she
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import { getYearColorClasses } from '@/lib/yearColors'
 import { AdminControls } from '@/components/admin/AdminControls'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildSubjectHref } from '@/lib/routes'
 import { MobileEventDetailSheet } from '@/components/mobile/calendar/MobileEventDetailSheet'
 import type { MobileCalendarEvent } from '@/components/mobile/calendar/MobileCalendar'
 import {

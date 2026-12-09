@@ -23,11 +23,10 @@ import { formatDescription } from '@/lib/text'
 import {
   buildSubjectHref,
   buildSubjectQuizHref,
-} from '@/components/mobile/shared/subjectRoutes'
+} from '@/lib/routes'
 import type { SubjectRouteContext } from './subject-route-context'
 import {
   toEventSummaryItems,
-  toMobileEvents,
   toSubjectEvents,
 } from '@/lib/domain/event-adapters'
 import { SubjectEventsSection } from '@/components/subject/SubjectEventsSection'
@@ -60,6 +59,7 @@ export function SubjectRoutePage({
     yearSlug: subject.year.slug,
     subjectSlug: subject.slug,
   })
+  const subjectEvents = toSubjectEvents(visibleEvents)
 
   return (
     <>
@@ -68,7 +68,7 @@ export function SubjectRoutePage({
         allYears={allYears}
         focusApunteSlug={focusApunteSlug}
         commissions={subject.commissions}
-        events={toMobileEvents(visibleEvents)}
+        events={subjectEvents}
         periodos={periodos}
         activeCommissionName={activeCommission?.nombre}
         tiposEvento={tiposEvento}
@@ -104,7 +104,7 @@ export function SubjectRoutePage({
             categoriasDisponibles={subject.categoriasDisponibles}
             commissions={subject.commissions}
             activeCommission={activeCommission}
-            events={toSubjectEvents(visibleEvents)}
+            events={subjectEvents}
             periodos={periodos}
             chipClassName={colors.chipClassName}
           />

@@ -8,7 +8,7 @@ import { CampusHeaderBrand } from '@/components/shell/CampusHeaderBrand'
 import {
   buildSubjectHref,
   buildSubjectQuizHref,
-} from '@/components/mobile/shared/subjectRoutes'
+} from '@/lib/routes'
 import { QuizRunnerClient } from '@/components/quiz/QuizRunnerClient'
 
 export const metadata: Metadata = {

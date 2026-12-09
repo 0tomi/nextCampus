@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { buildApunteHref } from '@/lib/routes'
 
 export type RelatedApunteLink = {
   id: string
@@ -13,7 +14,11 @@ export type RelatedApunteLink = {
 }
 
 function apunteHref(apunte: RelatedApunteLink): string {
-  return `/${apunte.subject.year.slug}/${apunte.subject.slug}/apuntes/${apunte.slug}`
+  return buildApunteHref({
+    yearSlug: apunte.subject.year.slug,
+    subjectSlug: apunte.subject.slug,
+    apunteSlug: apunte.slug,
+  })
 }
 
 export function RelatedApunteLinks({

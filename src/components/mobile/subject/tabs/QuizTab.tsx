@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Sparkles, ArrowRight, Plus } from 'lucide-react'
 import { getYearColorClasses } from '@/lib/yearColors'
 import { AdminControls } from '@/components/admin/AdminControls'
-import { buildSubjectQuizHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildSubjectQuizHref } from '@/lib/routes'
 
 export function QuizTab({
   subjectSlug,

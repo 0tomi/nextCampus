@@ -4,7 +4,7 @@ import type {
   getLatestApuntesByYear,
   getYearBySlug,
 } from '@/lib/queries'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildSubjectHref } from '@/lib/routes'
 import {
   getSubjectVisibleEvents,
   sortEventsByDateTime,

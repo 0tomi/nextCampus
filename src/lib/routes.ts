@@ -4,6 +4,12 @@ interface SubjectRouteOptions {
   commissionSlug?: string | null
 }
 
+interface ApunteRouteOptions {
+  yearSlug: string
+  subjectSlug: string
+  apunteSlug: string
+}
+
 export function buildSubjectHref({
   yearSlug,
   subjectSlug,
@@ -15,5 +21,9 @@ export function buildSubjectHref({
 }
 
 export function buildSubjectQuizHref({ yearSlug, subjectSlug }: SubjectRouteOptions) {
-  return `/${yearSlug}/${subjectSlug}/quiz`
+  return `${buildSubjectHref({ yearSlug, subjectSlug })}/quiz`
+}
+
+export function buildApunteHref({ yearSlug, subjectSlug, apunteSlug }: ApunteRouteOptions) {
+  return `${buildSubjectHref({ yearSlug, subjectSlug })}/apuntes/${apunteSlug}`
 }

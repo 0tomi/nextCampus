@@ -42,26 +42,11 @@ type RelatedApunteLink = {
   subject: { slug: string; year: { slug: string } }
 }
 
+// Single projection for subject events, shared by the desktop agenda and the
+// mobile tabs so both views receive the same shape (including related notes).
 export function toSubjectEvents<T extends EventWithCommissionMeta & { apuntes: RelatedApunteLink[] }>(
   events: readonly T[],
 ) {
-  return events.map((evento) => ({
-    id: evento.id,
-    titulo: evento.titulo,
-    fecha: evento.fecha,
-    hora: evento.hora,
-    descripcion: evento.descripcion,
-    tipoEvento: evento.tipoEvento,
-    tipoEventoId: evento.tipoEventoId,
-    commissionId: evento.commissionId,
-    commissionSlug: evento.commission?.slug ?? null,
-    commissionNombre: evento.commission?.nombre ?? null,
-    createdByNombre: evento.createdByNombre ?? null,
-    apuntes: evento.apuntes,
-  }))
-}
-
-export function toMobileEvents<T extends EventWithCommissionMeta>(events: readonly T[]) {
   return events.map((evento) => ({
     id: evento.id,
     titulo: evento.titulo,
@@ -75,6 +60,7 @@ export function toMobileEvents<T extends EventWithCommissionMeta>(events: readon
     commissionNombre: evento.commission?.nombre ?? null,
     createdByUserId: evento.createdByUserId,
     createdByNombre: evento.createdByNombre ?? null,
+    apuntes: evento.apuntes,
   }))
 }
 
