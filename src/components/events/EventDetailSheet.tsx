@@ -90,12 +90,9 @@ export function EventDetailSheet({
       yearSlug: effectiveYearSlug,
       ownerUserId: event?.createdByUserId,
     }) ?? false
-  const canManageEvent = Boolean(
-    event?.id &&
-      (effectiveYearId || effectiveYearSlug) &&
-      tiposEvento.length > 0 &&
-      hasAdminAccess,
-  )
+  const canDelete = Boolean(event?.id && hasAdminAccess)
+  const canEdit =
+    canDelete && Boolean(effectiveYearId || effectiveYearSlug) && tiposEvento.length > 0
 
   const subjectHref =
     event?.subjectSlug && effectiveYearSlug
@@ -134,10 +131,10 @@ export function EventDetailSheet({
             <EventDetailRows event={event} subjectHref={subjectHref} />
             <EventRelatedApuntes event={event} />
             <EventDescription descripcion={event.descripcion} />
-            {canManageEvent ? (
+            {canDelete ? (
               <EventAdminActions
                 isDeleting={isDeleting}
-                onEdit={() => setIsEditOpen(true)}
+                onEdit={canEdit ? () => setIsEditOpen(true) : undefined}
                 onDelete={() => setConfirmDeleteOpen(true)}
               />
             ) : null}
@@ -146,7 +143,7 @@ export function EventDetailSheet({
       </Sheet>
 
       <AlertDialog
-        open={confirmDeleteOpen}
+        open={canDelete && confirmDeleteOpen}
         onClose={() => setConfirmDeleteOpen(false)}
         onConfirm={handleConfirmDelete}
         title="Eliminar evento"
@@ -155,7 +152,7 @@ export function EventDetailSheet({
         variant="destructive"
       />
 
-      {event && canManageEvent ? (
+      {event && canEdit ? (
         <EventModal
           key={`edit-${event.id}`}
           open={isEditOpen}
@@ -298,18 +295,22 @@ function EventAdminActions({
 }: {
   isDeleting: boolean
   onDelete: () => void
-  onEdit: () => void
+  onEdit?: () => void
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2 border-t border-white/6 pt-5">
-      <button
-        type="button"
-        onClick={onEdit}
-        className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/10 bg-surface-1 text-sm font-bold text-white/72 transition-colors hover:bg-white/10 hover:text-white"
-      >
-        <Pencil className="size-4" />
-        Editar
-      </button>
+    <div
+      className={`grid gap-2 border-t border-white/6 pt-5 ${onEdit ? 'grid-cols-2' : 'grid-cols-1'}`}
+    >
+      {onEdit ? (
+        <button
+          type="button"
+          onClick={onEdit}
+          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/10 bg-surface-1 text-sm font-bold text-white/72 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <Pencil className="size-4" />
+          Editar
+        </button>
+      ) : null}
       <button
         type="button"
         disabled={isDeleting}
