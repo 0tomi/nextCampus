@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import { AUDIT_ACTIONS, type AuditAction, type AuditDetail } from '@/lib/audit-types'
 
-export interface RenderedAuditEntry {
+interface RenderedAuditEntry {
   icon: LucideIcon
   iconClassName: string
   title: ReactNode

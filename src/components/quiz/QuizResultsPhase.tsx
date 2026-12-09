@@ -10,6 +10,7 @@ import { RankedProgressCard } from './RankedHistory'
 import { UnitBreakdown } from './UnitBreakdown'
 import { useQuiz } from './QuizProvider'
 import { formatQuizTime } from './quizFormat'
+import { orderQuestionsForReview } from './quizReducer'
 
 export function QuizResultsPhase() {
   const { state } = useQuiz()
@@ -63,11 +64,7 @@ function ResultsSummaryCard({ correctas, pct, total }: { correctas: number; pct:
 
 function QuestionReviewList() {
   const { state } = useQuiz()
-  const questions = state.preguntas.map((question, index) => ({ question, index }))
-  const orderedQuestions = [
-    ...questions.filter(({ question }) => !state.resultados[question.id]?.correcta),
-    ...questions.filter(({ question }) => state.resultados[question.id]?.correcta),
-  ]
+  const orderedQuestions = orderQuestionsForReview(state.preguntas, state.resultados)
 
   return (
     <div className="space-y-3">

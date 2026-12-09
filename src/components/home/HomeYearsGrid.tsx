@@ -14,7 +14,7 @@ import {
   AddYearButton,
   AddSubjectButton,
 } from '@/components/admin/HomeAdminOverlay'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildSubjectHref } from '@/lib/routes'
 import { DarkCard } from '@/components/ui/DarkCard'
 import { SubjectModal } from '@/components/admin/SubjectModal'
 import { useAdminAccess } from '@/components/admin/adminAccess'

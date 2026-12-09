@@ -2,7 +2,7 @@
 
 import { useAdminSessionContext } from './AdminSessionProvider'
 
-export interface AdminSessionUser {
+interface AdminSessionUser {
   id: string
   email: string
   role: string
@@ -21,7 +21,7 @@ export interface AdminSessionState {
   admin: AdminSessionUser | null
 }
 
-export interface AdminAccessRequirements {
+interface AdminAccessRequirements {
   yearId?: string
   yearSlug?: string
   requireGlobal?: boolean

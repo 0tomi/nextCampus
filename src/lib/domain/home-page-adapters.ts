@@ -10,7 +10,7 @@ import { isUpcomingEvent, sortEventsByDateTime } from './event-adapters'
 export type RawHomeCalendarEvent = Awaited<ReturnType<typeof getHomeCalendarEvents>>[number]
 export type RawHomeLatestApunte = Awaited<ReturnType<typeof getLatestApuntes>>[number]
 
-export type HomeUpcomingEvent = {
+type HomeUpcomingEvent = {
   id: string
   titulo: string
   descripcion: string | null
@@ -49,7 +49,7 @@ export type HomeCalendarPageEvent = {
   apuntes: RawHomeCalendarEvent['apuntes']
 }
 
-export type HomeLatestApunteItem = {
+type HomeLatestApunteItem = {
   id: string
   titulo: string
   slug: string

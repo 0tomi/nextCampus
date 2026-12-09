@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { InstallPWATopbarButton } from '@/components/pwa/InstallPWA'
 import { MobileSubject } from '@/components/mobile/subject/MobileSubject'
+import { AppShell } from '@/components/shell/AppShell'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { AnimateIn } from '@/components/ui/AnimateIn'
 import { DarkCard } from '@/components/ui/DarkCard'
@@ -23,11 +24,10 @@ import { formatDescription } from '@/lib/text'
 import {
   buildSubjectHref,
   buildSubjectQuizHref,
-} from '@/components/mobile/shared/subjectRoutes'
+} from '@/lib/routes'
 import type { SubjectRouteContext } from './subject-route-context'
 import {
   toEventSummaryItems,
-  toMobileEvents,
   toSubjectEvents,
 } from '@/lib/domain/event-adapters'
 import { SubjectEventsSection } from '@/components/subject/SubjectEventsSection'
@@ -61,74 +61,83 @@ export function SubjectRoutePage({
     yearSlug: subject.year.slug,
     subjectSlug: subject.slug,
   })
+  const subjectEvents = toSubjectEvents(visibleEvents)
 
   return (
     <>
-      <MobileSubject
-        subject={subject}
-        allYears={allYears}
-        focusApunteSlug={focusApunteSlug}
-        commissions={subject.commissions}
-        events={toMobileEvents(visibleEvents)}
-        periodos={periodos}
-        hasQuiz={hasQuiz}
-        activeCommissionName={activeCommission?.nombre}
-        tiposEvento={tiposEvento}
-        desktop={{
-          sidebar: (
-            <Sidebar
-              eyebrow="Materia"
-              title={subject.nombre}
-              items={getSubjectSidebarItems({ colors, hasQuiz, subject, visibleEvents })}
-            />
-          ),
-          topbar: <SubjectTopbar subject={subject} />,
+      <AppShell
+        sidebar={
+          <Sidebar
+            eyebrow="Materia"
+            title={subject.nombre}
+            items={getSubjectSidebarItems({ colors, hasQuiz, subject, visibleEvents })}
+          />
+        }
+        topbar={<SubjectTopbar subject={subject} />}
+        navigation={{
+          title: subject.nombre,
+          subtitle: subject.year.nombre,
+          onBack: `/${subject.year.slug}`,
+          drawerYears: allYears,
+          careerName: subject.year.career.nombre,
+          currentYearSlug: subject.year.slug,
         }}
-        desktopHero={
-          <SubjectHeroBlock
-            activeCommission={activeCommission}
-            colors={colors}
-            subject={subject}
-            subjectHref={subjectHref}
-            visibleEvents={visibleEvents}
-          />
-        }
-        desktopAgenda={
-          <SubjectEventsSection
-            subject={{
-              id: subject.id,
-              slug: subject.slug,
-              nombre: subject.nombre,
-              year: { id: subject.year.id, slug: subject.year.slug },
-            }}
-            agendaId={agendaId}
-            tiposEvento={tiposEvento}
-            categoriasDisponibles={subject.categoriasDisponibles}
-            commissions={subject.commissions}
-            activeCommission={activeCommission}
-            events={toSubjectEvents(visibleEvents)}
-            periodos={periodos}
-            chipClassName={colors.chipClassName}
-          />
-        }
-        desktopQuiz={
-          <SubjectQuizSection
-            colors={colors}
-            hasQuiz={hasQuiz}
-            quizHref={quizHref}
-            subject={subject}
-          />
-        }
-        notesHeading={
-          <SubjectSectionTitle
-            action="new-apunte"
-            actionLabel="Agregar nuevos apuntes"
-            eyebrow="Recursos"
-            title="Apuntes y descargas"
-            yearId={subject.year.id}
-          />
-        }
-      />
+      >
+        <MobileSubject
+          subject={subject}
+          focusApunteSlug={focusApunteSlug}
+          commissions={subject.commissions}
+          events={subjectEvents}
+          periodos={periodos}
+          hasQuiz={hasQuiz}
+          activeCommissionName={activeCommission?.nombre}
+          tiposEvento={tiposEvento}
+          desktopHero={
+            <SubjectHeroBlock
+              activeCommission={activeCommission}
+              colors={colors}
+              subject={subject}
+              subjectHref={subjectHref}
+              visibleEvents={visibleEvents}
+            />
+          }
+          desktopAgenda={
+            <SubjectEventsSection
+              subject={{
+                id: subject.id,
+                slug: subject.slug,
+                nombre: subject.nombre,
+                year: { id: subject.year.id, slug: subject.year.slug },
+              }}
+              agendaId={agendaId}
+              tiposEvento={tiposEvento}
+              categoriasDisponibles={subject.categoriasDisponibles}
+              commissions={subject.commissions}
+              activeCommission={activeCommission}
+              events={subjectEvents}
+              periodos={periodos}
+              chipClassName={colors.chipClassName}
+            />
+          }
+          desktopQuiz={
+            <SubjectQuizSection
+              colors={colors}
+              hasQuiz={hasQuiz}
+              quizHref={quizHref}
+              subject={subject}
+            />
+          }
+          notesHeading={
+            <SubjectSectionTitle
+              action="new-apunte"
+              actionLabel="Agregar nuevos apuntes"
+              eyebrow="Recursos"
+              title="Apuntes y descargas"
+              yearId={subject.year.id}
+            />
+          }
+        />
+      </AppShell>
 
       <SubjectPageAdminOverlay
         subject={{

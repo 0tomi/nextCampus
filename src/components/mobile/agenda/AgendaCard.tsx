@@ -1,4 +1,4 @@
-import { getEventTone } from '@/components/mobile/shared/tokens'
+import { getEventToneStyle } from '@/lib/eventTones'
 import { RelatedApunteLinks, type RelatedApunteLink } from '@/components/events/RelatedApunteLinks'
 import { cn, eventDateToLocal } from '@/lib/utils'
 
@@ -18,7 +18,7 @@ interface AgendaCardProps {
 
 export function AgendaCard({ fecha, hora, tipo, titulo, materia, apuntes, onClick, className }: AgendaCardProps) {
   const d = eventDateToLocal(fecha)
-  const tone = getEventTone(tipo)
+  const tone = getEventToneStyle(tipo)
   const weekday = WEEKDAYS[d.getDay()]
   const day = d.getDate()
   const month = MONTHS[d.getMonth()]

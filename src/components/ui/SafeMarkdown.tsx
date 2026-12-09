@@ -3,7 +3,7 @@ import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { cn } from '@/lib/utils'
 
-export interface SafeMarkdownProps {
+interface SafeMarkdownProps {
   content?: string | null
   className?: string
   stripLinks?: boolean

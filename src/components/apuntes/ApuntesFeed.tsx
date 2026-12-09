@@ -13,6 +13,8 @@ import { EditApunteButton } from '@/components/admin/EditApunteButton'
 import { createApuntesPageLoader } from './apuntes-page-loader'
 import { ApuntesFeedRecovery } from './ApuntesFeedRecovery'
 import type { RecursoTipo } from '@/lib/recursos'
+import { buildApunteHref } from '@/lib/routes'
+import { openAdminModal } from '@/lib/admin-modal-events'
 
 export interface CategoriaItem {
   id: string
@@ -247,7 +249,7 @@ export function ApuntesFeed({
         <button
           type="button"
           onClick={() =>
-            window.dispatchEvent(new CustomEvent('open-admin-modal-new-apunte'))
+            openAdminModal('new-apunte')
           }
           className={`${variant === 'responsive' ? 'lg:hidden ' : ''}mb-3 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.04] text-sm font-bold text-white transition-colors hover:bg-white/10`}
         >
@@ -418,7 +420,7 @@ function DesktopApunteCard({
   yearSlug: string
   setRef: (node: HTMLDivElement | null) => void
 }) {
-  const apunteHref = `/${yearSlug}/${subjectSlug}/apuntes/${apunte.slug}`
+  const apunteHref = buildApunteHref({ yearSlug, subjectSlug, apunteSlug: apunte.slug })
   const enfocado = focusApunteSlug === apunte.slug
 
   return (
@@ -529,7 +531,7 @@ function ApunteCard({
   setRef: (node: HTMLDivElement | null) => void
 }) {
   const enfocado = focusApunteSlug === apunte.slug
-  const apunteHref = `/${yearSlug}/${subjectSlug}/apuntes/${apunte.slug}`
+  const apunteHref = buildApunteHref({ yearSlug, subjectSlug, apunteSlug: apunte.slug })
   const content = (
     <>
       <div className="flex items-start justify-between gap-4">
@@ -582,16 +584,12 @@ function ApunteCard({
               <button
                 type="button"
                 onClick={() => {
-                  window.dispatchEvent(
-                    new CustomEvent('open-admin-modal-edit-apunte', {
-                      detail: {
-                        apunte: {
-                          ...apunte,
-                          descripcion: apunte.descripcion ?? '',
-                        },
-                      },
-                    }),
-                  )
+                  openAdminModal('edit-apunte', {
+                    apunte: {
+                      ...apunte,
+                      descripcion: apunte.descripcion ?? '',
+                    },
+                  })
                 }}
                 className="inline-flex size-7 cursor-pointer items-center justify-center rounded text-white/55 transition-colors hover:bg-white/10 hover:text-white"
                 title="Editar apunte"

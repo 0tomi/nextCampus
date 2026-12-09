@@ -8,10 +8,6 @@ import {
   ArrowRight,
   ChevronUp,
 } from 'lucide-react'
-import {
-  MobileShell,
-  type MobileShellDrawerYear,
-} from '@/components/mobile/shell/MobileShell'
 import { YearCarousel } from './YearCarousel'
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import {
@@ -20,7 +16,7 @@ import {
 } from '@/components/home/HomeLatestApuntes'
 import { AdminControls } from '@/components/admin/AdminControls'
 import { AddYearButton } from '@/components/admin/HomeAdminOverlay'
-import { MobileEventDetailSheet } from '@/components/mobile/calendar/MobileEventDetailSheet'
+import { EventDetailSheet } from '@/components/events/EventDetailSheet'
 import {
   MobileCalendar,
   type MobileCalendarEvent,
@@ -30,7 +26,6 @@ import { Mascot } from '@/components/ui/Mascot'
 import { ActivePeriodosNotice } from '@/components/calendar/ActivePeriodosNotice'
 import { getActivePeriodos } from '@/lib/periodos'
 import { todayKeyAR } from '@/lib/utils'
-import { APP_NAME } from '@/lib/brand'
 import { usePreferences } from '@/hooks/usePreferences'
 import { NosotrosModal } from '@/components/ui/NosotrosModal'
 import { InstallPWAHeroButton } from '@/components/pwa/InstallPWA'
@@ -116,15 +111,11 @@ export function MobileHome({
   latestApuntes,
   hasAnyNotes,
   periodos = EMPTY_PERIODOS,
-  desktopSidebar,
-  desktopTopbar,
   desktopCalendar,
   desktopYears,
 }: {
-  desktopSidebar?: ReactNode
-  desktopTopbar?: ReactNode
-  desktopCalendar?: ReactNode
-  desktopYears?: ReactNode
+  desktopCalendar: ReactNode
+  desktopYears: ReactNode
   career: CareerForMobile
   initialPrefs: UserPreferences | null
   upcomingEvents: UpcomingEvent[]
@@ -147,19 +138,6 @@ export function MobileHome({
   const shouldWaitForStoredPrefs = !isHydrated && initialPrefs === null
   const effectivePrefs = isHydrated ? prefs : initialPrefs
   const hasConfiguredSubjects = effectivePrefs !== null
-
-  if (shouldWaitForStoredPrefs && !desktopSidebar) {
-    return (
-      <MobileShell
-        title={APP_NAME}
-        subtitle={career.nombre}
-        drawerYears={[]}
-        careerName={career.nombre}
-      >
-        <MobileHomeSkeleton />
-      </MobileShell>
-    )
-  }
 
   const visibleYears = career.years.flatMap((year) => {
     if (!isYearVisible(year.slug, effectivePrefs)) return []
@@ -207,16 +185,6 @@ export function MobileHome({
   )
   const isConfigured = totalSubjects > 0
 
-  // El menú siempre ofrece todos los años; el propio menú destaca las materias elegidas.
-  const drawerYears: MobileShellDrawerYear[] = career.years.map((y) => ({
-    slug: y.slug,
-    nombre: y.nombre,
-    color: y.color,
-    subjectsCount: y.subjects.length,
-    orden: y.orden,
-    subjects: y.subjects,
-  }))
-
   const agendaIdBySubjectId = new Map(
     calendarEvents.map((event) => [event.subjectId, event.agendaId] as const),
   )
@@ -261,17 +229,7 @@ export function MobileHome({
   }
 
   return (
-    <MobileShell
-      title={APP_NAME}
-      subtitle={career.nombre}
-      drawerYears={drawerYears}
-      careerName={career.nombre}
-      desktop={
-        desktopSidebar
-          ? { sidebar: desktopSidebar, topbar: desktopTopbar }
-          : undefined
-      }
-    >
+    <>
       {shouldWaitForStoredPrefs ? (
         <div className="lg:hidden">
           <MobileHomeSkeleton />
@@ -301,15 +259,9 @@ export function MobileHome({
                     </p>
                   )}
                 </div>
-                {desktopSidebar ? (
-                  <p role="heading" aria-level={1} className="mt-2 text-2xl font-black tracking-tight text-white leading-tight">
-                    {career.nombre}
-                  </p>
-                ) : (
-                  <h1 className="mt-2 text-2xl font-black tracking-tight text-white leading-tight">
-                    {career.nombre}
-                  </h1>
-                )}
+                <p role="heading" aria-level={1} className="mt-2 text-2xl font-black tracking-tight text-white leading-tight">
+                  {career.nombre}
+                </p>
               </div>
               <div className="absolute bottom-[-14px] left-0 right-[-6px] flex items-center justify-between pointer-events-none">
                 <div className="pointer-events-auto flex items-center gap-2">
@@ -330,31 +282,27 @@ export function MobileHome({
           </div>
         </section>
 
-        {desktopSidebar ? (
-          <section className="hidden items-start justify-between gap-6 px-1 pt-2 lg:flex">
-            <div className="min-w-0">
-              <h1 className="text-5xl font-bold tracking-tight text-white">
-                {career.nombre}
-              </h1>
-              <p className="mt-4 text-base font-medium text-white/50">
-                {career.descripcion}
-              </p>
-              <button
-                type="button"
-                onClick={() => setIsAboutOpen(true)}
-                className="mt-4 inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-white/70 transition-colors duration-150 ease-out hover:text-white"
-              >
-                Nosotros
-              </button>
-            </div>
-            <div className="shrink-0">
-              <Mascot size={72} />
-            </div>
-          </section>
-        ) : null}
-        {desktopCalendar ? (
-          <div className="hidden lg:block">{desktopCalendar}</div>
-        ) : null}
+        <section className="hidden items-start justify-between gap-6 px-1 pt-2 lg:flex">
+          <div className="min-w-0">
+            <h1 className="text-5xl font-bold tracking-tight text-white">
+              {career.nombre}
+            </h1>
+            <p className="mt-4 text-base font-medium text-white/50">
+              {career.descripcion}
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsAboutOpen(true)}
+              className="mt-4 inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-white/70 transition-colors duration-150 ease-out hover:text-white"
+            >
+              Nosotros
+            </button>
+          </div>
+          <div className="shrink-0">
+            <Mascot size={72} />
+          </div>
+        </section>
+        <div className="hidden lg:block">{desktopCalendar}</div>
         {isConfigured ? (
           <>
             {/* PRÓXIMOS EVENTOS */}
@@ -458,22 +406,17 @@ export function MobileHome({
           </section>
         )}
 
-        {isConfigured || desktopSidebar ? (
-          <HomeLatestApuntes
-            variant={desktopSidebar ? 'responsive' : 'mobile'}
-            initialPrefs={initialPrefs}
-            notes={latestApuntes}
-            hasAnyNotes={hasAnyNotes}
-          />
-        ) : null}
-        {desktopYears ? (
-          <section className="hidden space-y-5 lg:block">
-            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
-              MATERIAS POR AÑO
-            </p>
-            <div>{desktopYears}</div>
-          </section>
-        ) : null}
+        <HomeLatestApuntes
+          initialPrefs={initialPrefs}
+          notes={latestApuntes}
+          hasAnyNotes={hasAnyNotes}
+        />
+        <section className="hidden space-y-5 lg:block">
+          <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
+            MATERIAS POR AÑO
+          </p>
+          <div>{desktopYears}</div>
+        </section>
         {/* CAROUSEL */}
         <section className="flex flex-col gap-3 lg:hidden">
           <div className="px-[18px] flex items-center justify-between">
@@ -492,7 +435,7 @@ export function MobileHome({
           <YearCarousel years={career.years} />
         </section>
       </div>
-      <MobileEventDetailSheet
+      <EventDetailSheet
         event={detailEvent}
         open={Boolean(detailEvent)}
         onClose={() => setDetailEvent(null)}
@@ -503,7 +446,7 @@ export function MobileHome({
         subjects={modalSubjects}
       />
       <NosotrosModal open={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
-    </MobileShell>
+    </>
   )
 }
 

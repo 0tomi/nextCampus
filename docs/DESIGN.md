@@ -93,9 +93,10 @@ Primitivos reales en `src/components/ui/` y `src/components/shell/`:
 
 ## 5. Layout & Spacing
 
-- **Arquitectura de doble shell:** la app monta árboles distintos para escritorio y mobile, no solo CSS responsive.
-  - Escritorio (`hidden lg:block`): `DashboardShell` = topbar + sidebar fija (~332px) + contenido principal.
-  - Mobile (`lg:hidden`): `MobileShell` / `MobileHome` con drawer y navegación táctil propias.
+- **Shell única (`AppShell`):** todas las páginas usan el mismo shell; el layout se adapta por breakpoint.
+  - Sin `navigation` (admin y vistas de escritorio de año, calendario y mapa): header de escritorio + sidebar fija desde `lg`; debajo de `lg` la sidebar se abre en un `ShellDrawer`.
+  - Con `navigation` (home, materia y vistas mobile): topbar compacta con título/volver + `CareerDrawer` debajo de `lg`; si además recibe `sidebar` (home, materia), desde `lg` muestra el header de escritorio y la sidebar fija.
+  - Año, calendario y mapa todavía montan vistas distintas para escritorio y mobile (`hidden lg:block` / `lg:hidden`), pero ambas dentro de `AppShell`.
 - **Ritmo vertical:** las secciones de contenido respiran con `space-y-10` / `space-y-12`; agrupaciones internas con `space-y-5`.
 - **Grillas:** mobile-first con colapso a una columna. Ej: `HomeYearsGrid` va `grid-cols-1/2` → `lg:grid-cols-3`. Sin overflow horizontal en mobile.
 - **Contención:** anchos máximos para bloques de contenido (`max-w-2xl`, `max-w-xl`, `max-w-4xl`).

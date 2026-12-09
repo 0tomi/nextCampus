@@ -1,12 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { AdminControls } from './AdminControls'
 import { EventModal } from './EventModal'
 import { YearModal } from './YearModal'
 import { ConfirmDeleteYearModal } from './ConfirmDeleteModal'
 import type { CommissionOption } from '@/lib/commission-preferences'
+import { useAdminModalListeners } from '@/lib/admin-modal-events'
 import type { YearLinkDTO } from '@/components/year/YearResourceLinks'
 
 interface TipoEvento {
@@ -50,21 +51,11 @@ export function YearPageAdminOverlay({
   const [editYearOpen, setEditYearOpen] = useState(false)
   const [deleteYearOpen, setDeleteYearOpen] = useState(false)
 
-  useEffect(() => {
-    const handleNewEvent = () => setNewEventOpen(true)
-    const handleEditYear = () => setEditYearOpen(true)
-    const handleDeleteYear = () => setDeleteYearOpen(true)
-
-    window.addEventListener('open-admin-modal-new-event', handleNewEvent)
-    window.addEventListener('open-admin-modal-edit-year', handleEditYear)
-    window.addEventListener('open-admin-modal-delete-year', handleDeleteYear)
-
-    return () => {
-      window.removeEventListener('open-admin-modal-new-event', handleNewEvent)
-      window.removeEventListener('open-admin-modal-edit-year', handleEditYear)
-      window.removeEventListener('open-admin-modal-delete-year', handleDeleteYear)
-    }
-  }, [])
+  useAdminModalListeners({
+    'new-event': () => setNewEventOpen(true),
+    'edit-year': () => setEditYearOpen(true),
+    'delete-year': () => setDeleteYearOpen(true),
+  })
 
   return (
     <>

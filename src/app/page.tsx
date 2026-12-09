@@ -6,7 +6,9 @@ import { HomeTopbarActions } from '@/components/home/HomeTopbarActions'
 import { HomeYearsGrid } from '@/components/home/HomeYearsGrid'
 import { HomeEmptyState } from '@/components/home/HomeEmptyState'
 import { MobileHome } from '@/components/mobile/home/MobileHome'
+import { AppShell } from '@/components/shell/AppShell'
 import { PreferencesSavedNotice } from '@/components/home/PreferencesSavedNotice'
+import { APP_NAME } from '@/lib/brand'
 import {
   getCareer,
   getHomeCalendarEvents,
@@ -63,14 +65,30 @@ export default async function HomePage() {
   const latestApuntes = buildHomeLatestApuntes(latestApuntesRaw, initialPrefs)
   const hasAnyApuntes = latestApuntesRaw.length > 0
 
+  const drawerYears = career.years.map((year) => ({
+    slug: year.slug,
+    nombre: year.nombre,
+    color: year.color,
+    subjectsCount: year.subjects.length,
+    orden: year.orden,
+    subjects: year.subjects.map(({ id, slug, nombre }) => ({ id, slug, nombre })),
+  }))
+
   return (
     <>
       <PreferencesSavedNotice />
+      <AppShell
+      sidebar={<HomeSidebar initialPrefs={initialPrefs} years={career.years} />}
+      topbar={<HomeTopbarActions />}
+      navigation={{
+        title: APP_NAME,
+        subtitle: career.nombre,
+        drawerYears,
+        careerName: career.nombre,
+        initialPrefs,
+      }}
+    >
       <MobileHome
-        desktopSidebar={
-          <HomeSidebar initialPrefs={initialPrefs} years={career.years} />
-        }
-        desktopTopbar={<HomeTopbarActions />}
         desktopCalendar={
           <HomeGlobalCalendar
             initialPrefs={initialPrefs}
@@ -90,6 +108,7 @@ export default async function HomePage() {
         hasAnyNotes={hasAnyApuntes}
         periodos={periodos}
       />
+    </AppShell>
     </>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Check, Link2 } from 'lucide-react'
+import { buildApunteHref } from '@/lib/routes'
 
 interface CopyApunteLinkButtonProps {
   yearSlug: string
@@ -22,7 +23,7 @@ export function CopyApunteLinkButton({
   const handleCopiar = async () => {
     try {
       const url = new URL(
-        `/${yearSlug}/${subjectSlug}/apuntes/${apunteSlug}`,
+        buildApunteHref({ yearSlug, subjectSlug, apunteSlug }),
         window.location.origin,
       ).toString()
       if (!navigator.clipboard) {

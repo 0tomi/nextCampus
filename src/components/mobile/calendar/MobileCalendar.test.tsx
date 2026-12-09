@@ -14,8 +14,8 @@ vi.mock('@/components/admin/AdminControls', () => ({
   AdminControls: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
-vi.mock('./MobileEventDetailSheet', () => ({
-  MobileEventDetailSheet: () => null,
+vi.mock('@/components/events/EventDetailSheet', () => ({
+  EventDetailSheet: () => null,
 }))
 
 describe('MobileCalendar', () => {
@@ -52,11 +52,10 @@ describe('MobileCalendar', () => {
       />,
     )
 
-    // El mes actual es Septiembre (2026-09-11)
+    // El mes actual es Septiembre (2026-09-11); no debe abrirse en Junio por defecto.
     expect(markup).toContain('Septiembre')
-    expect(markup).toContain('2026')
-    // No debe abrirse en Junio por defecto
-    expect(markup).not.toContain('Junio <span')
+    expect(markup).not.toContain('Junio')
+    expect(markup).not.toContain('Parcial 1')
   })
 
   it('respeta initialDate cuando se le proporciona explícitamente', () => {
@@ -69,7 +68,7 @@ describe('MobileCalendar', () => {
     )
 
     expect(markup).toContain('Junio')
-    expect(markup).toContain('2026')
+    expect(markup).not.toContain('Septiembre')
   })
 
   it('shows only the controlled day even when internal initial selection differs', () => {
@@ -103,5 +102,4 @@ describe('MobileCalendar', () => {
     expect(markup).toContain('Parcial 1')
     expect(markup).not.toContain('Ver mes')
   })
-
 })

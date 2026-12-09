@@ -47,7 +47,7 @@ import { MAPA_PANEL_RESERVE, useMapaViewport } from '@/hooks/useMapaViewport';
 import { cn } from '@/lib/utils';
 import { MapaSubjectNamesProvider, SubjectName } from './SubjectName';
 import { yearSlugFromNumber } from '@/lib/slug';
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes';
+import { buildSubjectHref } from '@/lib/routes';
 
 type MapaVisualCorrelativasProps = {
   availableSubjectSlugs?: string[];

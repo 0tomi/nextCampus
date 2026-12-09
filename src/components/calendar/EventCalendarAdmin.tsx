@@ -1,35 +1,16 @@
 'use client'
 
-import { useState, useCallback, useTransition } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { Pencil, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { useState, useCallback } from 'react'
 import { EventCalendar, type EventCalendarEvent } from './EventCalendar'
 import { EventModal } from '@/components/admin/EventModal'
 import { PeriodoLegend } from './PeriodoLegend'
 import { PeriodoDetailSheet } from './PeriodoDetailSheet'
 import { useAdminAccess } from '@/components/admin/adminAccess'
-import { Sheet } from '@/components/ui/Sheet'
-import { AlertDialog } from '@/components/ui/AlertDialog'
-import { updateEventoFechaAction, deleteEvento } from '@/app/admin/actions/eventos'
-import { cn, formatEventDateTime } from '@/lib/utils'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
-import { RelatedApunteLinks } from '@/components/events/RelatedApunteLinks'
-import { SafeMarkdown } from '@/components/ui/SafeMarkdown'
+import { EventDetailSheet } from '@/components/events/EventDetailSheet'
+import { updateEventoFechaAction } from '@/app/admin/actions/eventos'
+import { cn } from '@/lib/utils'
 import type { CommissionOption } from '@/lib/commission-preferences'
 import type { PeriodoCalendario } from '@/lib/periodos'
-import { getEventToneBadgeClass } from '@/lib/eventTones'
-
-// "Fecha · hora" del evento seleccionado. La fecha llega como "YYYY-MM-DD"; si
-// viniera un Date (fallback de FullCalendar) tomamos su día en UTC.
-function formatSelectedEventDate(event: EventCalendarEvent): string {
-  const value = event.fecha ?? event.start
-  if (!value) return ''
-  const fechaKey =
-    typeof value === 'string' ? value.slice(0, 10) : value.toISOString().slice(0, 10)
-  return formatEventDateTime(fechaKey, event.hora ?? null)
-}
 
 interface TipoEvento {
   id: string
@@ -97,11 +78,7 @@ export function EventCalendarAdmin({
   setSheetOpen,
 }: EventCalendarAdminProps) {
   const canEdit = useAdminAccess({ yearId, yearSlug }) ?? false
-  const router = useRouter()
-  const [isDeleting, startTransition] = useTransition()
   const [eventModalOpen, setEventModalOpen] = useState(false)
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [initialDate, setInitialDate] = useState<string | undefined>()
   const [selectedPeriodo, setSelectedPeriodo] = useState<PeriodoCalendario | null>(null)
 
@@ -114,28 +91,16 @@ export function EventCalendarAdmin({
   const setActiveSelectedEvent = setSelectedEvent ?? setLocalSelectedEvent
   const setActiveSheetOpen = setSheetOpen ?? setLocalSheetOpen
 
-  // Editar/eliminar un evento concreto exige propiedad: los managers pueden con
-  // cualquiera; el ayudante solo con los que creó.
-  const canEditSelectedEvent =
-    useAdminAccess({
-      yearId,
-      yearSlug,
-      ownerUserId: activeSelectedEvent?.createdByUserId,
-    }) ?? false
-
   const handleEventDrop = useCallback(
     async (id: string, nuevaFechaKey: string): Promise<boolean> => {
       try {
-        const eventObj = events.find((e) => e.id === id)
-        const activeSlug = eventObj?.subjectSlug ?? subjectSlug
-        if (!activeSlug) return false
-        const result = await updateEventoFechaAction(id, nuevaFechaKey, activeSlug)
+        const result = await updateEventoFechaAction(id, nuevaFechaKey)
         return result.ok
       } catch {
         return false
       }
     },
-    [events, subjectSlug],
+    [],
   )
 
   const handleDateClick = useCallback((fecha: string) => {
@@ -150,32 +115,10 @@ export function EventCalendarAdmin({
     setActiveSheetOpen(true)
   }, [setActiveSelectedEvent, setActiveSheetOpen])
 
-  const handleConfirmDelete = useCallback(() => {
-    if (!activeSelectedEvent?.id) return
-    setConfirmDeleteOpen(false)
-    startTransition(async () => {
-      try {
-        const formData = new FormData()
-        formData.append('id', activeSelectedEvent.id!)
-        await deleteEvento(formData)
-        setActiveSheetOpen(false)
-        setActiveSelectedEvent(null)
-        router.refresh()
-        toast.success('Evento eliminado')
-      } catch (err) {
-        console.error(err)
-        toast.error('No pudimos eliminar el evento. Probá de nuevo.')
-      }
-    })
-  }, [activeSelectedEvent, router, setActiveSheetOpen, setActiveSelectedEvent])
-
-  const subjectHref = activeSelectedEvent?.subjectSlug && yearSlug
-    ? buildSubjectHref({
-        yearSlug,
-        subjectSlug: activeSelectedEvent.subjectSlug,
-        commissionSlug: activeSelectedEvent.commissionSlug ?? commissionSlug,
-      })
-    : null
+  const closeEventDetail = useCallback(() => {
+    setActiveSheetOpen(false)
+    setActiveSelectedEvent(null)
+  }, [setActiveSheetOpen, setActiveSelectedEvent])
 
   return (
     <div className="min-w-0">
@@ -197,25 +140,17 @@ export function EventCalendarAdmin({
       <EventDetailSheet
         event={activeSelectedEvent ?? null}
         open={!!activeSheetOpen}
-        subjectHref={subjectHref}
-        canEdit={canEditSelectedEvent}
-        isDeleting={isDeleting}
-        onClose={() => {
-          setActiveSheetOpen(false)
-          setActiveSelectedEvent(null)
-        }}
-        onEdit={() => setIsEditModalOpen(true)}
-        onDelete={() => setConfirmDeleteOpen(true)}
-      />
-
-      <AlertDialog
-        open={confirmDeleteOpen}
-        onClose={() => setConfirmDeleteOpen(false)}
-        onConfirm={handleConfirmDelete}
-        title="Eliminar evento"
-        description="Esta acción no se puede deshacer. El evento se va a quitar del calendario para siempre."
-        confirmText="Eliminar"
-        variant="destructive"
+        onClose={closeEventDetail}
+        yearId={yearId}
+        yearSlug={yearSlug}
+        subjectId={subjectId}
+        subjectSlug={subjectSlug}
+        commissionSlug={commissionSlug}
+        agendaId={agendaId}
+        tiposEvento={tiposEvento}
+        categoriasDisponibles={categoriasDisponibles}
+        subjects={subjects}
+        commissions={commissions}
       />
 
       <CreateEventModal
@@ -235,24 +170,6 @@ export function EventCalendarAdmin({
         }}
       />
 
-      <EditEventModal
-        canEdit={canEditSelectedEvent}
-        event={activeSelectedEvent ?? null}
-        open={isEditModalOpen}
-        agendaId={agendaId}
-        categoriasDisponibles={categoriasDisponibles}
-        commissions={commissions}
-        fallbackSubjectId={subjectId}
-        subjectSlug={subjectSlug}
-        subjects={subjects}
-        tiposEvento={tiposEvento}
-        onClose={() => {
-          setIsEditModalOpen(false)
-          setActiveSheetOpen(false)
-          setActiveSelectedEvent(null)
-        }}
-      />
-
       <PeriodoDetailSheet periodo={selectedPeriodo} onClose={() => setSelectedPeriodo(null)} />
     </div>
   )
@@ -261,7 +178,7 @@ export function EventCalendarAdmin({
 // Solo muestra la leyenda de períodos del calendario. La gestión (alta, edición
 // y baja) vive exclusivamente en la sección Calendario del panel, porque los
 // períodos afectan a todo el campus.
-export function CalendarPeriodControls({
+function CalendarPeriodControls({
   periodos,
   className,
 }: {
@@ -275,180 +192,6 @@ export function CalendarPeriodControls({
   return (
     <div className={cn('flex flex-wrap items-center gap-3', className)}>
       <PeriodoLegend periodos={activePeriodos} />
-    </div>
-  )
-}
-
-function EventDetailSheet({
-  canEdit,
-  event,
-  isDeleting,
-  open,
-  subjectHref,
-  onClose,
-  onDelete,
-  onEdit,
-}: {
-  canEdit: boolean
-  event: EventCalendarEvent | null
-  isDeleting: boolean
-  open: boolean
-  subjectHref: string | null
-  onClose: () => void
-  onDelete: () => void
-  onEdit: () => void
-}) {
-  return (
-    <Sheet open={open} onClose={onClose} title="Detalles del evento">
-      {event ? (
-        <EventDetailContent
-          canEdit={canEdit}
-          event={event}
-          isDeleting={isDeleting}
-          subjectHref={subjectHref}
-          onDelete={onDelete}
-          onEdit={onEdit}
-        />
-      ) : null}
-    </Sheet>
-  )
-}
-
-function EventDetailContent({
-  canEdit,
-  event,
-  isDeleting,
-  subjectHref,
-  onDelete,
-  onEdit,
-}: {
-  canEdit: boolean
-  event: EventCalendarEvent
-  isDeleting: boolean
-  subjectHref: string | null
-  onDelete: () => void
-  onEdit: () => void
-}) {
-  return (
-    <div className="space-y-6">
-      <EventDetailHeader event={event} />
-      <EventDetailsList event={event} subjectHref={subjectHref} />
-      <EventDescription event={event} />
-      {canEdit ? <EventAdminActions isDeleting={isDeleting} onDelete={onDelete} onEdit={onEdit} /> : null}
-    </div>
-  )
-}
-
-function EventDetailHeader({ event }: { event: EventCalendarEvent }) {
-  return (
-    <div>
-      <span
-        className={cn(
-          'mb-3 inline-flex rounded-none border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]',
-          getEventToneBadgeClass(event.tipo),
-        )}
-      >
-        {event.tipo}
-      </span>
-      <h3 className="font-display text-2xl font-black leading-tight tracking-tight text-white">
-        {event.tituloOriginal ?? event.title ?? event.titulo}
-      </h3>
-    </div>
-  )
-}
-
-function EventDetailsList({ event, subjectHref }: { event: EventCalendarEvent; subjectHref: string | null }) {
-  return (
-    <div className="space-y-4 border-t border-white/6 pt-5">
-      {event.materiaNombre ? <EventSubjectDetail event={event} subjectHref={subjectHref} /> : null}
-      <EventMetaDetail label="Fecha y Horario" value={formatSelectedEventDate(event)} />
-      {event.commissionNombre ? <EventMetaDetail label="Comisión" value={event.commissionNombre} /> : null}
-      {event.apuntes && event.apuntes.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-white/30">
-            Apuntes relacionados
-          </span>
-          <RelatedApunteLinks apuntes={event.apuntes} limit={event.apuntes.length} />
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
-function EventSubjectDetail({ event, subjectHref }: { event: EventCalendarEvent; subjectHref: string | null }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-white/30">Materia</span>
-      {subjectHref ? (
-        <Link href={subjectHref} className="cursor-pointer text-sm font-bold text-white transition-colors hover:text-red-400 hover:underline">
-          {event.materiaNombre}
-        </Link>
-      ) : (
-        <span className="text-sm font-bold text-white">{event.materiaNombre}</span>
-      )}
-    </div>
-  )
-}
-
-function EventMetaDetail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-white/30">{label}</span>
-      <span className="text-sm font-medium text-white/80">{value}</span>
-    </div>
-  )
-}
-
-function EventDescription({ event }: { event: EventCalendarEvent }) {
-  if (!event.descripcion) {
-    return (
-      <div className="border-t border-white/6 pt-5">
-        <p className="text-sm text-white/30 italic">Sin descripción detallada.</p>
-      </div>
-    )
-  }
-
-  return (
-    <div className="space-y-2 border-t border-white/6 pt-5">
-      <span className="mb-2 block text-[10px] font-semibold uppercase tracking-wider text-white/30">
-        Descripción
-      </span>
-      <SafeMarkdown
-        className="text-sm leading-7 text-white/70 [&_a]:text-red-400 [&_a]:underline [&_p]:m-0 [&_strong]:text-white"
-        content={event.descripcion}
-      />
-    </div>
-  )
-}
-
-function EventAdminActions({
-  isDeleting,
-  onDelete,
-  onEdit,
-}: {
-  isDeleting: boolean
-  onDelete: () => void
-  onEdit: () => void
-}) {
-  return (
-    <div className="flex items-center gap-2 border-t border-white/6 pt-5">
-      <button
-        type="button"
-        onClick={onEdit}
-        className="inline-flex cursor-pointer items-center gap-2 rounded border border-white/10 bg-surface-1 px-3 py-2 text-xs font-semibold text-white/70 shadow-lg transition-colors hover:bg-white/10 hover:text-white"
-      >
-        <Pencil className="size-3.5" />
-        Editar evento
-      </button>
-      <button
-        type="button"
-        disabled={isDeleting}
-        onClick={onDelete}
-        className="inline-flex cursor-pointer items-center gap-2 rounded border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-400 shadow-lg transition-colors hover:bg-rose-500/20 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <Trash2 className="size-3.5" />
-        {isDeleting ? 'Eliminando...' : 'Eliminar evento'}
-      </button>
     </div>
   )
 }
@@ -481,34 +224,6 @@ function CreateEventModal({
       onClose={onClose}
       subjectId={subjectId}
       initialDate={initialDate}
-      {...modalProps}
-    />
-  )
-}
-
-function EditEventModal({
-  canEdit,
-  event,
-  fallbackSubjectId,
-  open,
-  onClose,
-  ...modalProps
-}: EventModalSharedProps & {
-  canEdit: boolean
-  event: EventCalendarEvent | null
-  fallbackSubjectId: string
-  open: boolean
-  onClose: () => void
-}) {
-  if (!canEdit || !event) return null
-
-  return (
-    <EventModal
-      key={`edit-${event.id}`}
-      open={open}
-      onClose={onClose}
-      subjectId={event.subjectId ?? fallbackSubjectId}
-      eventToEdit={event}
       {...modalProps}
     />
   )

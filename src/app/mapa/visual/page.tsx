@@ -1,116 +1,11 @@
 import type { Metadata } from 'next'
-import { cookies } from 'next/headers';
-import { getCareer } from '@/lib/queries';
-import { PREFERENCES_KEY, isYearVisible, readPreferencesFromCookie } from '@/lib/preferences';
-import { DashboardShell } from '@/components/shell/DashboardShell';
-import { Sidebar } from '@/components/shell/Sidebar';
-import { AnimateIn } from '@/components/ui/AnimateIn';
-import { MapaVisualCorrelativas } from '@/components/mapa/MapaVisualCorrelativas';
-import { MapaCorrelativasMobile } from '@/components/mapa/MapaCorrelativasMobile';
-import { MapaSidebar } from '@/components/mapa/MapaSidebar';
-import { AdminTopbarLink } from '@/components/home/AdminTopbarLink';
-import { CampusHeaderBrand } from '@/components/shell/CampusHeaderBrand';
-import { InstallPWATopbarButton } from '@/components/pwa/InstallPWA';
+import { MapaRoutePage } from '../MapaRoutePage'
 
 export const metadata: Metadata = {
   title: 'Mapa visual | NextCampus',
   description: 'Visualizá las materias y correlativas de la carrera.',
 }
 
-
-function DashboardBrand() {
-  return <CampusHeaderBrand />;
-}
-
-export default async function MapaVisualPage() {
-  const cookieStore = await cookies();
-  const initialPrefs = readPreferencesFromCookie(
-    cookieStore.get(PREFERENCES_KEY)?.value ?? null,
-  );
-  const career = await getCareer();
-
-  if (!career) {
-    return (
-      <DashboardShell
-        brand={<DashboardBrand />}
-        topbar={
-          <div className="flex items-center gap-2">
-            <InstallPWATopbarButton />
-            <AdminTopbarLink />
-          </div>
-        }
-        sidebar={
-          <Sidebar
-            eyebrow="CARRERA"
-            title="Sin datos"
-            secondaryEyebrow="AÑOS ACADÉMICOS"
-            items={[]}
-            emptyState="Todavía no hay años cargados."
-          />
-        }
-      >
-        <div className="max-w-2xl rounded-md bg-surface-1 p-6">
-          <h1 className="text-3xl font-black tracking-tight text-white">No hay datos cargados todavía.</h1>
-          <p className="mt-3 text-sm leading-6 text-white/64">
-            Cargá los datos de la carrera para poder visualizar el mapa de correlatividades.
-          </p>
-        </div>
-      </DashboardShell>
-    );
-  }
-
-  const visibleYears = career.years.reduce<
-    Array<(typeof career.years)[number] & { order: number }>
-  >((acc, year, index) => {
-    if (!isYearVisible(year.slug, initialPrefs)) return acc
-    acc.push({ ...year, order: index })
-    return acc
-  }, []);
-
-  const availableSubjectSlugs = career.years.flatMap((year) => year.subjects.map((subject) => subject.slug));
-  const subjectNames = Object.fromEntries(
-    career.years.flatMap((year) => year.subjects.map((subject) => [subject.slug, subject.nombre] as const)),
-  );
-
-  return (
-    <>
-      <div className="lg:hidden">
-        <MapaCorrelativasMobile
-          careerName={career.nombre}
-          drawerYears={visibleYears.map((year) => ({
-            slug: year.slug,
-            nombre: year.nombre,
-            subjectsCount: year.subjects.length,
-            orden: year.orden,
-          }))}
-          availableSubjectSlugs={availableSubjectSlugs}
-          subjectNames={subjectNames}
-          initialMode="ruta"
-        />
-      </div>
-
-      <div className="hidden lg:block">
-        <DashboardShell
-          brand={<DashboardBrand />}
-          mainClassName="p-0"
-          topbar={
-            <div className="flex items-center gap-2">
-              <InstallPWATopbarButton />
-              <AdminTopbarLink />
-            </div>
-          }
-          sidebar={
-            <MapaSidebar />
-          }
-        >
-          <AnimateIn className="space-y-6">
-            <MapaVisualCorrelativas
-              availableSubjectSlugs={availableSubjectSlugs}
-              subjectNames={subjectNames}
-            />
-          </AnimateIn>
-        </DashboardShell>
-      </div>
-    </>
-  );
+export default function MapaVisualPage() {
+  return <MapaRoutePage view="visual" />
 }

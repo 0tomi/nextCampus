@@ -2,10 +2,10 @@
 
 import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { getEventTone } from '@/components/mobile/shared/tokens'
+import { getEventToneStyle } from '@/lib/eventTones'
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import { AdminControls } from '@/components/admin/AdminControls'
-import { MobileEventDetailSheet } from './MobileEventDetailSheet'
+import { EventDetailSheet } from '@/components/events/EventDetailSheet'
 import { cn, eventDateToLocal } from '@/lib/utils'
 import type { CommissionOption } from '@/lib/commission-preferences'
 import type { RelatedApunteLink } from '@/components/events/RelatedApunteLinks'
@@ -14,6 +14,7 @@ import {
   type PeriodoCalendario,
   type PeriodoTone,
 } from '@/lib/periodos'
+import { openAdminModal } from '@/lib/admin-modal-events'
 
 /** "YYYY-MM-DD" (o ISO) → Date local. Evita el off-by-one de `new Date(string)`. */
 function toLocalDate(value: Date | string): Date {
@@ -148,7 +149,7 @@ interface EventModalSubject {
   categoriasDisponibles?: Array<{ id: string; nombre: string }>
 }
 
-export interface MobileCalendarProps {
+interface MobileCalendarProps {
   events: MobileCalendarEvent[]
   periodos?: readonly PeriodoCalendario[]
   accent: string
@@ -285,7 +286,7 @@ export function MobileCalendar({
         onOpenDetail={setDetailEvent}
       />
 
-      <MobileEventDetailSheet
+      <EventDetailSheet
         event={detailEvent}
         open={Boolean(detailEvent)}
         onClose={() => setDetailEvent(null)}
@@ -507,7 +508,7 @@ function EventDots({ dayEvents, isSelected }: { dayEvents: MobileCalendarEvent[]
   return (
     <span className="relative z-10 mt-1 flex h-1 gap-0.5">
       {dayEvents.slice(0, 3).map((event) => {
-        const tone = getEventTone(event.tipo)
+        const tone = getEventToneStyle(event.tipo)
         return (
           <span
             key={event.id}
@@ -533,9 +534,9 @@ function CalendarLegend({ periodos }: { periodos: readonly PeriodoCalendario[] }
     >
       {(
         [
-          ['Examen', getEventTone('Examen')],
-          ['Trabajo Práctico', getEventTone('Trabajo Práctico')],
-          ['Exposición', getEventTone('Exposición')],
+          ['Examen', getEventToneStyle('Examen')],
+          ['Trabajo Práctico', getEventToneStyle('Trabajo Práctico')],
+          ['Otros', getEventToneStyle('Clase')],
         ] as const
       ).map(([label, tone]) => (
         <span key={label} className="inline-flex items-center gap-1.5">
@@ -625,7 +626,7 @@ function MobileCalendarListActions({
         <AdminControls yearId={yearId} noWrapper>
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-new-event'))}
+            onClick={() => openAdminModal('new-event')}
             className="inline-flex h-6 cursor-pointer items-center justify-center rounded border border-white/10 bg-surface-1 px-2.5 text-[10px] font-bold text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           >
             + Agregar evento

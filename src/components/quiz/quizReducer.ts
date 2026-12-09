@@ -34,7 +34,7 @@ export type QuizState = {
   showHistory: boolean
 }
 
-export type QuizAction =
+type QuizAction =
   | { type: 'SET_MODE'; mode: QuizMode }
   | { type: 'SET_COUNT'; count: number }
   | { type: 'SET_TIME_LIMIT'; minutes: number }
@@ -288,4 +288,16 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
         showHistory: false,
       }
   }
+}
+
+/**
+ * Orders questions for the results review: wrong or unanswered first, then
+ * correct ones, each group keeping its original order and position number.
+ */
+export function orderQuestionsForReview(preguntas: PublicQuestion[], resultados: Record<string, Resultado>) {
+  const questions = preguntas.map((question, index) => ({ question, index }))
+  return [
+    ...questions.filter(({ question }) => !resultados[question.id]?.correcta),
+    ...questions.filter(({ question }) => resultados[question.id]?.correcta),
+  ]
 }

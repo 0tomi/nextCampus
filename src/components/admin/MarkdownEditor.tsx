@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, type ReactNode } from 'react'
 import {
   Bold,
   Italic,
@@ -14,7 +14,7 @@ import {
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown'
 import { cn } from '@/lib/utils'
 
-export interface MarkdownEditorProps {
+interface MarkdownEditorProps {
   name: string
   defaultValue?: string
   placeholder?: string
@@ -255,7 +255,7 @@ export function MarkdownEditor({
 interface ToolbarButtonProps {
   onClick: () => void
   title: string
-  children: React.ReactNode
+  children: ReactNode
 }
 
 function ToolbarButton({ onClick, title, children }: ToolbarButtonProps) {

@@ -7,7 +7,7 @@ import { ArrowLeft, BookOpen, CheckCircle2 } from 'lucide-react';
 import { subjectsData } from '@/lib/domain/mapa/correlativasData';
 import type { SubjectNode } from '@/lib/domain/mapa/types';
 import { yearSlugFromNumber } from '@/lib/slug';
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes';
+import { buildSubjectHref } from '@/lib/routes';
 import { useMapaProgress } from '@/hooks/useMapaProgress';
 
 export function MapaSidebar() {

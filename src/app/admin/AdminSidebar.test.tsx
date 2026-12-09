@@ -1,13 +1,8 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('next/navigation', () => ({
-  usePathname: vi.fn(),
-}))
+import { describe, expect, it } from 'vitest'
+import { buildAdminSidebarItems } from './AdminSidebar.utils'
 
 describe('AdminSidebar navigation helpers', () => {
-  it('incluye perfil, calendario, novedades, usuarios e historial para admins', async () => {
-    const { buildAdminSidebarItems } = await import('./AdminSidebar.utils')
-
+  it('incluye perfil, calendario, novedades, usuarios e historial para admins', () => {
     const items = buildAdminSidebarItems({
       pathname: '/admin/users',
       canCreateUsers: true,
@@ -25,9 +20,7 @@ describe('AdminSidebar navigation helpers', () => {
     ])
   })
 
-  it('muestra calendario e historial sin usuarios para supervisores', async () => {
-    const { buildAdminSidebarItems } = await import('./AdminSidebar.utils')
-
+  it('muestra calendario e historial sin usuarios para supervisores', () => {
     const items = buildAdminSidebarItems({
       pathname: '/admin/historial',
       canCreateUsers: false,
@@ -43,9 +36,7 @@ describe('AdminSidebar navigation helpers', () => {
     })
   })
 
-  it('marca calendario como activo en su ruta', async () => {
-    const { buildAdminSidebarItems } = await import('./AdminSidebar.utils')
-
+  it('marca calendario como activo en su ruta', () => {
     const items = buildAdminSidebarItems({
       pathname: '/admin/calendario',
       canCreateUsers: false,
@@ -61,9 +52,7 @@ describe('AdminSidebar navigation helpers', () => {
     })
   })
 
-  it('deja perfil y novedades para ayudantes sin permisos', async () => {
-    const { buildAdminSidebarItems } = await import('./AdminSidebar.utils')
-
+  it('deja perfil y novedades para ayudantes sin permisos', () => {
     const items = buildAdminSidebarItems({
       pathname: '/admin/perfil',
       canCreateUsers: false,

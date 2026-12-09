@@ -16,7 +16,7 @@ export type RankedHistoryAttempt = {
 
 export type RankedHistoryTrend = 'improved' | 'declined' | 'equal' | 'first' | 'empty'
 
-export type RankedHistorySummary = {
+type RankedHistorySummary = {
   totalAttempts: number
   bestPercentage: number
   bestDurationSeconds: number

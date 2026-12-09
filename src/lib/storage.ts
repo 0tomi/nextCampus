@@ -25,7 +25,7 @@ function apunteHtmlDir(yearSlug: string, subjectSlug: string, apunteId: string):
   return `apuntes/${yearSlug}/${subjectSlug}/${apunteId}`
 }
 
-export function apunteHtmlKey(params: {
+function apunteHtmlKey(params: {
   yearSlug: string
   subjectSlug: string
   apunteId: string

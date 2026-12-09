@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { FileText } from 'lucide-react'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildApunteHref } from '@/lib/routes'
 import { DarkCard } from '@/components/ui/DarkCard'
 import type { YearLatestApunteItem } from '@/lib/domain/year-page-adapters'
 import { formatDate } from '@/lib/utils'
@@ -13,10 +13,11 @@ interface YearLatestApuntesProps {
 function buildLatestApunteHref(
   apunte: Pick<YearLatestApunteItem, 'yearSlug' | 'subjectSlug' | 'slug'>,
 ) {
-  return `${buildSubjectHref({
+  return buildApunteHref({
     yearSlug: apunte.yearSlug,
     subjectSlug: apunte.subjectSlug,
-  })}/apuntes/${apunte.slug}`
+    apunteSlug: apunte.slug,
+  })
 }
 
 export function YearLatestApuntes({

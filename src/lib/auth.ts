@@ -20,7 +20,7 @@ export const USER_STATUSES = {
 export type UserRole = (typeof USER_ROLES)[keyof typeof USER_ROLES]
 export type UserStatus = (typeof USER_STATUSES)[keyof typeof USER_STATUSES]
 
-export interface AdminCapabilities {
+interface AdminCapabilities {
   canManageAllYears: boolean
   canCreateUsers: boolean
   canViewAuditHistory: boolean
@@ -97,7 +97,7 @@ export function isBootstrapGeneralAdminEmail(email: string): boolean {
   return adminAllowlist().includes(email.trim().toLowerCase())
 }
 
-export function buildAdminCapabilities(role: UserRole): AdminCapabilities {
+function buildAdminCapabilities(role: UserRole): AdminCapabilities {
   const isAdmin = role === USER_ROLES.ADMIN
   const isSupervisor = role === USER_ROLES.SUPERVISOR
   return {
@@ -275,12 +275,12 @@ export async function requireAuditViewer(): Promise<AdminUser> {
 // cliente necesita para evaluar hasAdminAccess() sin volver a pegarle al
 // server. Se resuelve en el render (root layout) y se pasa como prop inicial.
 // Derivado de AdminUser para no restatear campos ni desincronizarse de la fuente.
-export type AdminClientUser = Pick<
+type AdminClientUser = Pick<
   AdminUser,
   'id' | 'email' | 'role' | 'yearIds' | 'yearSlugs' | keyof AdminCapabilities
 >
 
-export interface AdminClientSession {
+interface AdminClientSession {
   isAdmin: boolean
   admin: AdminClientUser | null
 }
@@ -310,11 +310,7 @@ export function adminCanManageYear(admin: AdminUser, yearId: string): boolean {
   return admin.canManageAllYears || admin.yearIds.includes(yearId)
 }
 
-export function adminCanManageAcademicStructure(admin: AdminUser): boolean {
-  return admin.canManageAcademicStructure
-}
-
-export function adminCanManageContribution(
+function adminCanManageContribution(
   admin: AdminUser,
   ownerUserId: string | null | undefined,
 ): boolean {
@@ -339,34 +335,34 @@ export async function requireYearAdminForYearId(yearId: string): Promise<AdminUs
   return admin
 }
 
-export interface YearAdminScope {
+interface YearAdminScope {
   admin: AdminUser
   yearId: string
   yearSlug: string
 }
 
-export interface SubjectAdminScope extends YearAdminScope {
+interface SubjectAdminScope extends YearAdminScope {
   subjectId: string
   subjectSlug: string
   commissionSlugs: string[]
 }
 
-export interface CommissionAdminScope extends SubjectAdminScope {
+interface CommissionAdminScope extends SubjectAdminScope {
   commissionId: string
   commissionSlug: string
 }
 
-export interface AgendaAdminScope extends SubjectAdminScope {
+interface AgendaAdminScope extends SubjectAdminScope {
   agendaId: string
   commissionId: string | null
   commissionSlug: string | null
 }
 
-export interface EventoAdminScope extends AgendaAdminScope {
+interface EventoAdminScope extends AgendaAdminScope {
   eventoId: string
 }
 
-export interface ApunteAdminScope extends SubjectAdminScope {
+interface ApunteAdminScope extends SubjectAdminScope {
   apunteId: string
 }
 

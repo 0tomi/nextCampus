@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { FileText, SlidersHorizontal } from 'lucide-react'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildApunteHref } from '@/lib/routes'
 import { DarkCard } from '@/components/ui/DarkCard'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useSeenApuntes } from '@/hooks/useSeenApuntes'
@@ -32,16 +32,16 @@ interface HomeLatestApuntesProps {
    * selección actual".
    */
   hasAnyNotes: boolean
-  variant?: 'desktop' | 'mobile' | 'responsive'
 }
 
 function buildLatestApunteHref(
   apunte: Pick<HomeLatestApunte, 'yearSlug' | 'subjectSlug' | 'slug'>,
 ) {
-  return `${buildSubjectHref({
+  return buildApunteHref({
     yearSlug: apunte.yearSlug,
     subjectSlug: apunte.subjectSlug,
-  })}/apuntes/${apunte.slug}`
+    apunteSlug: apunte.slug,
+  })
 }
 
 function isLatestApunteVisible(
@@ -51,71 +51,43 @@ function isLatestApunteVisible(
   return isSubjectVisible(apunte.yearSlug, apunte.subjectSlug, prefs)
 }
 
+/**
+ * Últimos apuntes de la home: renderiza la grilla de escritorio y la lista
+ * mobile a partir de la misma selección de apuntes visibles.
+ */
 export function HomeLatestApuntes({
   initialPrefs,
   notes,
   hasAnyNotes,
-  variant = 'desktop',
 }: HomeLatestApuntesProps) {
-  const newBadges = useSeenApuntes({
-    markOnHover: variant !== 'mobile',
-    markOnViewport: variant !== 'desktop',
-  })
+  const newBadges = useSeenApuntes({ markOnHover: true, markOnViewport: true })
   const { prefs, isHydrated } = usePreferences(initialPrefs)
   const shouldWaitForStoredPrefs = !isHydrated && initialPrefs === null
   const effectivePrefs = isHydrated ? prefs : initialPrefs
-  const hasConfiguredSubjects = effectivePrefs !== null
 
-  if (variant === 'responsive') {
+  if (shouldWaitForStoredPrefs) {
     return (
       <>
         <div className="hidden lg:block">
-          {shouldWaitForStoredPrefs ? (
-            <HomeLatestApuntesDesktopSkeleton />
-          ) : !hasConfiguredSubjects ? (
-            <HomeLatestApuntesDesktopSetupNotice />
-          ) : (
-            <HomeLatestApuntesDesktop
-              notes={notes
-                .filter((note) => isLatestApunteVisible(note, effectivePrefs))
-                .slice(0, 6)}
-              hasAnyNotes={hasAnyNotes}
-              newBadges={newBadges}
-            />
-          )}
+          <HomeLatestApuntesDesktopSkeleton />
         </div>
         <div className="lg:hidden">
-          {shouldWaitForStoredPrefs ? (
-            <HomeLatestApuntesMobileSkeleton />
-          ) : !hasConfiguredSubjects ? (
-            <HomeLatestApuntesMobileSetupNotice />
-          ) : (
-            <HomeLatestApuntesMobile
-              notes={notes
-                .filter((note) => isLatestApunteVisible(note, effectivePrefs))
-                .slice(0, 6)}
-              hasAnyNotes={hasAnyNotes}
-              newBadges={newBadges}
-            />
-          )}
+          <HomeLatestApuntesMobileSkeleton />
         </div>
       </>
     )
   }
 
-  if (shouldWaitForStoredPrefs) {
-    return variant === 'mobile' ? (
-      <HomeLatestApuntesMobileSkeleton />
-    ) : (
-      <HomeLatestApuntesDesktopSkeleton />
-    )
-  }
-
-  if (!hasConfiguredSubjects) {
-    return variant === 'mobile' ? (
-      <HomeLatestApuntesMobileSetupNotice />
-    ) : (
-      <HomeLatestApuntesDesktopSetupNotice />
+  if (effectivePrefs === null) {
+    return (
+      <>
+        <div className="hidden lg:block">
+          <HomeLatestApuntesDesktopSetupNotice />
+        </div>
+        <div className="lg:hidden">
+          <HomeLatestApuntesMobileSetupNotice />
+        </div>
+      </>
     )
   }
 
@@ -126,22 +98,23 @@ export function HomeLatestApuntes({
     .filter((note) => isLatestApunteVisible(note, effectivePrefs))
     .slice(0, 6)
 
-  if (variant === 'mobile') {
-    return (
-      <HomeLatestApuntesMobile
-        notes={visibleNotes}
-        hasAnyNotes={hasAnyNotes}
-        newBadges={newBadges}
-      />
-    )
-  }
-
   return (
-    <HomeLatestApuntesDesktop
-      notes={visibleNotes}
-      hasAnyNotes={hasAnyNotes}
-      newBadges={newBadges}
-    />
+    <>
+      <div className="hidden lg:block">
+        <HomeLatestApuntesDesktop
+          notes={visibleNotes}
+          hasAnyNotes={hasAnyNotes}
+          newBadges={newBadges}
+        />
+      </div>
+      <div className="lg:hidden">
+        <HomeLatestApuntesMobile
+          notes={visibleNotes}
+          hasAnyNotes={hasAnyNotes}
+          newBadges={newBadges}
+        />
+      </div>
+    </>
   )
 }
 

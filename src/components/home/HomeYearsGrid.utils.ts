@@ -2,7 +2,7 @@ import { isSubjectVisible, isYearVisible, type UserPreferences } from '@/lib/pre
 import type { SubjectLinkDTO } from '@/lib/subjectLinks'
 import type { YearLinkDTO } from '@/components/year/YearResourceLinks'
 
-export type HomeGridSubject = {
+type HomeGridSubject = {
   id: string
   slug: string
   nombre: string
@@ -20,7 +20,7 @@ export type HomeGridYear = {
   subjects: HomeGridSubject[]
 }
 
-export type HomeGridDisplayedYear = {
+type HomeGridDisplayedYear = {
   year: HomeGridYear
   originalIndex: number
   isHiddenByPrefs: boolean

@@ -18,7 +18,7 @@ const REQUIRE_RE = /\brequire\s*\(/
 
 export type ReactArtifactExtension = 'jsx' | 'tsx'
 
-export type CompileReactArtifactResult =
+type CompileReactArtifactResult =
   | { ok: true; html: string; sizeBytes: number }
   | { ok: false; error: string }
 
