@@ -3,6 +3,7 @@
 import { RotateCcw } from 'lucide-react'
 import { AnimateIn } from '@/components/ui/AnimateIn'
 import { DarkCard } from '@/components/ui/DarkCard'
+import { SafeMarkdown } from '@/components/ui/SafeMarkdown'
 import { cn } from '@/lib/utils'
 import { AnswerSummary } from './AnswerSummary'
 import { RankedProgressCard } from './RankedHistory'
@@ -48,11 +49,11 @@ function ResultsSummaryCard({ correctas, pct, total }: { correctas: number; pct:
         </p>
       ) : null}
       <div className="mt-7 flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={actions.reset} className="inline-flex items-center gap-2 border border-white/[0.06] bg-surface-3 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/12 cursor-pointer">
+        <button type="button" onClick={actions.reset} className="inline-flex items-center gap-2 border border-white/[0.06] bg-surface-3 px-4 py-2.5 text-sm font-semibold text-white transition-[border-color,transform] duration-150 ease-out hover:border-white/12 active:scale-[0.97] motion-reduce:active:scale-100 cursor-pointer">
           <RotateCcw className="size-4" />
           Volver a empezar
         </button>
-        <button type="button" onClick={actions.reset} className="inline-flex items-center gap-2 border border-white/[0.06] bg-surface-3 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/12 cursor-pointer">
+        <button type="button" onClick={actions.reset} className="inline-flex items-center gap-2 border border-white/[0.06] bg-surface-3 px-4 py-2.5 text-sm font-semibold text-white transition-[border-color,transform] duration-150 ease-out hover:border-white/12 active:scale-[0.97] motion-reduce:active:scale-100 cursor-pointer">
           Volver a los quizzes
         </button>
       </div>
@@ -81,9 +82,9 @@ function QuestionReviewList() {
                 {index + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="break-words font-semibold leading-relaxed text-white">{question.question}</p>
-                <AnswerSummary question={question} resultado={resultado} />
-                {resultado?.explicacion ? <p className="mt-3 break-words border-l border-white/12 pl-3 text-sm leading-6 text-white/52">{resultado.explicacion}</p> : null}
+                <p className="break-words font-semibold leading-relaxed text-white"><SafeMarkdown inline content={question.question} /></p>
+                <AnswerSummary question={question} resultado={resultado} userAnswer={state.answers[question.id]} />
+                {resultado?.explicacion ? <p className="mt-3 break-words border-l border-white/12 pl-3 text-sm leading-6 text-white/52"><SafeMarkdown inline content={resultado.explicacion} /></p> : null}
               </div>
             </div>
           </DarkCard>

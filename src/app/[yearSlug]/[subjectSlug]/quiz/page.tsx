@@ -55,18 +55,19 @@ export default async function QuizPage({
 
   return (
     <div className="min-h-screen bg-surface-0">
-      <header className="sticky top-0 z-40 h-[calc(4rem+var(--spacing-safe-top))] pt-safe-top border-b border-white/5 bg-surface-1/80 backdrop-blur">
+      <header className="sticky top-0 z-40 h-[calc(4rem+env(safe-area-inset-top))] border-b border-white/6 bg-surface-1/80 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:gap-6 sm:px-6">
-          <CampusHeaderBrand />
+          <CampusHeaderBrand compact />
           <Link
             href={buildSubjectHref({
               yearSlug: subject.year.slug,
               subjectSlug: subject.slug,
             })}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-white/56 transition-colors hover:text-white"
+            className="-mr-3 inline-flex min-h-11 min-w-0 items-center gap-2 whitespace-nowrap px-3 text-sm font-semibold text-white/56 transition-colors duration-150 ease-out hover:text-white"
           >
-            <ArrowLeft className="size-4" />
-            {subject.nombre}
+            <ArrowLeft className="size-4 shrink-0" />
+            <span className="sm:hidden">Volver</span>
+            <span className="hidden truncate sm:inline">{subject.nombre}</span>
           </Link>
         </div>
       </header>

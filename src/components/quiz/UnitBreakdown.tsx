@@ -1,6 +1,7 @@
 'use client'
 
 import { DarkCard } from '@/components/ui/DarkCard'
+import type { CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 import type { Resultado } from './quizTypes'
 
@@ -43,7 +44,7 @@ export function UnitBreakdown({ resultados }: { resultados: Resultado[] }) {
       <h3 className="font-display text-lg font-black tracking-tight text-white">Desempeño por unidad</h3>
       <p className="mt-1 text-sm text-white/48">Cómo te fue en cada tema según las preguntas que te tocaron.</p>
       <div className="mt-6 space-y-5">
-        {stats.map((unit) => {
+        {stats.map((unit, index) => {
           const tone = unitTone(unit.pct)
           const needsReview = unit.pct < 60
 
@@ -56,9 +57,12 @@ export function UnitBreakdown({ resultados }: { resultados: Resultado[] }) {
                 </span>
               </div>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-white/[0.06]">
-                <div className={cn('h-full rounded-sm transition-[width] duration-500 ease-out', tone.bar)} style={{ width: `${unit.pct}%` }} />
+                <div
+                  className={cn('bar-reveal h-full rounded-sm', tone.bar)}
+                  style={{ width: `${unit.pct}%`, '--reveal-delay': `${Math.min(index * 60, 300)}ms` } as CSSProperties}
+                />
               </div>
-              {needsReview ? <p className="mt-2 break-words text-xs leading-5 text-rose-300/80">Estás flojo en {unit.name}: te conviene repasar este tema.</p> : null}
+              {needsReview ? <p className="mt-2 break-words text-xs leading-5 text-rose-300/80">Te conviene repasar {unit.name}.</p> : null}
             </div>
           )
         })}

@@ -28,7 +28,7 @@ export function QuizRunnerClient({
   if (bancos.length === 0) {
     return (
       <>
-        <QuizIntro subjectNombre={subjectNombre} subjectSlug={subjectSlug} yearId={yearId} />
+        <QuizIntro subjectNombre={subjectNombre} subjectSlug={subjectSlug} yearId={yearId} showInstructions={false} />
         <QuizEmptyState />
       </>
     )
@@ -71,9 +71,10 @@ interface QuizIntroProps {
   subjectNombre: string
   subjectSlug: string
   yearId?: string
+  showInstructions?: boolean
 }
 
-function QuizIntro({ subjectNombre, subjectSlug, yearId }: QuizIntroProps) {
+function QuizIntro({ subjectNombre, subjectSlug, yearId, showInstructions = true }: QuizIntroProps) {
   const [uploadOpen, setUploadOpen] = useState(false)
   const router = useRouter()
   const closeUpload = useCallback(() => setUploadOpen(false), [])
@@ -87,10 +88,12 @@ function QuizIntro({ subjectNombre, subjectSlug, yearId }: QuizIntroProps) {
       <h1 className="mt-3 break-words font-display text-4xl font-black tracking-tight text-white">
         Quiz · {subjectNombre}
       </h1>
-      <p className="mt-3 max-w-xl text-sm leading-7 text-white/52">
-        Elegí uno o varios bancos de preguntas, configurá tu práctica y poné a
-        prueba lo que sabés.
-      </p>
+      {showInstructions ? (
+        <p className="mt-3 max-w-xl text-sm leading-7 text-white/52">
+          Elegí uno o varios bancos de preguntas, configurá tu práctica y poné a
+          prueba lo que sabés.
+        </p>
+      ) : null}
       <AdminControls yearId={yearId} noWrapper>
         <button
           type="button"

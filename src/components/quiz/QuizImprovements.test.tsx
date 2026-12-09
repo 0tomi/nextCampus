@@ -60,7 +60,7 @@ describe('quiz presentation', () => {
     const positions = ['Second prompt', 'Third prompt', 'First prompt', 'Fourth prompt'].map((prompt) => markup.indexOf(prompt))
     expect(positions).toEqual([...positions].sort((a, b) => a - b))
     for (const [prompt, number] of [['Second prompt', 2], ['Third prompt', 3], ['First prompt', 1], ['Fourth prompt', 4]]) {
-      expect(markup.slice(0, markup.indexOf(String(prompt)))).toMatch(new RegExp('>' + number + '</span><div[^>]*><p[^>]*>$'))
+      expect(markup.slice(0, markup.indexOf(String(prompt)))).toMatch(new RegExp('>' + number + '</span><div[^>]*><p[^>]*><span[^>]*>$'))
     }
     if (mode === 'ranked') expect(markup).toContain('2:05')
     else expect(markup).not.toContain('Tiempo total:')
