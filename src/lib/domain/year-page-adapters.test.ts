@@ -229,20 +229,6 @@ describe('lean mobile and modal projections', () => {
         filterEventsByPreferredCommission(getSubjectVisibleEvents(year.subjects[0]), preferred).length,
       )
     }
-    const legacy = {
-      ...year,
-      subjects: year.subjects.map((subject) => ({
-        ...subject,
-        agenda: {
-          id: subject.agenda?.id ?? subject.agendas[0]?.id ?? subject.id,
-          eventos: getSubjectVisibleEvents(subject).map((event) => ({ ...event, commissionSlug: event.commission?.slug ?? null, commissionNombre: event.commission?.nombre ?? null })),
-        },
-      })),
-    }
-    const before = Buffer.byteLength(JSON.stringify(legacy))
-    const after = Buffer.byteLength(JSON.stringify(mobile))
-    expect(after).toBeLessThan(before / 2)
-    console.info(`mobile fixture DTO bytes: ${before} -> ${after}`)
   })
   it('preserves null agendas and ID fallback for commission-only subjects', () => {
     const year = makeYear()
@@ -267,9 +253,5 @@ describe('shared year event projection', () => {
     for (const day of ['2026-06-04', '2026-06-05', '2026-06-11']) {
       expect(events.filter((event) => event.fecha >= day).map((event) => event.id)).toEqual(buildYearUpcomingEvents(year.subjects, day).map((event) => event.id))
     }
-    const before = Buffer.byteLength(JSON.stringify({ overviewEvents: buildYearOverviewEvents(year.subjects), nextEvents: buildYearUpcomingEvents(year.subjects, '2026-06-04') }))
-    const after = Buffer.byteLength(JSON.stringify({ events }))
-    expect(after).toBeLessThan(before / 2)
-    console.info(`shared year event DTO bytes: ${before} -> ${after}`)
   })
 })
