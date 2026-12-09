@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { formatDescription } from './text'
 import type React from 'react'
+
+const render = (text: string) => renderToStaticMarkup(<>{formatDescription(text)}</>)
 
 describe('formatDescription — formateo seguro de texto plano', () => {
   it('retorna vacío para inputs vacíos o nulos', () => {
@@ -10,14 +13,12 @@ describe('formatDescription — formateo seguro de texto plano', () => {
   })
 
   it('pasa texto plano común sin modificaciones especiales', () => {
-    const nodes = formatDescription('Texto común y corriente')
-    expect(nodes.length).toBe(1)
+    expect(render('Texto común y corriente')).toBe('Texto común y corriente')
+    expect(render('<script>alert(1)</script>')).toBe('&lt;script&gt;alert(1)&lt;/script&gt;')
   })
 
   it('procesa texto en negrita y lo envuelve en strong', () => {
-    const nodes = formatDescription('Texto **importante** aquí')
-    // Debe separar en: 'Texto ', un elemento strong con 'importante', y ' aquí'
-    expect(nodes.length).toBe(1) // Contiene Fragment con los elementos
+    expect(render('Texto **importante** aquí')).toMatch(/^Texto <strong[^>]*>importante<\/strong> aquí$/)
   })
 
   it('procesa enlaces y los vuelve clickeables', () => {
@@ -32,7 +33,7 @@ describe('formatDescription — formateo seguro de texto plano', () => {
   })
 
   it('procesa saltos de línea e inserta br', () => {
-    const nodes = formatDescription('Línea 1\nLínea 2')
-    expect(nodes.length).toBe(1)
+    expect(render('Línea 1\nLínea 2')).toBe('Línea 1<br/>Línea 2')
+    expect(render('**a\nb**')).toMatch(/^<strong[^>]*>a<br\/>b<\/strong>$/)
   })
 })
