@@ -1,10 +1,24 @@
 const NOTICE_KEY = 'nextcampus:preferences-notice'
 
-export type PreferencesNotice = 'saved' | 'reset'
+import { isSubjectVisible, type UserPreferences } from '@/lib/preferences'
+
+export type PreferencesNotice = 'saved' | 'empty' | 'reset'
 
 export const PREFERENCES_NOTICE_MESSAGES: Record<PreferencesNotice, string> = {
   saved: 'Listo, tu inicio ya muestra tus materias',
+  empty: 'Guardamos tus cambios. Todavía no elegiste materias para tu inicio.',
   reset: 'Listo, tu inicio vuelve a mostrar todas las materias',
+}
+
+/** Aviso al guardar: distingue si quedó al menos una materia visible. */
+export function getSavedPreferencesNotice(
+  years: ReadonlyArray<{ slug: string; subjects: ReadonlyArray<{ slug: string }> }>,
+  prefs: UserPreferences,
+): Exclude<PreferencesNotice, 'reset'> {
+  const hasVisibleSubject = years.some((year) =>
+    year.subjects.some((subject) => isSubjectVisible(year.slug, subject.slug, prefs)),
+  )
+  return hasVisibleSubject ? 'saved' : 'empty'
 }
 
 type NoticeStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
