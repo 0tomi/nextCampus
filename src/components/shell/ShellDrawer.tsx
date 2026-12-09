@@ -14,6 +14,12 @@ const SWIPE_EDGE_PX = 28
 const SWIPE_OPEN_PX = 70
 const SWIPE_CLOSE_PX = 60
 const SWIPE_AXIS_BIAS = 1.4
+/** The drawer only exists below `lg`; wider screens must never open it. */
+const DRAWER_VIEWPORT_QUERY = '(max-width: 1023px)'
+
+function isDrawerViewport(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(DRAWER_VIEWPORT_QUERY).matches
+}
 
 interface DrawerState {
   open: boolean
@@ -126,7 +132,7 @@ function useDrawerSwipeGestures(
   }, [closeDrawer, enabled, openDrawer, openRef])
 }
 
-function createSwipeGestureTracker(
+export function createSwipeGestureTracker(
   openRef: RefObject<boolean>,
   openDrawer: () => void,
   closeDrawer: () => void,
@@ -141,6 +147,7 @@ function createSwipeGestureTracker(
     const touch = e.touches[0]
 
     if (!openRef.current && touch.clientX > SWIPE_EDGE_PX) return
+    if (!openRef.current && !isDrawerViewport()) return
 
     tracking = true
     committed = false
