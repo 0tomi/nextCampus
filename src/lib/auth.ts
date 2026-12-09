@@ -310,10 +310,6 @@ export function adminCanManageYear(admin: AdminUser, yearId: string): boolean {
   return admin.canManageAllYears || admin.yearIds.includes(yearId)
 }
 
-export function adminCanManageAcademicStructure(admin: AdminUser): boolean {
-  return admin.canManageAcademicStructure
-}
-
 export function adminCanManageContribution(
   admin: AdminUser,
   ownerUserId: string | null | undefined,

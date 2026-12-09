@@ -1,4 +1,4 @@
-import { detectarRecurso, type RecursoTipo } from '@/lib/recursos'
+import type { RecursoTipo } from '@/lib/recursos'
 
 export type RecursoDraftKind = 'LINK' | 'HTML'
 
@@ -52,11 +52,6 @@ export function makeRecursoDraft(
     nombre,
     ...extra,
   }
-}
-
-export function detectRecursoTipo(url: string): RecursoTipo | null {
-  if (!url.trim()) return null
-  return detectarRecurso(url)?.tipo ?? null
 }
 
 export function serializeRecursos(recursos: RecursoDraft[]): string {

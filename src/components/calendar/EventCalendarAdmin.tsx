@@ -126,16 +126,13 @@ export function EventCalendarAdmin({
   const handleEventDrop = useCallback(
     async (id: string, nuevaFechaKey: string): Promise<boolean> => {
       try {
-        const eventObj = events.find((e) => e.id === id)
-        const activeSlug = eventObj?.subjectSlug ?? subjectSlug
-        if (!activeSlug) return false
-        const result = await updateEventoFechaAction(id, nuevaFechaKey, activeSlug)
+        const result = await updateEventoFechaAction(id, nuevaFechaKey)
         return result.ok
       } catch {
         return false
       }
     },
-    [events, subjectSlug],
+    [],
   )
 
   const handleDateClick = useCallback((fecha: string) => {

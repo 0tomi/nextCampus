@@ -127,7 +127,7 @@ async function resolveAgendaTarget(input: {
   }
 }
 
-export async function createEvento(formData: FormData): Promise<void> {
+async function createEvento(formData: FormData): Promise<void> {
   const rawDescripcion = formData.get('descripcion') ?? formData.get('descripcionHtml') ?? ''
   const data = eventoSchema.parse({
     agendaId: formData.get('agendaId'),
@@ -207,10 +207,8 @@ export async function createEventoAction(
 export async function updateEventoFechaAction(
   id: string,
   nuevaFecha: string,
-  _subjectSlug: string,
 ): Promise<{ ok: boolean }> {
   await requireAnyAdmin()
-  void _subjectSlug
   const validId = z.string().min(1).parse(id)
   // El drag de calendario manda el día como "YYYY-MM-DD" (sin hora). La hora del
   // evento NO se toca al arrastrar.
@@ -249,7 +247,7 @@ export async function updateEventoFechaAction(
   return { ok: true }
 }
 
-export async function updateEvento(formData: FormData): Promise<void> {
+async function updateEvento(formData: FormData): Promise<void> {
   const id = z.string().min(1).parse(formData.get('id'))
   const rawDescripcion = formData.get('descripcion') ?? formData.get('descripcionHtml') ?? ''
   const data = eventoSchema.parse({

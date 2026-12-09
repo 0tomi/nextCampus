@@ -86,18 +86,6 @@ export function revalidateAuthorNames(ctx: AuthorRevalidationContext): void {
   ])
 }
 
-export function revalidateCareerListing(): void {
-  invalidateTag(queryTags.career)
-  revalidatePath('/')
-}
-
-export function revalidateYearContent(yearSlug: string): void {
-  invalidateTags([queryTags.career, queryTags.year(yearSlug), queryTags.latestApuntesByYear(yearSlug)])
-  revalidatePath('/')
-  revalidatePath(`/${yearSlug}`)
-  revalidatePath(`/${yearSlug}/calendario`)
-}
-
 export function revalidateYearUpdate(oldSlug: string, newSlug: string): void {
   const slugs = [...new Set([oldSlug, newSlug])]
   invalidateTags([queryTags.career, ...slugs.flatMap((slug) => [queryTags.year(slug), queryTags.yearMeta(slug), queryTags.latestApuntesByYear(slug)])])

@@ -7,7 +7,6 @@ import type {
 import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
 import {
   getSubjectVisibleEvents,
-  isUpcomingEvent,
   sortEventsByDateTime,
   toEventSummaryItems,
 } from './event-adapters'
@@ -152,10 +151,6 @@ function buildYearEventsWithTitle(
   )
 }
 
-export function buildYearOverviewEvents(subjects: readonly YearPageSubject[]) {
-  return buildYearEventsWithTitle(subjects, (event, subject) => `${event.titulo} (${subject.nombre})`)
-}
-
 export function buildYearCalendarEvents(subjects: readonly YearPageSubject[]) {
   return buildYearEventsWithTitle(subjects, (event, subject) => `${event.titulo} · ${subject.nombre}`)
 }
@@ -187,40 +182,6 @@ export function buildYearEventItems(subjects: readonly YearPageSubject[]) {
 }
 
 export type YearEventItem = ReturnType<typeof buildYearEventItems>[number]
-
-export function buildYearUpcomingEvents(
-  subjects: readonly YearPageSubject[],
-  todayKey: string,
-) {
-  return sortEventsByDateTime(
-    subjects.flatMap((subject) =>
-      getSubjectVisibleEvents(subject).flatMap((event) => {
-        if (!isUpcomingEvent(event, todayKey)) return []
-
-        return [
-          {
-            id: event.id,
-            titulo: event.titulo,
-            fecha: event.fecha,
-            hora: event.hora,
-            tipo: event.tipoEvento.nombre,
-            tipoId: event.tipoEventoId,
-            subjectId: subject.id,
-            subjectSlug: subject.slug,
-            subjectNombre: subject.nombre,
-            materiaNombre: subject.nombre,
-            descripcion: event.descripcion,
-            commissionId: event.commissionId,
-            commissionSlug: event.commission?.slug ?? null,
-            commissionNombre: event.commission?.nombre ?? null,
-            createdByUserId: event.createdByUserId,
-            apuntes: event.apuntes,
-          },
-        ]
-      }),
-    ),
-  )
-}
 
 export function buildMobileYear(year: YearPageYear) {
   return {

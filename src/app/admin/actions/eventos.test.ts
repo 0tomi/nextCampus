@@ -129,7 +129,7 @@ describe('eventos actions: auth ANTES de validación (regresión 10/7)', () => {
     const { updateEventoFechaAction } = await import('./eventos')
 
     await expect(
-      updateEventoFechaAction('', 'no-es-una-fecha', 'primer-anio'),
+      updateEventoFechaAction('', 'no-es-una-fecha'),
     ).rejects.toBe(authRedirect)
     expect(requireYearAdminForEventoIdMock).not.toHaveBeenCalled()
     expect(prismaMock.evento.update).not.toHaveBeenCalled()
@@ -154,7 +154,7 @@ describe('eventos actions: auth ANTES de validación (regresión 10/7)', () => {
 
     const { updateEventoFechaAction } = await import('./eventos')
 
-    const result = await updateEventoFechaAction('evento-1', '2026-08-20', 'primer-anio')
+    const result = await updateEventoFechaAction('evento-1', '2026-08-20')
 
     expect(result).toEqual({ ok: true })
     expect(prismaMock.evento.update).toHaveBeenCalledWith({
@@ -207,10 +207,10 @@ describe('eventos actions: auth ANTES de validación (regresión 10/7)', () => {
     const { updateEventoFechaAction } = await import('./eventos')
 
     await expect(
-      updateEventoFechaAction('', '2026-08-20', 'primer-anio'),
+      updateEventoFechaAction('', '2026-08-20'),
     ).rejects.toBeInstanceOf(ZodError)
     await expect(
-      updateEventoFechaAction('evento-1', 'no-es-una-fecha', 'primer-anio'),
+      updateEventoFechaAction('evento-1', 'no-es-una-fecha'),
     ).rejects.toThrow('La fecha no es válida.')
     expect(requireYearAdminForEventoIdMock).not.toHaveBeenCalled()
     expect(prismaMock.evento.update).not.toHaveBeenCalled()
@@ -263,16 +263,17 @@ describe('eventos actions: regresión de wrappers create/update', () => {
 })
 
 describe('eventos actions: creación y edición con descripción Markdown', () => {
-  it('createEvento guarda la descripción y revalida los tags de eventos', async () => {
+  it('createEventoAction guarda la descripción y revalida los tags de eventos', async () => {
     requireYearAdminForAgendaIdMock.mockResolvedValue(scope)
     prismaMock.evento.create.mockResolvedValue({
       id: 'evento-1',
       titulo: 'Parcial 1',
     })
 
-    const { createEvento } = await import('./eventos')
+    const { createEventoAction } = await import('./eventos')
 
-    await createEvento(
+    const result = await createEventoAction(
+      { ok: false, message: '' },
       makeFormData({
         agendaId: 'agenda-1',
         tipoEventoId: 'tipo-1',
@@ -283,6 +284,7 @@ describe('eventos actions: creación y edición con descripción Markdown', () =
       }),
     )
 
+    expect(result).toEqual({ ok: true, message: 'Evento creado correctamente.' })
     expect(prismaMock.evento.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         agendaId: 'agenda-1',
@@ -297,7 +299,7 @@ describe('eventos actions: creación y edición con descripción Markdown', () =
     expect(updateTagMock).toHaveBeenCalledWith('subject-content:calculo')
   })
 
-  it('updateEvento actualiza la descripción y revalida los tags de eventos', async () => {
+  it('updateEventoAction actualiza la descripción y revalida los tags de eventos', async () => {
     requireYearAdminForEventoIdMock.mockResolvedValue(scope)
     requireYearAdminForAgendaIdMock.mockResolvedValue(scope)
     prismaMock.evento.findUnique.mockResolvedValue({ createdByUserId: 'admin-1' })
@@ -310,9 +312,10 @@ describe('eventos actions: creación y edición con descripción Markdown', () =
       }),
     )
 
-    const { updateEvento } = await import('./eventos')
+    const { updateEventoAction } = await import('./eventos')
 
-    await updateEvento(
+    const result = await updateEventoAction(
+      { ok: false, message: '' },
       makeFormData({
         id: 'evento-1',
         agendaId: 'agenda-1',
@@ -324,6 +327,7 @@ describe('eventos actions: creación y edición con descripción Markdown', () =
       }),
     )
 
+    expect(result).toEqual({ ok: true, message: 'Evento actualizado correctamente.' })
     expect(updateMock).toHaveBeenCalledWith({
       where: { id: 'evento-1' },
       data: expect.objectContaining({
@@ -345,8 +349,8 @@ describe('event invalidation after primary commit', () => {
     prismaMock.evento.create.mockResolvedValue({ id: 'event-1' })
     const error = new Error('scoring unavailable')
     awardEventoCreatedMock.mockRejectedValue(error)
-    const { createEvento } = await import('./eventos')
-    await expect(createEvento(makeFormData({ agendaId: 'agenda-1', tipoEventoId: 'tipo-1', titulo: 'Parcial', fecha: '2026-08-20' }))).rejects.toBe(error)
+    const { createEventoAction } = await import('./eventos')
+    await expect(createEventoAction({ ok: false, message: '' }, makeFormData({ agendaId: 'agenda-1', tipoEventoId: 'tipo-1', titulo: 'Parcial', fecha: '2026-08-20' }))).resolves.toEqual({ ok: false, message: 'No se pudo crear el evento. Intentá de nuevo.' })
     expect(updateTagMock.mock.calls.map(([tag]) => tag).sort()).toEqual(['subject-content:calculo', 'upcoming-events', 'year:primer-anio'])
     expect(updateTagMock.mock.invocationCallOrder[0]).toBeLessThan(awardEventoCreatedMock.mock.invocationCallOrder[0])
     expect(recordAuditMock).not.toHaveBeenCalled()
@@ -355,8 +359,8 @@ describe('event invalidation after primary commit', () => {
     requireYearAdminForAgendaIdMock.mockResolvedValue(scope)
     const error = new Error('database unavailable')
     prismaMock.evento.create.mockRejectedValue(error)
-    const { createEvento } = await import('./eventos')
-    await expect(createEvento(makeFormData({ agendaId: 'agenda-1', tipoEventoId: 'tipo-1', titulo: 'Parcial', fecha: '2026-08-20' }))).rejects.toBe(error)
+    const { createEventoAction } = await import('./eventos')
+    await expect(createEventoAction({ ok: false, message: '' }, makeFormData({ agendaId: 'agenda-1', tipoEventoId: 'tipo-1', titulo: 'Parcial', fecha: '2026-08-20' }))).resolves.toEqual({ ok: false, message: 'No se pudo crear el evento. Intentá de nuevo.' })
     expect(updateTagMock).not.toHaveBeenCalled()
     expect(revalidatePathMock).not.toHaveBeenCalled()
   })
