@@ -233,7 +233,6 @@ describe('lean mobile and modal projections', () => {
     const before = Buffer.byteLength(JSON.stringify(legacy))
     const after = Buffer.byteLength(JSON.stringify(mobile))
     expect(after).toBeLessThan(before / 2)
-    console.info(`mobile fixture DTO bytes: ${before} -> ${after}`)
   })
   it('preserves null agendas and ID fallback for commission-only subjects', () => {
     const year = makeYear()
@@ -261,5 +260,15 @@ describe('shared year event projection', () => {
       )
     }
     expect(events.filter((event) => isUpcomingEvent(event, '2026-06-05')).map((event) => event.id)).toEqual(['commission-event'])
+    // Legacy payload: a titled overview list plus a duplicated upcoming list with subjectNombre.
+    const legacy = {
+      overviewEvents: buildYearCalendarEvents(year.subjects),
+      nextEvents: events
+        .filter((event) => isUpcomingEvent(event, '2026-06-04'))
+        .map((event) => ({ ...event, subjectNombre: event.materiaNombre })),
+    }
+    const before = Buffer.byteLength(JSON.stringify(legacy))
+    const after = Buffer.byteLength(JSON.stringify({ events }))
+    expect(after).toBeLessThan(before / 2)
   })
 })

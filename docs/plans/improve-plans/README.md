@@ -137,8 +137,8 @@ El operador eligió no planificarlos en esta ronda — siguen siendo válidos:
 - **Tests para `src/app/admin/users/actions.ts`** (253 líneas de gestión de
   usuarios admin sin ningún test). Candidato natural a primera pieza si se
   retoma la pata de testing.
-- **Suite E2E de flujos core** (hoy hay UN solo spec de Playwright:
-  `tests/e2e/modals/nosotros-modal.spec.ts`). Login admin, quiz ranked y CRUD
+- **Suite E2E de flujos core** (hoy hay UN solo spec de Playwright, de smoke
+  público: `tests/e2e/public-smoke.spec.ts`). Login admin, quiz ranked y CRUD
   de eventos/apuntes no tienen cobertura end-to-end.
 - **`getLatestApuntes()` sin límite** (`src/lib/queries.ts:843`): trae toda la
   tabla a propósito (el comentario explica por qué: que ningún año quede sin

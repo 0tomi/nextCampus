@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createInitialQuizState, quizReducer, type QuizState } from './quizReducer'
+import { createInitialQuizState, orderQuestionsForReview, quizReducer, type QuizState } from './quizReducer'
 
 const preguntas = Array.from({ length: 12 }, (_, index) => ({ id: String(index), type: 'single' as const, question: String(index) }))
 const start = () => quizReducer(createInitialQuizState([]), { type: 'START_SUCCESS', preguntas, timeLeft: null, examDeadline: null })
@@ -64,4 +64,38 @@ it('preserves server-anchored ranked timing across ready/entry/navigation and cl
   state = next(state)
   expect(state.rankedTiming).toEqual(rankedTiming)
   expect(quizReducer(state, { type: 'RESET' }).rankedTiming).toBeNull()
+})
+
+it('preserves the exam deadline while answering and navigating, and rejects old ticks', () => {
+  let state = quizReducer(createInitialQuizState([]), {
+    type: 'START_SUCCESS', preguntas: [], timeLeft: 60, examDeadline: 60_000,
+  })
+  state = quizReducer(state, { type: 'SET_ANSWER', questionId: 'q1', answer: 0 })
+  state = quizReducer(state, { type: 'NEXT_INDEX' })
+  state = quizReducer(state, { type: 'PREV_INDEX' })
+  expect(state.examDeadline).toBe(60_000)
+  state = quizReducer(state, { type: 'TICK', timeLeft: 12, examDeadline: 60_000 })
+  expect(state.timeLeft).toBe(12)
+  state = quizReducer(state, { type: 'RESET' })
+  expect(state.examDeadline).toBeNull()
+  state = quizReducer(state, {
+    type: 'START_SUCCESS', preguntas: [], timeLeft: 120, examDeadline: 180_000,
+  })
+  expect(quizReducer(state, { type: 'TICK', timeLeft: 0, examDeadline: 60_000 })).toBe(state)
+  expect(state.timeLeft).toBe(120)
+})
+
+describe('results review order', () => {
+  it('lists wrong and unanswered questions first, keeping original order and numbers', () => {
+    const questions = ['a', 'b', 'c', 'd'].map((id) => ({ id, type: 'single' as const, question: id }))
+    const resultado = (id: string, correcta: boolean) => ({ id, correcta, unitName: 'Unit', explicacion: '', respuestaCorrecta: 0 })
+    const ordered = orderQuestionsForReview(questions, { a: resultado('a', true), b: resultado('b', false), d: resultado('d', true) })
+    expect(ordered.map(({ question, index }) => [question.id, index + 1])).toEqual([['b', 2], ['c', 3], ['a', 1], ['d', 4]])
+  })
+
+  it('keeps the original order when every answer is correct', () => {
+    const questions = ['a', 'b'].map((id) => ({ id, type: 'single' as const, question: id }))
+    const resultados = Object.fromEntries(questions.map(({ id }) => [id, { id, correcta: true, unitName: 'Unit', explicacion: '', respuestaCorrecta: 0 }]))
+    expect(orderQuestionsForReview(questions, resultados).map(({ index }) => index)).toEqual([0, 1])
+  })
 })

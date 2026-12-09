@@ -45,8 +45,8 @@ it('streams the request-day-filtered upcoming cards during SSR, with history sti
     })
   })
   expect(html).toContain('Event 2026-10-22 (Cálculo)|Event 2026-10-23 (Cálculo)')
-  expect(html).toContain('>Event 2026-10-23</h3>')
-  expect(html).not.toContain('>Event 2026-10-22</h3>')
+  expect(html).toContain('>Event 2026-10-23<')
+  expect(html).not.toContain('>Event 2026-10-22<')
 })
 
 it('keeps the mobile hero, subject links and calendar CTA in the shell when its upcoming list suspends', () => {

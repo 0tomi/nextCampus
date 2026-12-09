@@ -53,7 +53,7 @@ describe('SubjectEventsSection', () => {
     { id: 'tipo-2', nombre: 'Trabajo Práctico' },
   ]
 
-  it('muestra "No hay eventos próximos para mostrar" cuando todos los eventos ya pasaron', async () => {
+  it('muestra el estado vacío cuando todos los eventos ya pasaron', async () => {
     const { SubjectEventsSection } = await import('./SubjectEventsSection')
 
     const pastEvents = [
