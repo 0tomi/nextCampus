@@ -37,7 +37,7 @@ export function consumePreferencesNotice(
     const value = storage?.getItem(NOTICE_KEY)
     if (!value) return null
     storage?.removeItem(NOTICE_KEY)
-    return value in PREFERENCES_NOTICE_MESSAGES
+    return Object.hasOwn(PREFERENCES_NOTICE_MESSAGES, value)
       ? PREFERENCES_NOTICE_MESSAGES[value as PreferencesNotice]
       : null
   } catch {

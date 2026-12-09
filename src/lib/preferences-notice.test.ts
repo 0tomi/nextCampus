@@ -30,6 +30,15 @@ describe('preferences notice', () => {
     expect(consumePreferencesNotice(storage)).toBeNull()
   })
 
+  it('ignores inherited object keys', () => {
+    const storage = createStorage()
+
+    for (const key of ['toString', 'constructor', '__proto__']) {
+      storage.setItem('nextcampus:preferences-notice', key)
+      expect(consumePreferencesNotice(storage)).toBeNull()
+    }
+  })
+
   it('does nothing without storage', () => {
     expect(() => queuePreferencesNotice('reset', null)).not.toThrow()
     expect(consumePreferencesNotice(null)).toBeNull()

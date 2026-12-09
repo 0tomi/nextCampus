@@ -36,7 +36,7 @@ export default async function MapaVisualPage() {
         topbar={
           <div className="flex items-center gap-2">
             <InstallPWATopbarButton />
-              <AdminTopbarLink />
+            <AdminTopbarLink />
           </div>
         }
         sidebar={
@@ -104,8 +104,9 @@ export default async function MapaVisualPage() {
           }
         >
           <AnimateIn className="space-y-6">
-            <MapaVisualCorrelativas availableSubjectSlugs={availableSubjectSlugs}
-          subjectNames={subjectNames}
+            <MapaVisualCorrelativas
+              availableSubjectSlugs={availableSubjectSlugs}
+              subjectNames={subjectNames}
             />
           </AnimateIn>
         </DashboardShell>

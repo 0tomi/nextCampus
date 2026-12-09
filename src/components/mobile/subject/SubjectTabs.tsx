@@ -227,7 +227,7 @@ export function SubjectTabs({
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 border-b border-white/6 bg-surface-0/85 opacity-0 backdrop-blur-md transition-opacity duration-150 ease group-data-[stuck=true]:opacity-100"
+          className="pointer-events-none absolute inset-0 border-b border-white/6 bg-surface-0/85 opacity-0 backdrop-blur-md transition-opacity duration-150 ease-out group-data-[stuck=true]:opacity-100"
         />
         <div
           role="tablist"
