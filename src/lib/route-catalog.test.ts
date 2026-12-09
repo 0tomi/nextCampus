@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { isCampusRouteCandidate, isUnknownCampusRoute, type RouteCatalog } from './route-catalog'
+import { createRouteCatalog, isCampusRouteCandidate, isUnknownCampusRoute } from './route-catalog'
 
-const catalog: RouteCatalog = new Map([
-  ['primero', new Set(['analisis-matematico-i', 'algebra'])],
-  ['segundo', new Set(['fisica-ii'])],
+const catalog = createRouteCatalog([
+  ['primero', ['analisis-matematico-i', 'algebra']],
+  ['segundo', ['fisica-ii']],
 ])
 
 describe('isUnknownCampusRoute', () => {
@@ -18,8 +18,17 @@ describe('isUnknownCampusRoute', () => {
   it('flags unknown years and subjects', () => {
     expect(isUnknownCampusRoute('/ruta-inexistente', catalog)).toBe(true)
     expect(isUnknownCampusRoute('/segundo/materia-inexistente', catalog)).toBe(true)
-    expect(isUnknownCampusRoute('/segundo/algebra', catalog)).toBe(true)
     expect(isUnknownCampusRoute('/segundo/materia-inexistente/quiz', catalog)).toBe(true)
+  })
+
+  it('lets known subjects under another or old year through so the page can redirect', () => {
+    expect(isUnknownCampusRoute('/primero/fisica-ii', catalog)).toBe(false)
+    expect(isUnknownCampusRoute('/segundo/algebra', catalog)).toBe(false)
+    expect(isUnknownCampusRoute('/segundo/algebra/quiz', catalog)).toBe(false)
+    expect(isUnknownCampusRoute('/anio-1/algebra', catalog)).toBe(false)
+    expect(isUnknownCampusRoute('/primero/materia-que-no-existe', catalog)).toBe(true)
+    expect(isUnknownCampusRoute('/anio-1/materia-que-no-existe', catalog)).toBe(true)
+    expect(isUnknownCampusRoute('/anio-1', catalog)).toBe(true)
   })
 
   it('ignores fixed sections, internal paths and files', () => {
