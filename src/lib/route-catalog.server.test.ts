@@ -61,7 +61,7 @@ describe('loadRouteCatalog', () => {
 
     const catalog = await loadRouteCatalog()
 
-    expect(catalog?.get('primero')?.has('algebra')).toBe(true)
+    expect(catalog?.years.get('primero')?.has('algebra')).toBe(true)
     expect(vi.getTimerCount()).toBe(0)
   })
 })

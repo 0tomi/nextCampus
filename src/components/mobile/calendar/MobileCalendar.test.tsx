@@ -102,4 +102,19 @@ describe('MobileCalendar', () => {
     expect(markup).toContain('Parcial 1')
     expect(markup).not.toContain('Ver mes')
   })
+
+  it('opens on the Argentina month late at night even when the server runs in UTC', () => {
+    const previousTz = process.env.TZ
+    process.env.TZ = 'UTC'
+    // 22:30 on September 30 in Argentina is already October 1 in UTC.
+    vi.setSystemTime(new Date('2026-10-01T01:30:00Z'))
+    try {
+      const markup = renderToStaticMarkup(<MobileCalendar events={[]} accent="#3b82f6" />)
+      expect(markup).toContain('Septiembre')
+      expect(markup).not.toContain('Octubre')
+    } finally {
+      vi.setSystemTime(new Date('2026-09-11T12:00:00Z'))
+      process.env.TZ = previousTz
+    }
+  })
 })

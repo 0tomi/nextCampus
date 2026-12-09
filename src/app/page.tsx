@@ -7,6 +7,7 @@ import { HomeYearsGrid } from '@/components/home/HomeYearsGrid'
 import { HomeEmptyState } from '@/components/home/HomeEmptyState'
 import { MobileHome } from '@/components/mobile/home/MobileHome'
 import { AppShell } from '@/components/shell/AppShell'
+import { PreferencesCookieSync } from '@/components/home/PreferencesCookieSync'
 import { PreferencesSavedNotice } from '@/components/home/PreferencesSavedNotice'
 import { APP_NAME } from '@/lib/brand'
 import {
@@ -77,6 +78,7 @@ export default async function HomePage() {
   return (
     <>
       <PreferencesSavedNotice />
+      <PreferencesCookieSync hasServerPrefs={initialPrefs !== null} />
       <AppShell
       sidebar={<HomeSidebar initialPrefs={initialPrefs} years={career.years} />}
       topbar={<HomeTopbarActions />}

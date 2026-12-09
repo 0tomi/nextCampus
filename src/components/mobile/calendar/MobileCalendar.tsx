@@ -6,7 +6,7 @@ import { getEventToneStyle } from '@/lib/eventTones'
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import { AdminControls } from '@/components/admin/AdminControls'
 import { EventDetailSheet } from '@/components/events/EventDetailSheet'
-import { cn, eventDateToLocal } from '@/lib/utils'
+import { cn, eventDateToLocal, todayKeyAR } from '@/lib/utils'
 import type { CommissionOption } from '@/lib/commission-preferences'
 import type { RelatedApunteLink } from '@/components/events/RelatedApunteLinks'
 import {
@@ -191,7 +191,8 @@ export function MobileCalendar({
       d.setDate(1)
       return d
     }
-    const d = new Date()
+    // Today in Argentina, so the server and the browser agree late at night.
+    const d = eventDateToLocal(todayKeyAR())
     d.setDate(1)
     return d
   })
@@ -227,7 +228,7 @@ export function MobileCalendar({
 
   const cells = useMemo(() => buildMonthCells(cursor), [cursor])
 
-  const today = new Date()
+  const today = eventDateToLocal(todayKeyAR())
 
   const selectedEvents = selected
     ? (events ?? [])

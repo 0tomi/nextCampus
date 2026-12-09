@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { AppShell, type CareerDrawerYear } from '@/components/shell/AppShell';
+import type { UserPreferences } from '@/lib/preferences';
 import { EMPTY_STRING_ARRAY } from '@/lib/domain/mapa/mapaConstants';
 import { canOpenSubjectPage } from '@/lib/domain/mapa/subjectQueries';
 import type { SubjectNode } from '@/lib/domain/mapa/types';
@@ -20,6 +21,7 @@ import { SubjectDetailModal } from './mobile/SubjectDetailModal';
 type MapaCorrelativasMobileProps = {
   careerName: string;
   drawerYears: CareerDrawerYear[];
+  initialPrefs?: UserPreferences | null;
   availableSubjectSlugs?: string[];
   initialMode?: MobileMapaMode;
 };
@@ -38,6 +40,7 @@ export function MapaCorrelativasMobile({
 function MapaCorrelativasMobileView({
   careerName,
   drawerYears,
+  initialPrefs = null,
   availableSubjectSlugs = EMPTY_STRING_ARRAY,
   initialMode = 'plan',
 }: MapaCorrelativasMobileProps) {
@@ -95,6 +98,7 @@ function MapaCorrelativasMobileView({
           onBack: '/',
           drawerYears,
           careerName,
+          initialPrefs,
         }}
       >
         <div className="flex min-h-[70vh] items-center justify-center px-[18px]">
@@ -111,13 +115,14 @@ function MapaCorrelativasMobileView({
 
   return (
     <AppShell
-      mainClassName="pb-24 pt-14"
+      mainClassName="pb-24 pt-[calc(3.5rem+var(--spacing-safe-top))]"
       navigation={{
         title: 'Correlativas',
         subtitle: careerName,
         onBack: '/',
         drawerYears,
         careerName,
+        initialPrefs,
       }}
     >
       <div className="relative overflow-hidden">

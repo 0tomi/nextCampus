@@ -9,14 +9,15 @@ import { CampusHeaderBrand } from '@/components/shell/CampusHeaderBrand'
 import { AppShell } from '@/components/shell/AppShell'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { AnimateIn } from '@/components/ui/AnimateIn'
-import { PREFERENCES_KEY, isYearVisible, readPreferencesFromCookie } from '@/lib/preferences'
+import { buildYearDrawerYears } from '@/lib/domain/year-page-adapters'
+import { PREFERENCES_KEY, readPreferencesFromCookie } from '@/lib/preferences'
 import { getCareer } from '@/lib/queries'
 
 type MapaView = 'plan' | 'visual'
 
 const MAPA_VIEWS = {
   plan: { mobileMode: 'plan', mainClassName: undefined, DesktopMap: MapaCorrelativas },
-  visual: { mobileMode: 'ruta', mainClassName: 'p-0', DesktopMap: MapaVisualCorrelativas },
+  visual: { mobileMode: 'ruta', mainClassName: 'p-0 sm:p-0', DesktopMap: MapaVisualCorrelativas },
 } as const
 
 export async function MapaRoutePage({ view }: { view: MapaView }) {
@@ -29,7 +30,6 @@ export async function MapaRoutePage({ view }: { view: MapaView }) {
   if (!career) return <MapaEmptyState />
 
   const { mobileMode, mainClassName, DesktopMap } = MAPA_VIEWS[view]
-  const visibleYears = career.years.filter((year) => isYearVisible(year.slug, initialPrefs))
   const availableSubjectSlugs = career.years.flatMap((year) =>
     year.subjects.map((subject) => subject.slug),
   )
@@ -44,12 +44,8 @@ export async function MapaRoutePage({ view }: { view: MapaView }) {
       <div className="lg:hidden">
         <MapaCorrelativasMobile
           careerName={career.nombre}
-          drawerYears={visibleYears.map((year) => ({
-            slug: year.slug,
-            nombre: year.nombre,
-            subjectsCount: year.subjects.length,
-            orden: year.orden,
-          }))}
+          drawerYears={buildYearDrawerYears(career)}
+          initialPrefs={initialPrefs}
           availableSubjectSlugs={availableSubjectSlugs}
           subjectNames={subjectNames}
           initialMode={mobileMode}

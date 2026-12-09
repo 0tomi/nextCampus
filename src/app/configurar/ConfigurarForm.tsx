@@ -13,7 +13,11 @@ import {
 import { getYearColorClasses } from '@/lib/yearColors'
 import { cn } from '@/lib/utils'
 import { InstallPWASettingsCard } from '@/components/pwa/InstallPWA'
-import { queuePreferencesNotice, type PreferencesNotice } from '@/lib/preferences-notice'
+import {
+  getSavedPreferencesNotice,
+  queuePreferencesNotice,
+  type PreferencesNotice,
+} from '@/lib/preferences-notice'
 
 type CommissionForConfig = { id: string; slug: string; nombre: string }
 
@@ -315,9 +319,10 @@ function ConfigurarFormInner({
     navigateHomeWithFreshState()
   }
 
-  const onSave = () => applyAndGoHome(draft, 'saved')
+  const onSave = () => applyAndGoHome(draft, getSavedPreferencesNotice(years, draft))
   const onResetAll = () => applyAndGoHome(EMPTY_PREFERENCES, 'reset')
   const onCancel = () => router.push('/')
+  const isSaving = pending === 'saved' || pending === 'empty'
 
   return (
     <>
@@ -496,10 +501,10 @@ function ConfigurarFormInner({
           type="button"
           onClick={onSave}
           disabled={pending !== null}
-          aria-busy={pending === 'saved'}
+          aria-busy={isSaving}
           className={SAVE_BUTTON}
         >
-          {pending === 'saved' ? 'Guardando…' : 'Guardar'}
+          {isSaving ? 'Guardando…' : 'Guardar'}
         </button>
       </ConfigurarFooter>
     </>

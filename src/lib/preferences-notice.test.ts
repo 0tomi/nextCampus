@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   PREFERENCES_NOTICE_MESSAGES,
   consumePreferencesNotice,
+  getSavedPreferencesNotice,
   queuePreferencesNotice,
 } from './preferences-notice'
 
@@ -42,5 +43,23 @@ describe('preferences notice', () => {
   it('does nothing without storage', () => {
     expect(() => queuePreferencesNotice('reset', null)).not.toThrow()
     expect(consumePreferencesNotice(null)).toBeNull()
+  })
+
+  it('uses an honest message when no subject is left visible', () => {
+    const years = [
+      { slug: 'primero', subjects: [{ slug: 'algebra' }] },
+      { slug: 'segundo', subjects: [{ slug: 'fisica' }] },
+    ]
+    const base = { hiddenYears: [], hiddenSubjects: [], hiddenCommissions: [] }
+
+    expect(getSavedPreferencesNotice(years, { ...base, hiddenSubjects: ['algebra'] })).toBe('saved')
+    expect(getSavedPreferencesNotice(years, { ...base, hiddenSubjects: ['algebra', 'fisica'] })).toBe('empty')
+    expect(getSavedPreferencesNotice(years, { ...base, hiddenYears: ['primero', 'segundo'] })).toBe('empty')
+
+    const storage = createStorage()
+    queuePreferencesNotice('empty', storage)
+    expect(consumePreferencesNotice(storage)).toBe(
+      'Guardamos tus cambios. Todavía no elegiste materias para tu inicio.',
+    )
   })
 })

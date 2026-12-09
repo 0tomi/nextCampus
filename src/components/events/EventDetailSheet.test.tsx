@@ -70,3 +70,17 @@ describe('EventDetailSheet admin actions', () => {
     expect(html).not.toContain('data-testid="event-modal"')
   })
 })
+
+describe('EventDetailSheet layout', () => {
+  it('lets long subject names shrink inside the detail rows', () => {
+    const html = renderToString(
+      <EventDetailSheet
+        event={{ ...event, materiaNombre: 'Una materia con un nombre larguísimo que no entra en pantalla' }}
+        open
+        onClose={() => {}}
+      />,
+    )
+    expect(html).toContain('grid-cols-[minmax(0,1fr)]')
+    expect(html).toContain('flex min-w-0 items-center justify-between')
+  })
+})

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 
@@ -31,6 +31,9 @@ export function AlertDialog({
 }: AlertDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [mounted, setMounted] = useState(false)
+  const id = useId()
+  const titleId = `${id}-title`
+  const descriptionId = `${id}-description`
 
   useEffect(() => {
     const handle = window.setTimeout(() => setMounted(true), 0)
@@ -88,8 +91,8 @@ export function AlertDialog({
   return createPortal(
     <dialog
       ref={dialogRef}
-      aria-labelledby="alert-dialog-title"
-      aria-describedby="alert-dialog-description"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       className={cn(
         'modal-dialog m-auto flex flex-col w-[calc(100%-2rem)] max-w-md border border-white/10 bg-surface-1 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.8)] backdrop:bg-black/80 backdrop:backdrop-blur-sm md:w-full',
         className,
@@ -97,13 +100,13 @@ export function AlertDialog({
     >
       <div className="flex flex-col gap-2">
         <h2
-          id="alert-dialog-title"
+          id={titleId}
           className="font-display text-lg font-black tracking-tight text-white"
         >
           {title}
         </h2>
         <p
-          id="alert-dialog-description"
+          id={descriptionId}
           className="text-sm leading-relaxed text-white/60"
         >
           {description}

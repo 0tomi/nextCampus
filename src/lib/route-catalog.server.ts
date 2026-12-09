@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { isUnknownCampusRoute, type RouteCatalog } from '@/lib/route-catalog'
+import { createRouteCatalog, isUnknownCampusRoute, type RouteCatalog } from '@/lib/route-catalog'
 
 const CATALOG_TTL_MS = 60_000
 /** Tiempo máximo que una request espera a la base antes de seguir sin catálogo. */
@@ -14,8 +14,8 @@ async function fetchRouteCatalog(): Promise<RouteCatalog> {
   const years = await prisma.academicYear.findMany({
     select: { slug: true, subjects: { select: { slug: true } } },
   })
-  return new Map(
-    years.map((year) => [year.slug, new Set(year.subjects.map((subject) => subject.slug))]),
+  return createRouteCatalog(
+    years.map((year) => [year.slug, year.subjects.map((subject) => subject.slug)] as const),
   )
 }
 

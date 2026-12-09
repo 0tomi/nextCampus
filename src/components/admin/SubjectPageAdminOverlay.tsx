@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { toast } from 'sonner'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { AdminControls } from './AdminControls'
 import { SubjectModal } from './SubjectModal'
@@ -225,9 +226,14 @@ export function DeleteEventoButton({
   yearSlug,
   ownerUserId,
 }: DeleteEventoButtonProps) {
+  const handleDelete = async (formData: FormData) => {
+    const result = await deleteEvento(formData)
+    if (!result.ok) toast.error(result.error)
+  }
+
   return (
     <AdminControls yearId={yearId} yearSlug={yearSlug} ownerUserId={ownerUserId}>
-      <form action={deleteEvento}>
+      <form action={handleDelete}>
         <input type="hidden" name="id" value={eventoId} />
         <input type="hidden" name="subjectSlug" value={subjectSlug} />
         <button
