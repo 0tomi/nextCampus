@@ -146,11 +146,21 @@ describe('HomeGlobalCalendar', () => {
           hiddenSubjects: [],
           hiddenCommissions: ['calculo:comision-a'],
         }}
-        events={[makeEvent()]}
+        events={[
+          makeEvent(),
+          makeEvent({
+            id: 'event-visible',
+            titulo: 'Trabajo práctico integrador',
+            commissionSlug: 'comision-b',
+            commissionNombre: 'Comisión B',
+          }),
+        ]}
       />,
     )
 
     expect(markup).not.toContain('Primer parcial')
     expect(markup).not.toContain('href="/primer-anio/calculo/comision-a"')
+    expect(markup).toContain('Trabajo práctico integrador')
+    expect(markup).toContain('href="/primer-anio/calculo/comision-b"')
   })
 })
