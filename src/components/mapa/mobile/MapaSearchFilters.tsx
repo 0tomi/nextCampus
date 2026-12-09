@@ -76,7 +76,7 @@ export function MapaSearchFilters({
 
 function yearFilterButtonClassName(isActive: boolean) {
   return cn(
-    'h-9 shrink-0 rounded-full border px-4 text-[11px] font-black uppercase tracking-[0.18em] transition',
+    'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-[11px] font-black uppercase tracking-[0.18em] transition',
     isActive ? 'border-cyan-300/35 bg-cyan-300/12 text-cyan-50' : 'border-white/10 bg-transparent text-white/45 hover:text-white/74',
   );
 }

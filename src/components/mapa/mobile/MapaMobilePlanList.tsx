@@ -61,7 +61,7 @@ function RecommendedSubjectCard({ subject, selected, onOpen }: { subject: Subjec
       type="button"
       onClick={onOpen}
       className={cn(
-        'min-w-[260px] shrink-0 rounded-[22px] border p-4 text-left transition',
+        'min-w-[260px] shrink-0 cursor-pointer rounded-[22px] border p-4 text-left transition',
         selected ? 'border-cyan-300/38 bg-cyan-300/10 shadow-[0_18px_40px_rgba(34,211,238,0.08)]' : 'border-white/10 bg-[#151515] hover:border-white/18 hover:bg-white/[0.05]',
       )}
     >
