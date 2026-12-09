@@ -21,6 +21,7 @@ import { LinkFavicon } from '@/components/ui/LinkFavicon'
 import { YearLatestApuntes } from '@/components/year/YearLatestApuntes'
 import type { YearEventItem, YearLatestApunteItem } from '@/lib/domain/year-page-adapters'
 import type { YearLinkDTO } from '@/components/year/YearResourceLinks'
+import { openAdminModal } from '@/lib/admin-modal-events'
 
 interface YearForMobile {
   id: string
@@ -227,7 +228,7 @@ function MobileYearHeroHeader({ year, yearNumber }: { year: YearForMobile; yearN
         <div className="mt-1 flex shrink-0 gap-1">
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-edit-year'))}
+            onClick={() => openAdminModal('edit-year')}
             className="cursor-pointer rounded bg-black/20 p-2 text-white transition-colors hover:bg-black/35"
             title="Editar año"
           >
@@ -235,7 +236,7 @@ function MobileYearHeroHeader({ year, yearNumber }: { year: YearForMobile; yearN
           </button>
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-delete-year'))}
+            onClick={() => openAdminModal('delete-year')}
             className="cursor-pointer rounded bg-rose-500/20 p-2 text-rose-300 transition-colors hover:bg-rose-500/35"
             title="Eliminar año"
           >
@@ -302,7 +303,7 @@ function MobileYearAgendaSection({
           <AdminControls yearId={year.id} noWrapper>
             <button
               type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-new-event'))}
+              onClick={() => openAdminModal('new-event')}
               className="inline-flex cursor-pointer items-center gap-1 rounded border border-white/10 bg-surface-1 px-2.5 py-1.5 text-xs font-semibold text-white/60 transition-colors hover:bg-white/5 hover:text-white"
             >
               <Plus size={12} />

@@ -14,6 +14,7 @@ import {
   type PeriodoCalendario,
   type PeriodoTone,
 } from '@/lib/periodos'
+import { openAdminModal } from '@/lib/admin-modal-events'
 
 /** "YYYY-MM-DD" (o ISO) → Date local. Evita el off-by-one de `new Date(string)`. */
 function toLocalDate(value: Date | string): Date {
@@ -625,7 +626,7 @@ function MobileCalendarListActions({
         <AdminControls yearId={yearId} noWrapper>
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-new-event'))}
+            onClick={() => openAdminModal('new-event')}
             className="inline-flex h-6 cursor-pointer items-center justify-center rounded border border-white/10 bg-surface-1 px-2.5 text-[10px] font-bold text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           >
             + Agregar evento

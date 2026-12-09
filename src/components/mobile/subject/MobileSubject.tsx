@@ -20,6 +20,7 @@ import type { PeriodoCalendario } from '@/lib/periodos'
 import type { SubjectLinkDTO } from '@/lib/subjectLinks'
 import { SubjectLinkButtons } from '@/components/subject/SubjectLinkButtons'
 import type { RecursoTipo } from '@/lib/recursos'
+import { openAdminModal } from '@/lib/admin-modal-events'
 
 interface SubjectForMobile {
   id: string
@@ -221,9 +222,7 @@ export function MobileSubject({
                   <button
                     type="button"
                     onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent('open-admin-modal-new-commission'),
-                      )
+                      openAdminModal('new-commission')
                     }
                     className="p-2 rounded bg-black/20 text-white/70 hover:bg-black/35 transition-colors cursor-pointer"
                     title="Nueva comisión"
@@ -233,9 +232,7 @@ export function MobileSubject({
                   <button
                     type="button"
                     onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent('open-admin-modal-edit-subject'),
-                      )
+                      openAdminModal('edit-subject')
                     }
                     className="p-2 rounded bg-black/20 text-white/70 hover:bg-black/35 transition-colors cursor-pointer"
                     title="Editar materia"
@@ -269,9 +266,7 @@ export function MobileSubject({
                   <button
                     type="button"
                     onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent('open-admin-modal-edit-subject'),
-                      )
+                      openAdminModal('edit-subject')
                     }
                     className="flex items-center justify-center size-11 shrink-0 rounded-md bg-white/[0.04] border border-white/10 text-white cursor-pointer hover:bg-white/10 transition-colors"
                     title="Editar materia"
@@ -282,9 +277,7 @@ export function MobileSubject({
                   <button
                     type="button"
                     onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent('open-admin-modal-edit-subject'),
-                      )
+                      openAdminModal('edit-subject')
                     }
                     className="w-full flex items-center justify-center gap-2 h-11 rounded-md bg-white/[0.04] border border-white/10 text-sm font-bold text-white cursor-pointer hover:bg-white/10 transition-colors"
                   >

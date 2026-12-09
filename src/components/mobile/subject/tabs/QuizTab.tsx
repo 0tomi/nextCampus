@@ -5,6 +5,7 @@ import { Sparkles, ArrowRight, Plus } from 'lucide-react'
 import { getYearColorClasses } from '@/lib/yearColors'
 import { AdminControls } from '@/components/admin/AdminControls'
 import { buildSubjectQuizHref } from '@/lib/routes'
+import { openAdminModal } from '@/lib/admin-modal-events'
 
 export function QuizTab({
   subjectSlug,
@@ -47,7 +48,7 @@ export function QuizTab({
         <AdminControls yearId={yearId} noWrapper>
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-upload-bank'))}
+            onClick={() => openAdminModal('upload-bank')}
             className="flex items-center justify-center gap-2 h-11 rounded-md bg-white/[0.04] border border-white/10 text-sm font-bold text-white cursor-pointer hover:bg-white/10 transition-colors"
           >
             <Plus size={16} strokeWidth={2.5} />
