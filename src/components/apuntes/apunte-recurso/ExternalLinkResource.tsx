@@ -79,7 +79,7 @@ function ExternalLinkResourceContent({
         href={href}
         target="_blank"
         rel="noopener noreferrer nofollow"
-        className="group flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-white/5 bg-white/[0.02] p-5 transition-all duration-300 hover:border-white/10 hover:bg-white/[0.04]"
+        className="group flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-white/5 bg-white/[0.02] p-5 transition-colors duration-200 ease-out hover:border-white/10 hover:bg-white/[0.04]"
       >
         <div className="space-y-2.5">
           <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-white/40">
@@ -120,7 +120,7 @@ function ExternalLinkResourceContent({
       href={href}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className="group block overflow-hidden rounded-xl border border-white/5 bg-white/[0.02] transition-all duration-300 hover:border-white/10 hover:bg-white/[0.04] hover:-translate-y-0.5 cursor-pointer"
+      className="group block overflow-hidden rounded-xl border border-white/5 bg-white/[0.02] transition-[background-color,border-color,translate] duration-200 ease-out hover:border-white/10 hover:bg-white/[0.04] motion-safe:hover:-translate-y-0.5 cursor-pointer"
     >
       <div className="flex flex-col sm:flex-row">
         {imageSrc && (

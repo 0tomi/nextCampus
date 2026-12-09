@@ -125,7 +125,7 @@ export function Sidebar({
       <div className="border-t border-white/5 p-4 bg-surface-2/20 shrink-0">
         <Link 
           href="/mapa"
-          className="group flex items-center justify-between rounded-md bg-gradient-to-r from-amber-500/10 to-orange-500/5 hover:from-amber-500/20 hover:to-orange-500/10 border border-amber-500/20 hover:border-amber-500/40 px-3.5 py-3 transition-all duration-300 shadow-[0_0_15px_rgba(245,158,11,0.02)] hover:shadow-[0_0_20px_rgba(245,158,11,0.06)] cursor-pointer"
+          className="group flex items-center justify-between rounded-md bg-gradient-to-r from-amber-500/10 to-orange-500/5 hover:from-amber-500/20 hover:to-orange-500/10 border border-amber-500/20 hover:border-amber-500/40 px-3.5 py-3 transition-[border-color,box-shadow] duration-200 ease-out shadow-[0_0_15px_rgba(245,158,11,0.02)] hover:shadow-[0_0_20px_rgba(245,158,11,0.06)] cursor-pointer"
         >
           <div className="flex items-center gap-3">
             <span className="flex size-8 items-center justify-center rounded bg-gradient-to-br from-amber-400 to-orange-500 text-black shadow-[0_0_10px_rgba(245,158,11,0.2)]">

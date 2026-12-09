@@ -263,7 +263,7 @@ function ApunteCategoriesField({
               type="button"
               onClick={() => onToggleCategoria(categoria.id)}
               className={[
-                'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition-all duration-300',
+                'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition-colors duration-150 ease-out',
                 active
                   ? 'border-cyan-300/50 bg-cyan-300/15 text-cyan-100'
                   : 'border-white/10 bg-white/[0.03] text-white/50 hover:bg-white/[0.07] hover:text-white',

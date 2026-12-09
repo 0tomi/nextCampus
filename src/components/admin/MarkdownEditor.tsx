@@ -189,7 +189,7 @@ export function MarkdownEditor({
             type="button"
             onClick={() => setActiveTab('write')}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 font-medium transition-all',
+              'inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 font-medium transition-colors duration-150 ease-out',
               activeTab === 'write'
                 ? 'bg-violet-500/20 text-violet-200 shadow-sm'
                 : 'text-white/50 hover:text-white/80',
@@ -202,7 +202,7 @@ export function MarkdownEditor({
             type="button"
             onClick={() => setActiveTab('preview')}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 font-medium transition-all',
+              'inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 font-medium transition-colors duration-150 ease-out',
               activeTab === 'preview'
                 ? 'bg-violet-500/20 text-violet-200 shadow-sm'
                 : 'text-white/50 hover:text-white/80',

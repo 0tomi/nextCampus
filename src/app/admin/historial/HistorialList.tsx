@@ -302,7 +302,7 @@ export function HistorialList({
                   onFocus={() => dispatch({ type: 'set-dropdown-open', open: true })}
                   onChange={(event) => dispatch({ type: 'set-user-query', value: event.target.value })}
                   placeholder="Buscar por correo"
-                  className="h-10 w-full rounded-lg border border-white/10 bg-surface-3 py-2 pl-10 pr-3 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-primary/45 focus:ring-1 focus:ring-primary/20"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-surface-3 py-2 pl-10 pr-3 text-sm text-white outline-none transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-white/30 focus:border-primary/45 focus:ring-1 focus:ring-primary/20"
                 />
               </div>
 
@@ -364,7 +364,7 @@ export function HistorialList({
                     type="button"
                     onClick={() => toggleAction(option.value)}
                     className={[
-                      'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-all',
+                      'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ease-out',
                       active
                         ? 'border-primary/45 bg-primary/15 text-red-100 hover:bg-primary/20'
                         : 'border-white/5 bg-white/[0.02] text-white/50 hover:bg-white/[0.05] hover:text-white',

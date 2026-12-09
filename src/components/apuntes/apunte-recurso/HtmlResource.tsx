@@ -110,7 +110,7 @@ function HtmlPreviewIframe({
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => {
       setIsExpanded(false)
-    }, 300)
+    }, 250)
   }, [])
 
   const reduceFromEscape = useEffectEvent(() => {
@@ -167,16 +167,16 @@ function HtmlPreviewIframe({
   }, [])
 
   const collapsedClassName = tile
-    ? 'relative size-full overflow-hidden rounded-xl border border-white/5 bg-surface-1 transition-all duration-300'
+    ? 'relative size-full overflow-hidden rounded-xl border border-white/5 bg-surface-1'
     : compact
-    ? 'relative h-[280px] min-h-[280px] w-full overflow-hidden rounded-xl border border-white/5 bg-surface-1 transition-all duration-300 sm:h-[320px]'
-    : 'relative w-full h-[70vh] min-h-[500px] sm:min-h-[750px] rounded-xl overflow-hidden border border-white/5 bg-surface-1 transition-all duration-300'
+    ? 'relative h-[280px] min-h-[280px] w-full overflow-hidden rounded-xl border border-white/5 bg-surface-1 sm:h-[320px]'
+    : 'relative w-full h-[70vh] min-h-[500px] sm:min-h-[750px] rounded-xl overflow-hidden border border-white/5 bg-surface-1'
 
   return (
     <>
       {isExpanded && (
         <div
-          className={`fixed inset-0 z-40 touch-none overscroll-none bg-black/85 backdrop-blur-sm transition-opacity duration-300 ${
+          className={`fixed inset-0 z-40 touch-none overscroll-none bg-black/85 backdrop-blur-sm transition-opacity duration-250 ease-out motion-reduce:transition-none ${
             animate ? 'opacity-100' : 'opacity-0'
           }`}
           onClick={handleReduce}
@@ -187,8 +187,8 @@ function HtmlPreviewIframe({
       <div
         className={
           isExpanded
-            ? `fixed inset-0 z-50 flex flex-col bg-[#101010] p-0 overflow-hidden transition-all duration-300 sm:inset-4 sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-[0_24px_64px_rgba(0,0,0,0.8)] md:inset-6 ${
-                animate ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4'
+            ? `fixed inset-0 z-50 flex flex-col bg-[#101010] p-0 overflow-hidden transition-[opacity,transform,translate,scale] duration-250 ease-out motion-reduce:transition-[opacity] sm:inset-4 sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-[0_24px_64px_rgba(0,0,0,0.8)] md:inset-6 ${
+                animate ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-[0.97] translate-y-2'
               }`
             : collapsedClassName
         }
@@ -207,22 +207,22 @@ function HtmlPreviewIframe({
             <a
               href={`/api/apuntes/recursos/${recursoId}/preview?download=1`}
               download
-              className="cursor-pointer inline-flex items-center justify-center h-[34px] px-2.5 hover:px-3 gap-0 hover:gap-1.5 rounded-lg border border-white/10 bg-black/60 text-xs font-semibold text-white/90 backdrop-blur-md shadow-lg transition-all duration-300 hover:scale-[1.02] hover:bg-black/80 hover:border-white/20 group select-none opacity-80 hover:opacity-100"
-              title="Descargar apunte"
+              className="cursor-pointer relative inline-flex h-[34px] items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-black/60 px-2.5 text-xs font-semibold text-white/90 opacity-80 shadow-lg backdrop-blur-md transition-[background-color,border-color,opacity] duration-150 ease-out select-none after:absolute after:-inset-1 after:content-[''] hover:border-white/20 hover:bg-black/80 hover:opacity-100"
+              aria-label="Descargar apunte"
             >
               <Download className="size-4 shrink-0" />
-              <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:max-w-[80px] group-hover:opacity-100">
+              <span className="hidden whitespace-nowrap sm:inline">
                 Descargar
               </span>
             </a>
             <button
               type="button"
               onClick={handleReduce}
-              className="cursor-pointer inline-flex items-center justify-center h-[34px] px-2.5 hover:px-3 gap-0 hover:gap-1.5 rounded-lg border border-white/10 bg-black/60 text-xs font-semibold text-white/90 backdrop-blur-md shadow-lg transition-all duration-300 hover:scale-[1.02] hover:bg-black/80 hover:border-white/20 group select-none opacity-80 hover:opacity-100"
-              title="Reducir apunte"
+              className="cursor-pointer relative inline-flex h-[34px] items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-black/60 px-2.5 text-xs font-semibold text-white/90 opacity-80 shadow-lg backdrop-blur-md transition-[background-color,border-color,opacity] duration-150 ease-out select-none after:absolute after:-inset-1 after:content-[''] hover:border-white/20 hover:bg-black/80 hover:opacity-100"
+              aria-label="Reducir apunte"
             >
               <Minimize2 className="size-4 shrink-0" />
-              <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:max-w-[80px] group-hover:opacity-100">
+              <span className="hidden whitespace-nowrap sm:inline">
                 Reducir
               </span>
             </button>
@@ -234,8 +234,8 @@ function HtmlPreviewIframe({
             <a
               href={`/api/apuntes/recursos/${recursoId}/preview?download=1`}
               download
-              className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs font-semibold text-white/90 backdrop-blur-md shadow-lg transition-all duration-300 hover:scale-[1.02] hover:bg-black/80 hover:border-white/20 hover:text-white"
-              title="Descargar apunte"
+              className="cursor-pointer relative inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs font-semibold text-white/90 shadow-lg backdrop-blur-md transition-[background-color,border-color,color] duration-150 ease-out after:absolute after:-inset-1 after:content-[''] hover:border-white/20 hover:bg-black/80 hover:text-white"
+              aria-label="Descargar apunte"
             >
               <Download className="size-3.5" />
               <span>Descargar</span>
@@ -243,8 +243,8 @@ function HtmlPreviewIframe({
             <button
               type="button"
               onClick={handleExpand}
-              className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs font-semibold text-white/90 backdrop-blur-md shadow-lg transition-all duration-300 hover:scale-[1.02] hover:bg-black/80 hover:border-white/20 hover:text-white"
-              title="Expandir apunte"
+              className="cursor-pointer relative inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs font-semibold text-white/90 shadow-lg backdrop-blur-md transition-[background-color,border-color,color] duration-150 ease-out after:absolute after:-inset-1 after:content-[''] hover:border-white/20 hover:bg-black/80 hover:text-white"
+              aria-label="Expandir apunte"
             >
               <Maximize2 className="size-3.5" />
               <span>Expandir</span>
