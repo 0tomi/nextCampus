@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers';
-import Link from 'next/link';
-import { Shield } from 'lucide-react';
 import { getCareer } from '@/lib/queries';
 import { PREFERENCES_KEY, isYearVisible, readPreferencesFromCookie } from '@/lib/preferences';
 import { DashboardShell } from '@/components/shell/DashboardShell';
@@ -10,6 +8,7 @@ import { AnimateIn } from '@/components/ui/AnimateIn';
 import { MapaCorrelativas } from '@/components/mapa/MapaCorrelativas';
 import { MapaCorrelativasMobile } from '@/components/mapa/MapaCorrelativasMobile';
 import { MapaSidebar } from '@/components/mapa/MapaSidebar';
+import { AdminTopbarLink } from '@/components/home/AdminTopbarLink';
 import { CampusHeaderBrand } from '@/components/shell/CampusHeaderBrand';
 import { InstallPWATopbarButton } from '@/components/pwa/InstallPWA';
 
@@ -37,14 +36,7 @@ export default async function MapaPage() {
         topbar={
           <div className="flex items-center gap-2">
             <InstallPWATopbarButton />
-            <Link
-              href="/admin"
-              prefetch={false}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-transparent px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/5 hover:text-white"
-            >
-              <Shield className="size-4" />
-              Admin
-            </Link>
+              <AdminTopbarLink />
           </div>
         }
         sidebar={
@@ -80,6 +72,9 @@ export default async function MapaPage() {
   const availableSubjectSlugs = career.years.flatMap((year) =>
     year.subjects.map((subject) => subject.slug),
   );
+  const subjectNames = Object.fromEntries(
+    career.years.flatMap((year) => year.subjects.map((subject) => [subject.slug, subject.nombre] as const)),
+  );
 
   return (
     <>
@@ -93,6 +88,7 @@ export default async function MapaPage() {
             orden: year.orden,
           }))}
           availableSubjectSlugs={availableSubjectSlugs}
+          subjectNames={subjectNames}
           initialMode="plan"
         />
       </div>
@@ -103,14 +99,7 @@ export default async function MapaPage() {
           topbar={
             <div className="flex items-center gap-2">
               <InstallPWATopbarButton />
-              <Link
-                href="/admin"
-                prefetch={false}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-transparent px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/5 hover:text-white"
-              >
-                <Shield className="size-4" />
-                Admin
-              </Link>
+              <AdminTopbarLink />
             </div>
           }
           sidebar={
@@ -118,7 +107,9 @@ export default async function MapaPage() {
           }
         >
           <AnimateIn className="space-y-6">
-            <MapaCorrelativas availableSubjectSlugs={availableSubjectSlugs} />
+            <MapaCorrelativas availableSubjectSlugs={availableSubjectSlugs}
+          subjectNames={subjectNames}
+            />
           </AnimateIn>
         </DashboardShell>
       </div>

@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { MobileShell, type MobileShellDrawerYear } from '@/components/mobile/shell/MobileShell';
 import { Modal } from '@/components/ui/Modal';
-import { EMPTY_STRING_ARRAY, MAPA_YEARS, MOBILE_STATUS_BADGE as STATUS_BADGE, MOBILE_STATUS_CARD as STATUS_CARD, MOBILE_STATUS_LABELS as STATUS_LABELS, YEAR_LABELS, YEAR_SHORT_LABELS } from '@/lib/domain/mapa/mapaConstants';
+import { EMPTY_STRING_ARRAY, MAPA_YEARS, MOBILE_STATUS_BADGE as STATUS_BADGE, MOBILE_STATUS_CARD as STATUS_CARD, MOBILE_STATUS_LABELS as STATUS_LABELS, STATUS_ACTION_LABELS, STATUS_PLURAL_LABELS, YEAR_LABELS, YEAR_SHORT_LABELS } from '@/lib/domain/mapa/mapaConstants';
 import {
   canOpenSubjectPage,
   getMissingCorrelatives,
@@ -37,6 +37,7 @@ import { getSubjectDetails } from '@/hooks/useSubjectSelection';
 import { yearSlugFromNumber } from '@/lib/slug';
 import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes';
 import { cn } from '@/lib/utils';
+import { MapaSubjectNamesProvider, resolveSubjectName, SubjectName, useMapaSubjectNames } from './SubjectName';
 import { MapaResetDialog } from './MapaResetDialog';
 
 type MobileMapaMode = 'plan' | 'ruta';
@@ -49,6 +50,17 @@ type MapaCorrelativasMobileProps = {
 };
 
 export function MapaCorrelativasMobile({
+  subjectNames,
+  ...props
+}: MapaCorrelativasMobileProps & { subjectNames?: Readonly<Record<string, string>> }) {
+  return (
+    <MapaSubjectNamesProvider names={subjectNames}>
+      <MapaCorrelativasMobileView {...props} />
+    </MapaSubjectNamesProvider>
+  );
+}
+
+function MapaCorrelativasMobileView({
   careerName,
   drawerYears,
   availableSubjectSlugs = EMPTY_STRING_ARRAY,
@@ -250,9 +262,9 @@ function MapaMobileHero({
         </div>
 
         <div className="relative mt-5 grid grid-cols-3 gap-2.5">
-          <MetricCard label="Marcadas" value={completedCount} tone="emerald" />
-          <MetricCard label="Listas" value={unlockedCount} tone="amber" />
-          <MetricCard label="Pendientes" value={lockedCount} tone="slate" />
+          <MetricCard label={STATUS_PLURAL_LABELS.COMPLETED} value={completedCount} tone="emerald" />
+          <MetricCard label={STATUS_PLURAL_LABELS.UNLOCKED} value={unlockedCount} tone="amber" />
+          <MetricCard label={STATUS_PLURAL_LABELS.LOCKED} value={lockedCount} tone="slate" />
         </div>
       </div>
     </section>
@@ -340,9 +352,9 @@ function MapaSearchFilters({
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
           {([
             { value: 'ALL', label: 'Todas' },
-            { value: 'UNLOCKED', label: 'Listas' },
-            { value: 'LOCKED', label: 'Todavía no' },
-            { value: 'COMPLETED', label: 'Marcadas' },
+            { value: 'UNLOCKED', label: STATUS_PLURAL_LABELS.UNLOCKED },
+            { value: 'LOCKED', label: STATUS_PLURAL_LABELS.LOCKED },
+            { value: 'COMPLETED', label: STATUS_PLURAL_LABELS.COMPLETED },
           ] as const).map((filter) => (
             <button
               key={filter.value}
@@ -428,7 +440,7 @@ function RecommendedSubjectCard({ subject, selected, onOpen }: { subject: Subjec
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-100/58">{YEAR_LABELS[subject.year as 1 | 2 | 3 | 4 | 5]}</p>
-          <h3 className="mt-2 text-base font-black leading-5 text-white">{subject.nombre}</h3>
+          <h3 className="mt-2 text-base font-black leading-5 text-white"><SubjectName subject={subject} /></h3>
         </div>
         <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-white/6 text-cyan-100">
           <Target className="size-4.5" />
@@ -569,7 +581,7 @@ function FocusedRouteCard({
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{selectedSubject.codigo} · {YEAR_LABELS[selectedSubject.year as 1 | 2 | 3 | 4 | 5]}</p>
-              <h3 className="mt-2 text-lg font-black leading-6 text-white">{selectedSubject.nombre}</h3>
+              <h3 className="mt-2 text-lg font-black leading-6 text-white"><SubjectName subject={selectedSubject} /></h3>
             </div>
             <span className={cn('rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em]', STATUS_BADGE[selectedStatus])}>
               {STATUS_LABELS[selectedStatus]}
@@ -637,7 +649,7 @@ function YearSummaryList({
                     selectedSubjectSlug === subject.slug && 'border-cyan-300/36 ring-1 ring-cyan-300/30',
                   )}
                 >
-                  {subject.nombre}
+                  <SubjectName subject={subject} />
                 </button>
               );
             })}
@@ -722,6 +734,7 @@ function SubjectDetailModal({
   onClose: () => void;
   onToggle: (subject: SubjectNode) => void;
 }) {
+  const subjectNames = useMapaSubjectNames();
   if (!subject || !status) return null;
 
   const guidance = getSubjectGuidance(subject, status, missing, unlocks);
@@ -730,7 +743,7 @@ function SubjectDetailModal({
     <Modal
       open={Boolean(subject)}
       onClose={onClose}
-      title={subject.nombre}
+      title={resolveSubjectName(subject, subjectNames)}
       className="mx-3 flex h-[min(74vh,34rem)] max-w-none flex-col overflow-hidden rounded-[28px] border-white/10 bg-[#111111]"
       contentClassName="min-h-0 flex-1 overflow-hidden p-0"
     >
@@ -782,7 +795,7 @@ function SubjectDetailModal({
             )}
           >
             {status === 'COMPLETED' ? <RefreshCw className="size-4" /> : status === 'LOCKED' ? <Lock className="size-4" /> : <Check className="size-4" />}
-            {status === 'COMPLETED' ? 'Quitar marca' : status === 'LOCKED' ? 'Todavía no disponible' : 'Marcar avance'}
+            {STATUS_ACTION_LABELS[status]}
           </button>
 
           {canOpen ? (
@@ -855,11 +868,11 @@ function SubjectListCard({
           <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/38">
             {subject.codigo} · {YEAR_LABELS[subject.year as 1 | 2 | 3 | 4 | 5]}
           </p>
-          <h3 className="mt-2 text-base font-black leading-5 text-white">{subject.nombre}</h3>
+          <h3 className="mt-2 text-base font-black leading-5 text-white"><SubjectName subject={subject} /></h3>
           <p className="mt-2 text-[12px] leading-5 text-white/52">{STATUS_LABELS[status]}</p>
         </div>
         <span className={cn('shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em]', STATUS_BADGE[status])}>
-          {status === 'COMPLETED' ? 'Hecha' : status === 'UNLOCKED' ? 'Lista' : 'En espera'}
+          {STATUS_LABELS[status]}
         </span>
       </div>
 
@@ -880,7 +893,7 @@ function SubjectListCard({
           <Link
             href={buildSubjectHref({ yearSlug: yearSlugFromNumber(subject.year), subjectSlug: subject.slug })}
             onClick={(event) => event.stopPropagation()}
-            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-black text-white/44 transition hover:text-white"
+            className="-my-2 -ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1 px-2 text-[11px] font-black text-white/44 transition-colors duration-150 ease-out hover:text-white"
           >
             Ver materia
             <ArrowRight className="size-3.5" />
@@ -897,13 +910,13 @@ function SubjectListCard({
           }}
           disabled={status === 'LOCKED'}
           className={cn(
-            'inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border px-3 text-[11px] font-black uppercase tracking-[0.14em] transition disabled:cursor-not-allowed disabled:opacity-40',
+            'relative inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border px-3 text-[11px] font-black uppercase tracking-[0.14em] transition-colors duration-150 ease-out after:absolute after:-inset-y-1 after:inset-x-0 after:content-[""] disabled:cursor-not-allowed disabled:opacity-40',
             status === 'COMPLETED' && 'border-emerald-300/20 bg-emerald-400/10 text-emerald-50 hover:bg-emerald-400/14',
             status === 'UNLOCKED' && 'border-amber-300/20 bg-amber-300/10 text-amber-50 hover:bg-amber-300/14',
             status === 'LOCKED' && 'border-white/10 bg-white/5 text-white/38',
           )}
         >
-          {status === 'COMPLETED' ? 'Quitar' : status === 'LOCKED' ? 'Bloqueada' : 'Marcar'}
+          {STATUS_ACTION_LABELS[status]}
         </button>
       </div>
     </div>

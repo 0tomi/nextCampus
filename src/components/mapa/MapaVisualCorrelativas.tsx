@@ -4,8 +4,8 @@ import type { CSSProperties, PointerEventHandler, RefObject, WheelEventHandler }
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ArrowUpRight,
+  PanelRightOpen,
   Check,
   CheckCircle2,
   LocateFixed,
@@ -22,6 +22,7 @@ import { subjectsData } from '@/lib/domain/mapa/correlativasData';
 import {
   EMPTY_STRING_ARRAY,
   MAPA_YEARS,
+  STATUS_ACTION_LABELS,
   VISUAL_STATUS_ACCENTS as STATUS_ACCENTS,
   VISUAL_STATUS_LABELS as STATUS_COPY,
   VISUAL_STATUS_STYLES as STATUS_STYLES,
@@ -42,8 +43,9 @@ import { canOpenSubjectPage, getMissingCorrelatives, getSubjectName, getUnlocks 
 import type { SubjectNode, SubjectStatus } from '@/lib/domain/mapa/types';
 import { useMapaProgress } from '@/hooks/useMapaProgress';
 import { useSubjectSelection } from '@/hooks/useSubjectSelection';
-import { useMapaViewport } from '@/hooks/useMapaViewport';
+import { MAPA_PANEL_RESERVE, useMapaViewport } from '@/hooks/useMapaViewport';
 import { cn } from '@/lib/utils';
+import { MapaSubjectNamesProvider, SubjectName } from './SubjectName';
 import { yearSlugFromNumber } from '@/lib/slug';
 import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes';
 
@@ -53,7 +55,18 @@ type MapaVisualCorrelativasProps = {
 
 type MapaVisualEdge = ReturnType<typeof getMapaVisualEdges>[number];
 
-export function MapaVisualCorrelativas({ availableSubjectSlugs = EMPTY_STRING_ARRAY }: MapaVisualCorrelativasProps) {
+export function MapaVisualCorrelativas({
+  subjectNames,
+  ...props
+}: MapaVisualCorrelativasProps & { subjectNames?: Readonly<Record<string, string>> }) {
+  return (
+    <MapaSubjectNamesProvider names={subjectNames}>
+      <MapaVisualCorrelativasView {...props} />
+    </MapaSubjectNamesProvider>
+  );
+}
+
+function MapaVisualCorrelativasView({ availableSubjectSlugs = EMPTY_STRING_ARRAY }: MapaVisualCorrelativasProps) {
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const progress = useMapaProgress();
@@ -62,7 +75,21 @@ export function MapaVisualCorrelativas({ availableSubjectSlugs = EMPTY_STRING_AR
   const availableSlugs = useMemo(() => new Set(availableSubjectSlugs), [availableSubjectSlugs]);
   const allEdges = useMemo(() => getMapaVisualEdges(), []);
   const worldHeight = useMemo(() => getMapaWorldHeight(), []);
-  const viewport = useMapaViewport(worldHeight);
+  // Encuadre inicial: la primera materia que ya se puede cursar.
+  const focusSubject = useMemo(
+    () =>
+      subjectsData
+        .filter((subject) => subjectStatuses[subject.slug] === 'UNLOCKED')
+        .toSorted((a, b) => a.year - b.year)[0] ?? subjectsData[0] ?? null,
+    // Solo para el primer encuadre: no queremos mover la cámara al marcar materias.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isHydrated],
+  );
+  const panelVisible = Boolean(selectedSubject) && isPanelOpen;
+  const viewport = useMapaViewport(worldHeight, {
+    focusSubject: isHydrated ? focusSubject : null,
+    rightInset: panelVisible ? MAPA_PANEL_RESERVE : 0,
+  });
 
   const activeSlug = hoveredSlug ?? selectedSlug;
   const activeSubject = subjectsData.find((subject) => subject.slug === activeSlug);
@@ -75,6 +102,8 @@ export function MapaVisualCorrelativas({ availableSubjectSlugs = EMPTY_STRING_AR
   const selectSubject = (subject: SubjectNode) => {
     setSelectedSubject(subject.slug);
     setIsPanelOpen(true);
+    // Paneo suave para que la materia quede visible a la izquierda del panel.
+    viewport.moveCameraToSubject(subject, MAPA_PANEL_RESERVE);
   };
 
   if (!isHydrated) {
@@ -91,7 +120,9 @@ export function MapaVisualCorrelativas({ availableSubjectSlugs = EMPTY_STRING_AR
         allEdges={allEdges}
         camera={viewport.camera}
         hoveredSlug={hoveredSlug}
+        isCameraAnimating={viewport.isCameraAnimating}
         isDragging={viewport.isDragging}
+        onCameraTransitionEnd={viewport.onCameraTransitionEnd}
         selectedSlug={selectedSlug}
         subjectStatuses={subjectStatuses}
         completed={completed}
@@ -106,8 +137,19 @@ export function MapaVisualCorrelativas({ availableSubjectSlugs = EMPTY_STRING_AR
         onWheel={viewport.handleWheel}
       />
 
-      <MapaVisualBackLink />
       <MapaVisualToolbar camera={viewport.camera} onReset={viewport.resetCamera} onZoom={viewport.zoomAt} />
+
+      {selectedSubject && !isPanelOpen ? (
+        <button
+          type="button"
+          data-map-control
+          onClick={() => setIsPanelOpen(true)}
+          className="absolute right-4 top-4 z-20 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-black/70 px-4 text-xs font-black uppercase tracking-[0.16em] text-white/70 shadow-2xl transition-colors duration-150 ease-out hover:bg-white/10 hover:text-white"
+        >
+          <PanelRightOpen className="size-4" />
+          Ver detalle
+        </button>
+      ) : null}
 
       {selectedSubject ? (
         <MapaVisualDetailsPanel
@@ -117,7 +159,7 @@ export function MapaVisualCorrelativas({ availableSubjectSlugs = EMPTY_STRING_AR
           selectedSubject={selectedSubject}
           selectedStatus={selectedStatus}
           selectedUnlocks={selectedUnlocks}
-          onCenterSubject={viewport.moveCameraToSubject}
+          onCenterSubject={(subject) => viewport.moveCameraToSubject(subject, MAPA_PANEL_RESERVE)}
           onClose={() => setIsPanelOpen(false)}
           onToggleSubject={toggleSubject}
         />
@@ -143,11 +185,13 @@ function MapaGraphCanvas({
   camera,
   completed,
   hoveredSlug,
+  isCameraAnimating,
   isDragging,
   selectedSlug,
   subjectStatuses,
   viewportRef,
   worldHeight,
+  onCameraTransitionEnd,
   onDoubleClickSubject,
   onHoverSubject,
   onPointerDown,
@@ -161,11 +205,13 @@ function MapaGraphCanvas({
   camera: MapaCamera;
   completed: readonly string[];
   hoveredSlug: string | null;
+  isCameraAnimating: boolean;
   isDragging: boolean;
   selectedSlug: string;
   subjectStatuses: Record<string, SubjectStatus>;
   viewportRef: RefObject<HTMLDivElement | null>;
   worldHeight: number;
+  onCameraTransitionEnd: () => void;
   onDoubleClickSubject: (subject: SubjectNode) => void;
   onHoverSubject: (slug: string | null) => void;
   onPointerDown: PointerEventHandler<HTMLDivElement>;
@@ -185,7 +231,11 @@ function MapaGraphCanvas({
       onWheel={onWheel}
     >
       <div
-        className="absolute left-0 top-0"
+        className="mapa-visual-camera absolute left-0 top-0"
+        data-camera-animating={isCameraAnimating && !isDragging}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget) onCameraTransitionEnd();
+        }}
         style={{
           width: MAPA_WORLD_WIDTH,
           height: worldHeight,
@@ -247,7 +297,7 @@ function MapaEdges({
             <path
               d={path}
               pathLength={1}
-              className={cn('mapa-visual-trace transition duration-300', isActive && 'mapa-visual-trace-active')}
+              className={cn('mapa-visual-trace transition-[opacity,stroke,stroke-width] duration-200 ease-out', isActive && 'mapa-visual-trace-active')}
               stroke={isActive ? '#67e8f9' : isCompletePath ? '#6ee7b7' : '#ffffff'}
               strokeWidth={isActive ? 3.5 : isCompletePath ? 2 : 1.5}
               strokeLinecap="round"
@@ -255,7 +305,7 @@ function MapaEdges({
               filter={isActive ? 'url(#mapaVisualGlow)' : undefined}
               opacity={isActive ? 1 : isCompletePath ? 0.42 : 0.16}
               markerEnd={`url(#${markerId})`}
-              style={{ '--trace-delay': `${index * 16}ms` } as CSSProperties}
+              style={{ '--trace-delay': `${Math.min(index * 8, 300)}ms` } as CSSProperties}
             />
             {isActive ? <path d={path} className="mapa-visual-flow" stroke="#67e8f9" strokeWidth={2} strokeLinecap="round" strokeDasharray="8 16" fill="none" opacity={0.6} /> : null}
           </g>
@@ -305,7 +355,7 @@ function MapaNodes({
   onHoverSubject: (slug: string | null) => void;
   onSelectSubject: (subject: SubjectNode) => void;
 }) {
-  return subjectsData.map((subject, index) => {
+  return subjectsData.map((subject) => {
     const status = subjectStatuses[subject.slug];
     const position = getNodePosition(subject);
     const isSelected = selectedSlug === subject.slug;
@@ -322,7 +372,7 @@ function MapaNodes({
         onMouseEnter={() => onHoverSubject(subject.slug)}
         onMouseLeave={() => onHoverSubject(null)}
         className={cn(
-          'mapa-visual-node group absolute flex cursor-pointer flex-col justify-between border px-8 py-5 text-left backdrop-blur-md transition duration-300',
+          'mapa-visual-node group absolute flex cursor-pointer flex-col justify-between border px-8 py-5 text-left transition-[scale,border-color,background-color,opacity] duration-200 ease-out',
           STATUS_STYLES[status],
           isSelected && 'ring-2 ring-cyan-100/70',
           isActive && 'scale-[1.035]',
@@ -333,7 +383,7 @@ function MapaNodes({
           top: position.y,
           width: MAPA_NODE_WIDTH,
           height: MAPA_NODE_HEIGHT,
-          animationDelay: `${index * 32}ms`,
+          '--node-delay': `${(subject.year - 1) * 60}ms`,
           '--node-accent': STATUS_ACCENTS[status],
         } as CSSProperties}
         aria-label={`Ver ${subject.nombre}`}
@@ -345,7 +395,7 @@ function MapaNodes({
             <span className="inline-flex min-h-6 items-center border border-white/10 bg-black/22 px-2 text-[10px] font-black uppercase tracking-widest text-white/46">
               {subject.codigo} · Año {subject.year}
             </span>
-            <span className="mt-2 line-clamp-2 block text-[15px] font-black leading-5 text-white">{subject.nombre}</span>
+            <span className="mt-2 line-clamp-2 block text-[15px] font-black leading-5 text-white"><SubjectName subject={subject} /></span>
           </span>
           <span className="flex size-9 shrink-0 items-center justify-center border border-white/10 bg-black/24 text-white">
             {status === 'COMPLETED' ? <CheckCircle2 className="size-4.5 text-emerald-100" /> : null}
@@ -364,31 +414,20 @@ function MapaNodes({
   });
 }
 
-function MapaVisualBackLink() {
-  return (
-    <div data-map-control className="absolute left-4 top-4 z-20">
-      <Link href="/mapa" className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-black/58 px-4 py-2 text-[11px] font-black uppercase tracking-[0.16em] text-white/45 shadow-2xl backdrop-blur-xl transition hover:bg-white/10 hover:text-white">
-        <ArrowLeft className="size-4" />
-        Volver
-      </Link>
-    </div>
-  );
-}
-
 function MapaVisualToolbar({ camera, onReset, onZoom }: { camera: MapaCamera; onReset: () => void; onZoom: (scale: number) => void }) {
   return (
     <div data-map-control className="absolute bottom-4 left-4 z-20 flex items-center overflow-hidden rounded-md border border-white/10 bg-black/58 shadow-2xl backdrop-blur-xl">
-      <button type="button" title="Alejar" onClick={() => onZoom(camera.scale - 0.12)} className="inline-flex size-11 cursor-pointer items-center justify-center border-r border-white/10 text-white/68 transition hover:bg-white/10 hover:text-white">
+      <button type="button" title="Alejar" aria-label="Alejar" onClick={() => onZoom(camera.scale - 0.12)} className="inline-flex size-11 cursor-pointer items-center justify-center border-r border-white/10 text-white/68 transition-colors duration-150 ease-out hover:bg-white/10 hover:text-white">
         <Minus className="size-4" />
       </button>
       <div className="flex h-11 min-w-20 items-center justify-center gap-2 border-r border-white/10 px-3 text-xs font-black text-white/62">
         <Move className="size-4" />
         {Math.round(camera.scale * 100)}%
       </div>
-      <button type="button" title="Acercar" onClick={() => onZoom(camera.scale + 0.12)} className="inline-flex size-11 cursor-pointer items-center justify-center border-r border-white/10 text-white/68 transition hover:bg-white/10 hover:text-white">
+      <button type="button" title="Acercar" aria-label="Acercar" onClick={() => onZoom(camera.scale + 0.12)} className="inline-flex size-11 cursor-pointer items-center justify-center border-r border-white/10 text-white/68 transition-colors duration-150 ease-out hover:bg-white/10 hover:text-white">
         <Plus className="size-4" />
       </button>
-      <button type="button" title="Centrar mapa" onClick={onReset} className="inline-flex size-11 cursor-pointer items-center justify-center text-white/68 transition hover:bg-white/10 hover:text-white">
+      <button type="button" title="Centrar mapa" aria-label="Centrar mapa" onClick={onReset} className="inline-flex size-11 cursor-pointer items-center justify-center text-white/68 transition-colors duration-150 ease-out hover:bg-white/10 hover:text-white">
         <LocateFixed className="size-4" />
       </button>
     </div>
@@ -422,22 +461,22 @@ function MapaVisualDetailsPanel({
     <aside
       data-map-control
       className={cn(
-        'absolute bottom-4 right-4 top-4 z-20 w-[min(360px,calc(100vw-2rem))] overflow-y-auto rounded-md border border-white/10 bg-black/64 p-4 shadow-2xl backdrop-blur-xl transition duration-300',
-        isOpen ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-[calc(100%+1rem)] opacity-0',
+        'absolute bottom-4 right-4 top-4 z-20 w-[min(360px,calc(100vw-2rem))] overflow-y-auto rounded-md border border-white/10 bg-black/64 p-4 shadow-2xl backdrop-blur-xl transition-[translate,opacity] ease-out',
+        isOpen ? 'translate-x-0 opacity-100 duration-250' : 'pointer-events-none translate-x-[calc(100%+1rem)] opacity-0 duration-200',
       )}
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.24em] text-cyan-100/55">Materia enfocada</p>
-            <h2 className="mt-2 text-2xl font-black leading-tight text-white">{selectedSubject.nombre}</h2>
+            <h2 className="mt-2 text-2xl font-black leading-tight text-white"><SubjectName subject={selectedSubject} /></h2>
             <p className="mt-2 text-xs font-bold uppercase tracking-widest text-white/38">{selectedSubject.codigo} · {selectedSubject.periodo}</p>
           </div>
           <button
             type="button"
             aria-label="Cerrar detalle de materia"
             onClick={onClose}
-            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/40 transition hover:bg-white/10 hover:text-white"
+            className="relative -mr-1 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-white/40 transition-colors duration-150 ease-out after:absolute after:-inset-1.5 after:content-[''] hover:bg-white/10 hover:text-white"
           >
             <X className="size-4" />
           </button>
@@ -453,23 +492,23 @@ function MapaVisualDetailsPanel({
           disabled={selectedStatus === 'LOCKED'}
           onClick={() => onToggleSubject(selectedSubject)}
           className={cn(
-            'inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-4 text-sm font-black uppercase tracking-wider transition disabled:cursor-not-allowed',
+            'inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border px-4 text-sm font-black uppercase tracking-wider transition-colors duration-150 ease-out disabled:cursor-not-allowed',
             selectedStatus === 'COMPLETED' && 'border-emerald-200/25 bg-emerald-300/10 text-emerald-50 hover:bg-emerald-300/16',
             selectedStatus === 'UNLOCKED' && 'border-amber-200/25 bg-amber-300/10 text-amber-50 hover:bg-amber-300/16',
             selectedStatus === 'LOCKED' && 'border-white/10 bg-white/5 text-white/28',
           )}
         >
           {selectedStatus === 'COMPLETED' ? <RefreshCw className="size-4" /> : <Check className="size-4" />}
-          {selectedStatus === 'COMPLETED' ? 'Quitar marca' : 'Marcar avance'}
+          {STATUS_ACTION_LABELS[selectedStatus]}
         </button>
 
-        <button type="button" onClick={() => onCenterSubject(selectedSubject)} className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-cyan-200/18 bg-cyan-300/8 px-4 text-sm font-black uppercase tracking-wider text-cyan-50 transition hover:bg-cyan-300/13">
+        <button type="button" onClick={() => onCenterSubject(selectedSubject)} className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-cyan-200/18 bg-cyan-300/8 px-4 text-sm font-black uppercase tracking-wider text-cyan-50 transition-colors duration-150 ease-out hover:bg-cyan-300/13">
           <LocateFixed className="size-4" />
           Centrar
         </button>
 
         {canOpenSubject ? (
-          <Link href={buildSubjectHref({ yearSlug: yearSlugFromNumber(selectedSubject.year), subjectSlug: selectedSubject.slug })} className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-white/10 bg-white/5 px-4 text-sm font-black uppercase tracking-wider text-white/68 transition hover:bg-white/8 hover:text-white">
+          <Link href={buildSubjectHref({ yearSlug: yearSlugFromNumber(selectedSubject.year), subjectSlug: selectedSubject.slug })} className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-white/10 bg-white/5 px-4 text-sm font-black uppercase tracking-wider text-white/68 transition-colors duration-150 ease-out hover:bg-white/8 hover:text-white">
             Abrir materia
             <ArrowUpRight className="size-4" />
           </Link>

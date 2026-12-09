@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import {
   DESKTOP_STATUS_LABELS as STATUS_LABELS,
+  STATUS_ACTION_LABELS,
+  STATUS_PLURAL_LABELS,
   EMPTY_STRING_ARRAY,
   MAPA_YEARS,
   YEAR_ACTION_LABELS,
@@ -38,6 +40,7 @@ import {
   type StatusFilter,
 } from '@/hooks/useMapaState';
 import { cn } from '@/lib/utils';
+import { MapaSubjectNamesProvider, SubjectName } from './SubjectName';
 import { yearSlugFromNumber } from '@/lib/slug';
 import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes';
 import { MapaResetDialog } from './MapaResetDialog';
@@ -55,6 +58,17 @@ type DesktopMapaActions = MapaActions & {
 const STATUS_FILTERS: readonly StatusFilter[] = ['ALL', 'UNLOCKED', 'LOCKED', 'COMPLETED'];
 
 export function MapaCorrelativas({
+  subjectNames,
+  ...props
+}: MapaCorrelativasProps & { subjectNames?: Readonly<Record<string, string>> }) {
+  return (
+    <MapaSubjectNamesProvider names={subjectNames}>
+      <MapaCorrelativasView {...props} />
+    </MapaSubjectNamesProvider>
+  );
+}
+
+function MapaCorrelativasView({
   availableSubjectSlugs = EMPTY_STRING_ARRAY,
 }: MapaCorrelativasProps) {
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
@@ -227,8 +241,8 @@ function MapaStats({
 }) {
   return (
     <div className="grid min-w-0 grid-cols-3 gap-2">
-      <MapaStatCard tone="emerald" label="Marcadas" value={completedCount} />
-      <MapaStatCard tone="amber" label="Disponibles" value={unlockedCount} />
+      <MapaStatCard tone="emerald" label={STATUS_PLURAL_LABELS.COMPLETED} value={completedCount} />
+      <MapaStatCard tone="amber" label={STATUS_PLURAL_LABELS.UNLOCKED} value={unlockedCount} />
       <MapaStatCard tone="neutral" label="Avance" value={`${progressPercentage}%`} />
     </div>
   );
@@ -272,8 +286,8 @@ function MapaProgressBar({ progressPercentage }: { progressPercentage: number })
   return (
     <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/6">
       <div
-        className="h-full rounded-full bg-gradient-to-r from-emerald-300 via-amber-300 to-orange-400 transition-all duration-500"
-        style={{ width: `${progressPercentage}%` }}
+        className="h-full w-full bg-gradient-to-r from-emerald-300 via-amber-300 to-orange-400 transition-[clip-path] duration-250 ease-out"
+        style={{ clipPath: `inset(0 ${100 - Math.min(Math.max(progressPercentage, 0), 100)}% 0 0 round 9999px)` }}
       />
     </div>
   );
@@ -330,7 +344,7 @@ function StatusFilterButtons({
           )}
         >
           <Filter className="size-3.5" />
-          {filter === 'ALL' ? 'Todas' : STATUS_LABELS[filter]}
+          {filter === 'ALL' ? 'Todas' : STATUS_PLURAL_LABELS[filter]}
         </button>
       ))}
     </div>
@@ -358,10 +372,10 @@ function SuggestedSubjectsPanel({
 }) {
   return (
     <div className="rounded-md border border-white/8 bg-black/18 p-4">
-      <PanelHeading count={subjects.length} eyebrow="Siguiente paso" title="Disponibles con más impacto" />
+      <PanelHeading count={subjects.length} eyebrow="Siguiente paso" title="Para cursar, con más impacto" />
       {subjects.length === 0 ? (
         <p className="rounded-md bg-white/5 p-3 text-xs leading-5 text-white/45">
-          No hay materias disponibles con el progreso actual.
+          Con tu avance actual no hay materias para cursar.
         </p>
       ) : (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -409,7 +423,7 @@ function SuggestedSubjectButton({
       onClick={() => onSelectSubject(subject.slug)}
       className="cursor-pointer rounded-md border border-white/8 bg-white/5 px-3 py-2 text-left transition hover:border-amber-300/35 hover:bg-amber-400/8"
     >
-      <span className="block truncate text-xs font-black text-white">{subject.nombre}</span>
+      <span className="block truncate text-xs font-black text-white"><SubjectName subject={subject} /></span>
       <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-amber-100/65">
         Año {subject.year} · habilita {unlockCount}
       </span>
@@ -429,7 +443,7 @@ function SelectedQuickReadPanel({
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/35">Lectura rápida</p>
-          <h2 className="mt-1 text-sm font-black text-white">{derived.selectedSubject.nombre}</h2>
+          <h2 className="mt-1 text-sm font-black text-white"><SubjectName subject={derived.selectedSubject} /></h2>
         </div>
         <StatusPill status={derived.selectedStatus} />
       </div>
@@ -454,7 +468,7 @@ function MissingSubjectsPreview({ subjects }: { subjects: SubjectNode[] }) {
             key={subject.slug}
             className="rounded-md border border-rose-300/20 bg-rose-400/10 px-2 py-1 text-[11px] font-semibold text-rose-100"
           >
-            {subject.nombre}
+            <SubjectName subject={subject} />
           </span>
         ))}
       </div>
@@ -495,7 +509,7 @@ function DirectUnlocksPreview({
             onClick={() => onSelectSubject(subject.slug)}
             className="cursor-pointer rounded-md border border-cyan-300/14 bg-cyan-400/8 px-3 py-2 text-left text-xs font-bold text-cyan-50 transition hover:border-cyan-300/30 hover:bg-cyan-400/12"
           >
-            {subject.nombre}
+            <SubjectName subject={subject} />
           </button>
         ))}
       </div>
@@ -556,7 +570,7 @@ function SubjectDetailHeader({
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/35">
             Materia seleccionada
           </p>
-          <h2 className="mt-2 text-lg font-black leading-tight text-white">{derived.selectedSubject.nombre}</h2>
+          <h2 className="mt-2 text-lg font-black leading-tight text-white"><SubjectName subject={derived.selectedSubject} /></h2>
         </div>
         <StatusPill status={derived.selectedStatus} />
       </div>
@@ -622,9 +636,7 @@ function ToggleSubjectButton({
       )}
     >
       {status === 'COMPLETED' ? <RefreshCw className="size-3.5" /> : <Check className="size-3.5" />}
-      {status === 'COMPLETED' && 'Quitar marca'}
-      {status === 'UNLOCKED' && 'Marcar avance'}
-      {status === 'LOCKED' && 'En espera'}
+      {STATUS_ACTION_LABELS[status]}
     </button>
   );
 }
@@ -882,7 +894,7 @@ function SubjectCardHeader({ status, subject }: { status: SubjectStatus; subject
       <p className="text-[10px] font-black uppercase tracking-widest text-white/35">
         {subject.codigo} · {subject.periodo}
       </p>
-      <h4 className="text-sm font-black leading-snug text-white">{subject.nombre}</h4>
+      <h4 className="text-sm font-black leading-snug text-white"><SubjectName subject={subject} /></h4>
       {subject.optativaActual ? (
         <p className="line-clamp-2 text-[11px] font-semibold leading-4 text-cyan-100/70">
           {subject.optativaActual}
@@ -1018,7 +1030,7 @@ function LockedSubjectButton() {
       className="inline-flex cursor-not-allowed items-center gap-1 rounded-md border border-white/8 bg-white/5 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-white/28"
     >
       <Lock className="size-3" />
-      En espera
+      {STATUS_LABELS.LOCKED}
     </button>
   );
 }

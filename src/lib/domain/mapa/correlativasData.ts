@@ -87,7 +87,7 @@ export const subjectsData: SubjectNode[] = [
   },
   {
     slug: S.ingles,
-    nombre: 'Lecto-Comprehensión en Inglés',
+    nombre: 'Lecto-Comprensión en Inglés',
     year: 1,
     codigo: '105',
     horas: 2,
@@ -123,7 +123,7 @@ export const subjectsData: SubjectNode[] = [
   },
   {
     slug: S.algoritmos,
-    nombre: 'Algoritmos y Estructura de Datos',
+    nombre: 'Algoritmos y Estructuras de Datos',
     year: 2,
     codigo: '209',
     horas: 4,
