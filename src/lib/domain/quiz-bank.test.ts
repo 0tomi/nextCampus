@@ -246,7 +246,7 @@ const _typecheck: QuizBankFile = VALID as unknown as QuizBankFile
 void _typecheck
 
 describe('quiz bank format example', () => {
-  it('is a valid bank covering every supported question type and is embedded in the instructions', () => {
+  it('is a valid bank covering every supported question type and matches the documented limits', () => {
     const result = parseQuizBank(JSON.stringify(QUIZ_BANK_JSON_EXAMPLE))
     expect(result.ok).toBe(true)
     if (!result.ok) return
@@ -255,5 +255,8 @@ describe('quiz bank format example', () => {
       'single', 'multiple', 'truefalse',
     ])
     expect(QUIZ_BANK_JSON_FORMAT).toContain(JSON.stringify(QUIZ_BANK_JSON_EXAMPLE, null, 2))
+    expect(QUIZ_BANK_JSON_FORMAT).toContain(`máximo ${LIMITS.totalQuestions} preguntas`)
+    expect(QUIZ_BANK_JSON_FORMAT).toContain(`hasta ${LIMITS.explanation} caracteres`)
+    expect(QUIZ_BANK_JSON_FORMAT).toContain('2.097.152 caracteres, incluidos espacios y saltos de línea')
   })
 })
