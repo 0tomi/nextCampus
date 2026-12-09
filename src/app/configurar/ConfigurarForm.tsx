@@ -1,9 +1,9 @@
 'use client'
 
-import { useReducer } from 'react'
+import { useReducer, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Check as CheckIcon, ChevronDown } from 'lucide-react'
+import { Check as CheckIcon, ChevronDown } from 'lucide-react'
 import { usePreferences } from '@/hooks/usePreferences'
 import {
   EMPTY_PREFERENCES,
@@ -13,6 +13,7 @@ import {
 import { getYearColorClasses } from '@/lib/yearColors'
 import { cn } from '@/lib/utils'
 import { InstallPWASettingsCard } from '@/components/pwa/InstallPWA'
+import { queuePreferencesNotice, type PreferencesNotice } from '@/lib/preferences-notice'
 
 type CommissionForConfig = { id: string; slug: string; nombre: string }
 
@@ -45,25 +46,51 @@ function buildNewDevicePreferences(years: YearForConfig[]): UserPreferences {
 }
 
 function navigateHomeWithFreshState() {
+  // Recarga completa: el inicio se arma en el servidor con las preferencias recién guardadas.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign('/')
 }
 
-function CheckBox({ checked, size = 'md' }: { checked: boolean; size?: 'sm' | 'md' }) {
+type CheckBoxTone = 'default' | 'onColor'
+
+const CHECKBOX_TONES: Record<CheckBoxTone, { on: string; off: string }> = {
+  default: {
+    on: 'border-primary bg-primary text-white',
+    off: 'border-white/35 bg-surface-0 text-white',
+  },
+  // Sobre los degradados de color de cada año: caja sólida y tilde oscuro.
+  onColor: {
+    on: 'border-white bg-white text-surface-0',
+    off: 'border-white/85 bg-black/45 text-surface-0',
+  },
+}
+
+function CheckBox({
+  checked,
+  size = 'md',
+  tone = 'default',
+}: {
+  checked: boolean
+  size?: 'sm' | 'md'
+  tone?: CheckBoxTone
+}) {
   return (
     <span
       aria-hidden
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-sm border transition-colors',
+        'flex shrink-0 items-center justify-center rounded-sm border-2 transition-colors duration-150 ease-out',
         size === 'sm' ? 'size-4' : 'size-5',
-        checked ? 'border-primary bg-primary' : 'border-white/20 bg-transparent',
+        checked ? CHECKBOX_TONES[tone].on : CHECKBOX_TONES[tone].off,
       )}
     >
-      {checked && (
-        <CheckIcon
-          className={cn(size === 'sm' ? 'size-3' : 'size-3.5', 'text-white')}
-          strokeWidth={3}
-        />
-      )}
+      <CheckIcon
+        className={cn(
+          size === 'sm' ? 'size-3' : 'size-3.5',
+          'transition-[opacity,scale] duration-120 ease-out motion-reduce:transition-none',
+          checked ? 'scale-100 opacity-100' : 'scale-[0.9] opacity-0',
+        )}
+        strokeWidth={3.5}
+      />
     </span>
   )
 }
@@ -221,6 +248,40 @@ export function ConfigurarForm(props: ConfigurarFormProps) {
   )
 }
 
+function ConfigurarIntro() {
+  return (
+    <div className="mb-10 space-y-2">
+      <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
+        Personalización
+      </p>
+      <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        Elegí qué ver en tu inicio
+      </h1>
+      <p className="text-base text-white/55">
+        Marcá los años y materias que querés que aparezcan. Esta configuración
+        se guarda en este dispositivo.
+      </p>
+    </div>
+  )
+}
+
+const FOOTER_SECONDARY_BUTTON =
+  'cursor-pointer rounded-md border border-white/10 px-4 py-2.5 text-sm text-white/70 transition-colors duration-150 ease-out hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-40'
+
+const SAVE_BUTTON =
+  'inline-flex min-w-28 cursor-pointer items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-primary-light active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:active:scale-100'
+
+function ConfigurarFooter({ careerName, children }: { careerName: string; children: ReactNode }) {
+  return (
+    <div className="fixed bottom-0 left-0 right-0 border-t border-white/5 bg-surface-0/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 pt-4 pb-[calc(1rem+var(--spacing-safe-bottom))] sm:px-6">
+        <p className="hidden text-xs text-white/30 sm:block">{careerName}</p>
+        <div className="ml-auto flex items-center gap-2">{children}</div>
+      </div>
+    </div>
+  )
+}
+
 function ConfigurarFormInner({
   careerName,
   years,
@@ -238,6 +299,7 @@ function ConfigurarFormInner({
       expandedSubjects: [],
     },
   )
+  const [pending, setPending] = useState<PreferencesNotice | null>(null)
 
   const toggleYear = (slug: string) => dispatch({ type: 'toggle-year', slug })
   const toggleSubject = (slug: string) => dispatch({ type: 'toggle-subject', slug })
@@ -246,48 +308,22 @@ function ConfigurarFormInner({
   const toggleSubjectCommissions = (subjectSlug: string) =>
     dispatch({ type: 'toggle-subject-commissions', subjectSlug })
 
-  const onSave = () => {
-    setPrefs(draft)
+  const applyAndGoHome = (prefs: UserPreferences, notice: PreferencesNotice) => {
+    setPending(notice)
+    setPrefs(prefs)
+    queuePreferencesNotice(notice)
     navigateHomeWithFreshState()
   }
 
-  const onResetAll = () => {
-    setPrefs(EMPTY_PREFERENCES)
-    navigateHomeWithFreshState()
-  }
-
+  const onSave = () => applyAndGoHome(draft, 'saved')
+  const onResetAll = () => applyAndGoHome(EMPTY_PREFERENCES, 'reset')
   const onCancel = () => router.push('/')
 
   return (
-    <div className="min-h-screen bg-surface-0">
+    <>
       <div className="mx-auto max-w-4xl px-4 pb-32 pt-8 sm:px-6">
-        {/* Header */}
-        <div className="mb-10 space-y-4">
-          <Link
-            href="/"
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-white/50 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="size-4" />
-            Volver al inicio
-          </Link>
+        <ConfigurarIntro />
 
-          <InstallPWASettingsCard />
-
-          <div className="space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
-              Personalización
-            </p>
-            <h1 className="text-4xl font-bold tracking-tight text-white">
-              Elegí qué ver en tu inicio
-            </h1>
-            <p className="text-base text-white/55">
-              Marcá los años y materias que querés que aparezcan. Esta
-              configuración se guarda en este dispositivo.
-            </p>
-          </div>
-        </div>
-
-        {/* Years grid */}
         <div className="grid gap-4 lg:grid-cols-2">
           {years.map((year, index) => {
             const colors = getYearColorClasses({ slug: year.slug, color: year.color })
@@ -301,10 +337,9 @@ function ConfigurarFormInner({
                 key={year.id}
                 className="overflow-hidden rounded-md border border-white/5 bg-surface-1"
               >
-                {/* Year header with checkbox */}
                 <label
                   className={cn(
-                    'flex cursor-pointer items-center gap-4 px-5 py-4 transition-opacity hover:opacity-90',
+                    'flex cursor-pointer items-center gap-4 px-5 py-4 transition-opacity duration-150 ease-out hover:opacity-90',
                     colors.progressClassName,
                   )}
                   style={colors.style}
@@ -315,17 +350,15 @@ function ConfigurarFormInner({
                     checked={yearChecked}
                     onChange={() => toggleYear(year.slug)}
                   />
-                  <span className="peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-transparent rounded-sm">
-                    <CheckBox checked={yearChecked} />
+                  <span className="rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-transparent">
+                    <CheckBox checked={yearChecked} tone="onColor" />
                   </span>
                   <div className="flex-1">
                     <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/80">
                       Año {index + 1}
                     </p>
                     <div className="mt-0.5 flex items-baseline gap-2">
-                      <h3 className="text-base font-bold text-white">
-                        {year.nombre}
-                      </h3>
+                      <h3 className="text-base font-bold text-white">{year.nombre}</h3>
                       <span className="text-xs text-white/60">
                         ({visibleSubjectsCount} de {year.subjects.length})
                       </span>
@@ -333,10 +366,14 @@ function ConfigurarFormInner({
                   </div>
                 </label>
 
-                {/* Subject list */}
-                <ul className="flex flex-col transition-opacity">
+                <ul className="flex flex-col">
                   {year.subjects.map((subject, subjectIndex) => {
                     const subjectChecked = !draft.hiddenSubjects.includes(subject.slug)
+                    const hasCommissionChoice = subject.commissions.length > 1
+                    const commissionsOpen =
+                      hasCommissionChoice &&
+                      subjectChecked &&
+                      expandedSubjects.includes(subject.slug)
 
                     return (
                       <li
@@ -346,7 +383,7 @@ function ConfigurarFormInner({
                             'border-b border-white/5',
                         )}
                       >
-                        <div className="flex items-center gap-2 px-5 py-3.5 transition-colors hover:bg-white/5">
+                        <div className="flex items-center gap-2 px-5 py-3.5 transition-colors duration-150 ease-out hover:bg-white/5">
                           <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                             <input
                               type="checkbox"
@@ -354,7 +391,7 @@ function ConfigurarFormInner({
                               checked={subjectChecked}
                               onChange={() => toggleSubject(subject.slug)}
                             />
-                            <span className="peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-0">
+                            <span className="rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-0">
                               <CheckBox checked={subjectChecked} />
                             </span>
                             <span className="min-w-0 flex-1 text-[13px] font-medium text-white/70">
@@ -362,25 +399,19 @@ function ConfigurarFormInner({
                             </span>
                           </label>
 
-                          {subject.commissions.length > 1 && (
+                          {hasCommissionChoice && subjectChecked && (
                             <button
                               type="button"
-                              aria-expanded={expandedSubjects.includes(subject.slug)}
+                              aria-expanded={commissionsOpen}
                               aria-controls={`commissions-${subject.id}`}
-                              disabled={!subjectChecked}
                               onClick={() => toggleSubjectCommissions(subject.slug)}
-                              className={cn(
-                                'flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors',
-                                subjectChecked
-                                  ? 'cursor-pointer border-white/10 text-white/50 hover:border-white/20 hover:bg-white/5 hover:text-white/80'
-                                  : 'cursor-not-allowed border-white/5 text-white/20',
-                              )}
+                              className="relative flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-medium text-white/50 transition-colors duration-150 ease-out after:absolute after:-inset-y-2 after:-inset-x-1 after:content-[''] hover:border-white/20 hover:bg-white/5 hover:text-white/80"
                             >
                               Comisiones
                               <ChevronDown
                                 className={cn(
-                                  'size-3.5 transition-transform',
-                                  expandedSubjects.includes(subject.slug) && 'rotate-180',
+                                  'size-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none',
+                                  commissionsOpen && 'rotate-180',
                                 )}
                                 aria-hidden
                               />
@@ -388,42 +419,49 @@ function ConfigurarFormInner({
                           )}
                         </div>
 
-                        {subject.commissions.length > 1 &&
-                          subjectChecked &&
-                          expandedSubjects.includes(subject.slug) && (
-                          <ul
+                        {hasCommissionChoice && (
+                          <div
                             id={`commissions-${subject.id}`}
-                            className="flex flex-col border-t border-white/5 bg-white/[0.02]"
+                            inert={!commissionsOpen}
+                            className={cn(
+                              'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+                              commissionsOpen
+                                ? 'grid-rows-[1fr] opacity-100'
+                                : 'grid-rows-[0fr] opacity-0',
+                            )}
                           >
-                            {subject.commissions.map((commission) => {
-                              const commissionPreferenceKey = getCommissionPreferenceKey(
-                                subject.slug,
-                                commission.slug,
-                              )
-                              const commissionChecked =
-                                !draft.hiddenCommissions.includes(commissionPreferenceKey) &&
-                                !draft.hiddenCommissions.includes(commission.slug)
-                              return (
-                                <li key={commission.id}>
-                                  <label className="flex cursor-pointer items-center gap-3 pl-12 pr-5 py-2.5 transition-colors hover:bg-white/[0.03]">
-                                    <input
-                                      type="checkbox"
-                                      className="peer sr-only"
-                                      checked={commissionChecked}
-                                      onChange={() => toggleCommission(subject.slug, commission.slug)}
-                                      disabled={!subjectChecked}
-                                    />
-                                    <span className="peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-0">
-                                      <CheckBox checked={commissionChecked} size="sm" />
-                                    </span>
-                                    <span className="min-w-0 flex-1 text-[12px] text-white/55">
-                                      Comisión {commission.nombre}
-                                    </span>
-                                  </label>
-                                </li>
-                              )
-                            })}
-                          </ul>
+                            <ul className="flex min-h-0 flex-col overflow-hidden bg-white/[0.02]">
+                              {subject.commissions.map((commission) => {
+                                const commissionPreferenceKey = getCommissionPreferenceKey(
+                                  subject.slug,
+                                  commission.slug,
+                                )
+                                const commissionChecked =
+                                  !draft.hiddenCommissions.includes(commissionPreferenceKey) &&
+                                  !draft.hiddenCommissions.includes(commission.slug)
+                                return (
+                                  <li key={commission.id} className="border-t border-white/5">
+                                    <label className="flex cursor-pointer items-center gap-3 py-2.5 pl-12 pr-5 transition-colors duration-150 ease-out hover:bg-white/[0.03]">
+                                      <input
+                                        type="checkbox"
+                                        className="peer sr-only"
+                                        checked={commissionChecked}
+                                        onChange={() =>
+                                          toggleCommission(subject.slug, commission.slug)
+                                        }
+                                      />
+                                      <span className="rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-0">
+                                        <CheckBox checked={commissionChecked} size="sm" />
+                                      </span>
+                                      <span className="min-w-0 flex-1 text-[12px] text-white/55">
+                                        Comisión {commission.nombre}
+                                      </span>
+                                    </label>
+                                  </li>
+                                )
+                              })}
+                            </ul>
+                          </div>
                         )}
                       </li>
                     )
@@ -433,76 +471,47 @@ function ConfigurarFormInner({
             )
           })}
         </div>
+
+        <InstallPWASettingsCard className="mt-10" />
       </div>
 
-      {/* Sticky footer */}
-      <div className="fixed bottom-0 left-0 right-0 border-t border-white/5 bg-surface-0/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 pt-4 pb-[calc(1rem+var(--spacing-safe-bottom))] sm:px-6">
-          <p className="hidden text-xs text-white/30 sm:block">
-            {careerName}
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="cursor-pointer px-3 py-2.5 text-sm text-white/50 transition-colors hover:text-white"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={onResetAll}
-              className="cursor-pointer rounded-md border border-white/10 px-4 py-2.5 text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white"
-            >
-              Mostrar todo
-            </button>
-            <button
-              type="button"
-              onClick={onSave}
-              className="cursor-pointer rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light"
-            >
-              Guardar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+      <ConfigurarFooter careerName={careerName}>
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={pending !== null}
+          className="cursor-pointer px-3 py-2.5 text-sm text-white/50 transition-colors duration-150 ease-out hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onClick={onResetAll}
+          disabled={pending !== null}
+          className={FOOTER_SECONDARY_BUTTON}
+        >
+          Mostrar todo
+        </button>
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={pending !== null}
+          aria-busy={pending === 'saved'}
+          className={SAVE_BUTTON}
+        >
+          {pending === 'saved' ? 'Guardando…' : 'Guardar'}
+        </button>
+      </ConfigurarFooter>
+    </>
   )
 }
 
 function ConfigurarFormSkeleton({ careerName, years }: ConfigurarFormProps) {
   return (
-    <div className="min-h-screen bg-surface-0">
+    <>
       <div className="mx-auto max-w-4xl px-4 pb-32 pt-8 sm:px-6">
-        {/* Header */}
-        <div className="mb-10 space-y-4">
-          <Link
-            href="/"
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-white/50 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="size-4" />
-            Volver al inicio
-          </Link>
+        <ConfigurarIntro />
 
-          <InstallPWASettingsCard />
-
-          <div className="space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
-              Personalización
-            </p>
-            <h1 className="text-4xl font-bold tracking-tight text-white">
-              Elegí qué ver en tu inicio
-            </h1>
-            <p className="text-base text-white/55">
-              Marcá los años y materias que querés que aparezcan. Esta
-              configuración se guarda en este dispositivo.
-            </p>
-          </div>
-        </div>
-
-        <InstallPWASettingsCard className="mb-8" />
-
-        {/* Years grid — default empty selection while loading */}
         <div className="grid gap-4 lg:grid-cols-2">
           {years.map((year, index) => {
             const colors = getYearColorClasses({ slug: year.slug, color: year.color })
@@ -512,75 +521,38 @@ function ConfigurarFormSkeleton({ careerName, years }: ConfigurarFormProps) {
                 key={year.id}
                 className="overflow-hidden rounded-md border border-white/5 bg-surface-1"
               >
-                <label
-                  className={cn(
-                    'flex cursor-pointer items-center gap-4 px-5 py-4 transition-opacity hover:opacity-90',
-                    colors.progressClassName,
-                  )}
+                <div
+                  className={cn('flex items-center gap-4 px-5 py-4', colors.progressClassName)}
                   style={colors.style}
                 >
-                  <input
-                    type="checkbox"
-                    className="peer sr-only"
-                    checked={false}
-                    disabled
-                    readOnly
-                  />
-                  <span className="peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-transparent rounded-sm">
-                    <CheckBox checked={false} />
-                  </span>
+                  <CheckBox checked={false} tone="onColor" />
                   <div className="flex-1">
                     <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/80">
                       Año {index + 1}
                     </p>
                     <div className="mt-0.5 flex items-baseline gap-2">
-                      <h3 className="text-base font-bold text-white">
-                        {year.nombre}
-                      </h3>
+                      <h3 className="text-base font-bold text-white">{year.nombre}</h3>
                       <span className="text-xs text-white/60">
                         (0 de {year.subjects.length})
                       </span>
                     </div>
                   </div>
-                </label>
+                </div>
 
-                <ul className="flex flex-col pointer-events-none opacity-40 transition-opacity">
+                <ul className="pointer-events-none flex flex-col opacity-40">
                   {year.subjects.map((subject, subjectIndex) => (
                     <li
                       key={subject.id}
                       className={cn(
+                        'flex items-center gap-3 px-5 py-3.5',
                         subjectIndex !== year.subjects.length - 1 &&
                           'border-b border-white/5',
                       )}
                     >
-                      <div className="flex items-center gap-2 px-5 py-3.5 transition-colors hover:bg-white/5">
-                        <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-                          <input
-                            type="checkbox"
-                            className="peer sr-only"
-                            checked={false}
-                            disabled
-                            readOnly
-                          />
-                          <span className="peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-0">
-                            <CheckBox checked={false} />
-                          </span>
-                          <span className="min-w-0 flex-1 text-[13px] font-medium text-white/70">
-                            {subject.nombre}
-                          </span>
-                        </label>
-
-                        {subject.commissions.length > 1 && (
-                          <button
-                            type="button"
-                            disabled
-                            className="flex shrink-0 cursor-not-allowed items-center gap-1 rounded-full border border-white/5 px-2.5 py-1 text-[11px] font-medium text-white/20"
-                          >
-                            Comisiones
-                            <ChevronDown className="size-3.5" aria-hidden />
-                          </button>
-                        )}
-                      </div>
+                      <CheckBox checked={false} />
+                      <span className="min-w-0 flex-1 text-[13px] font-medium text-white/70">
+                        {subject.nombre}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -590,36 +562,20 @@ function ConfigurarFormSkeleton({ careerName, years }: ConfigurarFormProps) {
         </div>
       </div>
 
-      {/* Sticky footer */}
-      <div className="fixed bottom-0 left-0 right-0 border-t border-white/5 bg-surface-0/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 pt-4 pb-[calc(1rem+var(--spacing-safe-bottom))] sm:px-6">
-          <p className="hidden text-xs text-white/30 sm:block">
-            {careerName}
-          </p>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="cursor-pointer px-3 py-2.5 text-sm text-white/50 transition-colors hover:text-white"
-            >
-              Cancelar
-            </Link>
-            <button
-              type="button"
-              disabled
-              className="cursor-not-allowed rounded-md border border-white/10 px-4 py-2.5 text-sm text-white/70 opacity-40"
-            >
-              Mostrar todo
-            </button>
-            <button
-              type="button"
-              disabled
-              className="cursor-not-allowed rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white opacity-40"
-            >
-              Guardar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+      <ConfigurarFooter careerName={careerName}>
+        <Link
+          href="/"
+          className="cursor-pointer px-3 py-2.5 text-sm text-white/50 transition-colors duration-150 ease-out hover:text-white"
+        >
+          Cancelar
+        </Link>
+        <button type="button" disabled className={FOOTER_SECONDARY_BUTTON}>
+          Mostrar todo
+        </button>
+        <button type="button" disabled className={SAVE_BUTTON}>
+          Guardar
+        </button>
+      </ConfigurarFooter>
+    </>
   )
 }

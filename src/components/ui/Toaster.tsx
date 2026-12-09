@@ -13,6 +13,7 @@ export function Toaster() {
       theme="dark"
       position="bottom-right"
       gap={10}
+      mobileOffset={{ bottom: 'calc(env(safe-area-inset-bottom) + 72px)' }}
       toastOptions={{
         classNames: {
           toast:

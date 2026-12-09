@@ -6,6 +6,7 @@ import { HomeTopbarActions } from '@/components/home/HomeTopbarActions'
 import { HomeYearsGrid } from '@/components/home/HomeYearsGrid'
 import { HomeEmptyState } from '@/components/home/HomeEmptyState'
 import { MobileHome } from '@/components/mobile/home/MobileHome'
+import { PreferencesSavedNotice } from '@/components/home/PreferencesSavedNotice'
 import {
   getCareer,
   getHomeCalendarEvents,
@@ -63,29 +64,32 @@ export default async function HomePage() {
   const hasAnyApuntes = latestApuntesRaw.length > 0
 
   return (
-    <MobileHome
-      desktopSidebar={
-        <HomeSidebar initialPrefs={initialPrefs} years={career.years} />
-      }
-      desktopTopbar={<HomeTopbarActions />}
-      desktopCalendar={
-        <HomeGlobalCalendar
-          initialPrefs={initialPrefs}
-          events={homeCalendarEvents}
-          periodos={periodos}
-        />
-      }
-      desktopYears={
-        <HomeYearsGrid initialPrefs={initialPrefs} years={career.years} />
-      }
-      career={career}
-      initialPrefs={initialPrefs}
-      upcomingEvents={upcomingEvents}
-      tiposEvento={tiposEvento}
-      calendarEvents={homeCalendarEvents}
-      latestApuntes={latestApuntes}
-      hasAnyNotes={hasAnyApuntes}
-      periodos={periodos}
-    />
+    <>
+      <PreferencesSavedNotice />
+      <MobileHome
+        desktopSidebar={
+          <HomeSidebar initialPrefs={initialPrefs} years={career.years} />
+        }
+        desktopTopbar={<HomeTopbarActions />}
+        desktopCalendar={
+          <HomeGlobalCalendar
+            initialPrefs={initialPrefs}
+            events={homeCalendarEvents}
+            periodos={periodos}
+          />
+        }
+        desktopYears={
+          <HomeYearsGrid initialPrefs={initialPrefs} years={career.years} />
+        }
+        career={career}
+        initialPrefs={initialPrefs}
+        upcomingEvents={upcomingEvents}
+        tiposEvento={tiposEvento}
+        calendarEvents={homeCalendarEvents}
+        latestApuntes={latestApuntes}
+        hasAnyNotes={hasAnyApuntes}
+        periodos={periodos}
+      />
+    </>
   )
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getCareer } from '@/lib/queries'
+import { AppTopbar } from '@/components/shell/AppTopbar'
 import { ConfigurarForm } from './ConfigurarForm'
 
 export const metadata: Metadata = {
@@ -13,8 +14,9 @@ export default async function ConfigurarPage() {
 
   if (!career) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-surface-0 px-4">
-        <div className="max-w-md rounded-lg bg-surface-1 p-8">
+      <div className="min-h-screen bg-surface-0">
+        <AppTopbar backHref="/" backLabel="Volver al inicio" />
+        <div className="mx-auto mt-16 max-w-md rounded-lg bg-surface-1 p-8">
           <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
             Personalización
           </p>
@@ -47,5 +49,10 @@ export default async function ConfigurarPage() {
     })),
   }))
 
-  return <ConfigurarForm careerName={career.nombre} years={years} />
+  return (
+    <div className="min-h-screen bg-surface-0">
+      <AppTopbar backHref="/" backLabel="Volver al inicio" />
+      <ConfigurarForm careerName={career.nombre} years={years} />
+    </div>
+  )
 }
