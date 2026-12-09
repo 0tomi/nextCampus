@@ -80,6 +80,6 @@
     "vitest": "^4.1.11"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,mjs,cjs}": "eslint --max-warnings 0"
+    "*.{js,jsx,ts,tsx,mjs,cjs}": "eslint --max-warnings 0 --no-warn-ignored"
   }
 }
