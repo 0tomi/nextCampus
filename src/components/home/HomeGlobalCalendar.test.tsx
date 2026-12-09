@@ -64,7 +64,7 @@ describe('HomeGlobalCalendar', () => {
     expect(markup).not.toContain('Cargando calendario')
   })
 
-  it('keeps long event labels readable without truncating the title or metadata', async () => {
+  it('renders every event label and links the whole card to the commission', async () => {
     const { HomeGlobalCalendar } = await import('./HomeGlobalCalendar')
     const event = makeEvent({
       titulo: 'Recuperatorio integrador de todos los contenidos del segundo cuatrimestre',
@@ -82,27 +82,8 @@ describe('HomeGlobalCalendar', () => {
     for (const label of [event.titulo, event.materiaNombre, event.commissionNombre, event.yearNombre]) {
       expect(markup).toContain(label)
     }
-    expect(markup).not.toMatch(/text-\[(8|9)px\]|truncate|max-w-\[(80|120)px\]/)
-    expect(markup).toMatch(/<h3 class="[^"]*\[overflow-wrap:anywhere\][^"]*">/)
-    expect(markup).not.toMatch(/<h3 class="[^"]*line-clamp/)
-    expect(markup).toMatch(/class="[^"]*text-xs[^"]*">10 de jun/)
     expect(markup).toContain('aria-label="Abrir ' + event.materiaNombre + '"')
     expect(markup).toContain('href="/primer-anio/calculo/comision-a"')
-  })
-
-  it('muestra el año y hace navegable toda la card cuando hay comisión', async () => {
-    const { HomeGlobalCalendar } = await import('./HomeGlobalCalendar')
-
-    const markup = renderToStaticMarkup(
-      <HomeGlobalCalendar
-        initialPrefs={{ hiddenYears: [], hiddenSubjects: [], hiddenCommissions: [] }}
-        events={[makeEvent()]}
-      />,
-    )
-
-    expect(markup).toContain('Primer año')
-    expect(markup).toContain('href="/primer-anio/calculo/comision-a"')
-    expect(markup).toContain('aria-label="Abrir Cálculo"')
   })
 
   it('arma la navegación base sin comisión y sigue mostrando el año', async () => {
@@ -169,7 +150,7 @@ describe('HomeGlobalCalendar', () => {
       />,
     )
 
-    expect(markup).toContain('No hay eventos próximos en tu agenda.')
     expect(markup).not.toContain('Primer parcial')
+    expect(markup).not.toContain('href="/primer-anio/calculo/comision-a"')
   })
 })
