@@ -134,6 +134,7 @@ export function MobileHome({
   })
   const calendarOpen = calendar.open
   const [isAboutOpen, setIsAboutOpen] = useState(false)
+  const [showAllYears, setShowAllYears] = useState(false)
   const { prefs, isHydrated } = usePreferences(initialPrefs)
   const shouldWaitForStoredPrefs = !isHydrated && initialPrefs === null
   const effectivePrefs = isHydrated ? prefs : initialPrefs
@@ -183,7 +184,17 @@ export function MobileHome({
     (acc, y) => acc + y.subjects.length,
     0,
   )
+  const totalCareerSubjects = career.years.reduce(
+    (acc, y) => acc + y.subjects.length,
+    0,
+  )
   const isConfigured = totalSubjects > 0
+  const hasHiddenYearsOrSubjects =
+    hasConfiguredSubjects &&
+    (visibleYears.length < career.years.length ||
+      totalSubjects < totalCareerSubjects)
+  const carouselYears =
+    isConfigured && !showAllYears ? visibleYears : career.years
 
   const agendaIdBySubjectId = new Map(
     calendarEvents.map((event) => [event.subjectId, event.agendaId] as const),
@@ -432,7 +443,22 @@ export function MobileHome({
               <AddYearButton />
             </AdminControls>
           </div>
-          <YearCarousel years={career.years} />
+          <YearCarousel
+            key={showAllYears ? 'all' : 'configured'}
+            years={carouselYears}
+          />
+          {hasHiddenYearsOrSubjects && isConfigured ? (
+            <div className="px-[18px]">
+              <button
+                type="button"
+                onClick={() => setShowAllYears((current) => !current)}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-white/60 underline-offset-4 transition-colors duration-150 ease-out hover:text-white hover:underline"
+              >
+                {showAllYears ? 'Ver solo mis años' : 'Ver todos los años'}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
         </section>
       </div>
       <EventDetailSheet
