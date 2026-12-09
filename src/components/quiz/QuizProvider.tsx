@@ -453,11 +453,12 @@ function useQuizRuntime({ bancos, subjectSlug, yearId }: QuizRuntimeParams): Qui
   useQuizKeyboardShortcuts({
     answers: state.answers,
     canAdvance,
-    enabled: state.phase === 'running',
+    enabled: state.phase === 'running' && !state.showExitDialog && !state.showSubmitDialog && !state.loading,
     index: state.index,
     isPractica,
     pregunta,
     resultado,
+    respondida,
     onAnswer: setAnswer,
     onNext: next,
     onPrevious: actions.previous,

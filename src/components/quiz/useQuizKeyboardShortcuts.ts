@@ -3,6 +3,73 @@
 import { useEffect } from 'react'
 import type { PublicQuestion, Resultado, UserAnswer } from './quizTypes'
 
+const INTERACTIVE_SELECTOR = 'input, textarea, select, button, a[href], [contenteditable="true"], [role="button"]'
+
+type ShortcutEvent = Pick<KeyboardEvent, 'key' | 'defaultPrevented' | 'repeat' | 'ctrlKey' | 'metaKey' | 'altKey' | 'target'>
+
+type ShortcutContext = {
+  answers: Record<string, UserAnswer>
+  canAdvance: boolean
+  hasOpenDialog: boolean
+  index: number
+  isPractica: boolean
+  pregunta: PublicQuestion
+  resultado: Resultado | undefined
+  respondida: boolean
+}
+
+export type QuizShortcutAction =
+  | { type: 'previous' }
+  | { type: 'next' }
+  | { type: 'verify' }
+  | { type: 'answer'; answer: UserAnswer }
+  | null
+
+/** True when the key event comes from an element that already handles keys itself. */
+export function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!target || typeof (target as Element).closest !== 'function') return false
+  return (target as Element).closest(INTERACTIVE_SELECTOR) !== null
+}
+
+export function resolveQuizShortcut(event: ShortcutEvent, ctx: ShortcutContext): QuizShortcutAction {
+  if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return null
+  if (ctx.hasOpenDialog || isInteractiveTarget(event.target)) return null
+
+  const { pregunta } = ctx
+
+  if (event.key === 'ArrowLeft') return ctx.index > 0 ? { type: 'previous' } : null
+  if (event.key === 'ArrowRight') return ctx.canAdvance ? { type: 'next' } : null
+
+  if (event.key === 'Enter') {
+    if (ctx.isPractica && !ctx.resultado) return ctx.respondida ? { type: 'verify' } : null
+    return ctx.canAdvance ? { type: 'next' } : null
+  }
+
+  if (ctx.resultado) return null
+
+  if (pregunta.type === 'truefalse') {
+    const key = event.key.toLowerCase()
+    if (key === 'v') return { type: 'answer', answer: true }
+    if (key === 'f') return { type: 'answer', answer: false }
+    return null
+  }
+
+  if (!pregunta.options) return null
+
+  const optionIndex = shortcutToOptionIndex(event.key)
+  if (optionIndex === null || optionIndex >= pregunta.options.length) return null
+
+  const option = pregunta.options[optionIndex]
+  if (!option) return null
+  if (pregunta.type === 'single') return { type: 'answer', answer: option.id }
+
+  const current = Array.isArray(ctx.answers[pregunta.id]) ? (ctx.answers[pregunta.id] as number[]) : []
+  return {
+    type: 'answer',
+    answer: current.includes(option.id) ? current.filter((item) => item !== option.id) : [...current, option.id],
+  }
+}
+
 export function useQuizKeyboardShortcuts({
   answers,
   canAdvance,
@@ -11,6 +78,7 @@ export function useQuizKeyboardShortcuts({
   isPractica,
   pregunta,
   resultado,
+  respondida,
   onAnswer,
   onNext,
   onPrevious,
@@ -23,6 +91,7 @@ export function useQuizKeyboardShortcuts({
   isPractica: boolean
   pregunta: PublicQuestion | undefined
   resultado: Resultado | undefined
+  respondida: boolean
   onAnswer: (answer: UserAnswer) => void
   onNext: () => void
   onPrevious: () => void
@@ -34,49 +103,27 @@ export function useQuizKeyboardShortcuts({
     const currentPregunta = pregunta
 
     function handleQuizShortcut(event: KeyboardEvent) {
-      if (event.key === 'ArrowLeft' && index > 0) {
-        onPrevious()
-        return
-      }
+      const action = resolveQuizShortcut(event, {
+        answers,
+        canAdvance,
+        hasOpenDialog: document.querySelector('dialog[open]') !== null,
+        index,
+        isPractica,
+        pregunta: currentPregunta,
+        resultado,
+        respondida,
+      })
+      if (!action) return
 
-      if (event.key === 'ArrowRight' && canAdvance) {
-        onNext()
-        return
-      }
-
-      if (event.key === 'Enter') {
-        if (isPractica && !resultado) onVerify()
-        else if (canAdvance) onNext()
-        return
-      }
-
-      if (resultado) return
-
-      if (currentPregunta.type === 'truefalse') {
-        if (event.key.toLowerCase() === 'v') onAnswer(true)
-        if (event.key.toLowerCase() === 'f') onAnswer(false)
-        return
-      }
-
-      if (event.ctrlKey || event.metaKey || event.altKey || !currentPregunta.options) return
-
-      const optionIndex = shortcutToOptionIndex(event.key)
-      if (optionIndex === null || optionIndex >= currentPregunta.options.length) return
-
-      const option = currentPregunta.options[optionIndex]
-      if (!option) return
-      if (currentPregunta.type === 'single') {
-        onAnswer(option.id)
-        return
-      }
-
-      const current = Array.isArray(answers[currentPregunta.id]) ? (answers[currentPregunta.id] as number[]) : []
-      onAnswer(current.includes(option.id) ? current.filter((item) => item !== option.id) : [...current, option.id])
+      if (action.type === 'previous') onPrevious()
+      else if (action.type === 'next') onNext()
+      else if (action.type === 'verify') onVerify()
+      else onAnswer(action.answer)
     }
 
     window.addEventListener('keydown', handleQuizShortcut)
     return () => window.removeEventListener('keydown', handleQuizShortcut)
-  }, [answers, canAdvance, enabled, index, isPractica, onAnswer, onNext, onPrevious, onVerify, pregunta, resultado])
+  }, [answers, canAdvance, enabled, index, isPractica, onAnswer, onNext, onPrevious, onVerify, pregunta, respondida, resultado])
 }
 
 /** Acepta la letra visible de la opción (A, B, C…) o su número (1, 2, 3…). */
