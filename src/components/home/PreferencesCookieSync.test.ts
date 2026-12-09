@@ -4,10 +4,16 @@ import { syncPreferencesCookie } from './PreferencesCookieSync'
 
 const stored: UserPreferences = { hiddenYears: [], hiddenSubjects: ['algebra'], hiddenCommissions: [] }
 
-function run(hasServerPrefs: boolean, saved: UserPreferences | null) {
+function run(hasServerPrefs: boolean, saved: UserPreferences | null, cookiePersisted = true) {
   const write = vi.fn()
   const refresh = vi.fn()
-  const synced = syncPreferencesCookie({ hasServerPrefs, read: () => saved, write, refresh })
+  const synced = syncPreferencesCookie({
+    hasServerPrefs,
+    read: () => saved,
+    write,
+    hasCookie: () => cookiePersisted,
+    refresh,
+  })
   return { synced, write, refresh }
 }
 
@@ -17,6 +23,13 @@ describe('syncPreferencesCookie', () => {
     expect(synced).toBe(true)
     expect(write).toHaveBeenCalledWith(stored)
     expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips refreshing if the browser could not persist the cookie', () => {
+    const { synced, write, refresh } = run(false, stored, false)
+    expect(synced).toBe(false)
+    expect(write).toHaveBeenCalledWith(stored)
+    expect(refresh).not.toHaveBeenCalled()
   })
 
   it('does nothing when the server already received the preferences', () => {

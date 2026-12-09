@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PublicQuestion, Resultado } from './quizTypes'
-import { isInteractiveTarget, resolveQuizShortcut } from './useQuizKeyboardShortcuts'
+import { isActivatableTarget, isEditableTarget, resolveQuizShortcut } from './useQuizKeyboardShortcuts'
 
 const single: PublicQuestion = {
   id: 'q1',
@@ -37,7 +37,12 @@ const base = {
   respondida: true,
 }
 
-const interactiveTarget = { closest: () => ({}) } as unknown as EventTarget
+const editableTarget = {
+  closest: (selector: string) => (selector.includes('input') ? {} : null),
+} as unknown as EventTarget
+const buttonTarget = {
+  closest: (selector: string) => (selector.includes('button') ? {} : null),
+} as unknown as EventTarget
 const plainTarget = { closest: () => null } as unknown as EventTarget
 
 describe('resolveQuizShortcut', () => {
@@ -57,12 +62,19 @@ describe('resolveQuizShortcut', () => {
     }
   })
 
-  it('ignores keys that come from a focused button or input', () => {
-    expect(resolveQuizShortcut(key('Enter', { target: interactiveTarget }), base)).toBeNull()
-    expect(resolveQuizShortcut(key('a', { target: interactiveTarget }), base)).toBeNull()
-    expect(isInteractiveTarget(interactiveTarget)).toBe(true)
-    expect(isInteractiveTarget(plainTarget)).toBe(false)
-    expect(isInteractiveTarget(null)).toBe(false)
+  it('ignores every key from editable fields, and only Enter/Space from focused buttons', () => {
+    expect(resolveQuizShortcut(key('Enter', { target: editableTarget }), base)).toBeNull()
+    expect(resolveQuizShortcut(key('a', { target: editableTarget }), base)).toBeNull()
+    expect(isEditableTarget(editableTarget)).toBe(true)
+    expect(isEditableTarget(buttonTarget)).toBe(false)
+    expect(isEditableTarget(null)).toBe(false)
+
+    expect(resolveQuizShortcut(key('Enter', { target: buttonTarget }), base)).toBeNull()
+    expect(resolveQuizShortcut(key(' ', { target: buttonTarget }), base)).toBeNull()
+    expect(resolveQuizShortcut(key('b', { target: buttonTarget }), base)).toEqual({ type: 'answer', answer: 1 })
+    expect(resolveQuizShortcut(key('ArrowRight', { target: buttonTarget }), base)).toEqual({ type: 'next' })
+    expect(isActivatableTarget(buttonTarget)).toBe(true)
+    expect(isActivatableTarget(plainTarget)).toBe(false)
   })
 
   it('does not answer true/false questions on Ctrl+F or Ctrl+V', () => {

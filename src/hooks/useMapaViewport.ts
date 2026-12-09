@@ -118,16 +118,22 @@ export function useMapaViewport(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSubject, rightInset]);
 
-  const zoomAt = (nextScale: number, originX?: number, originY?: number, animate = true) => {
+  const zoomAt = (
+    nextScale: number | ((currentScale: number) => number),
+    originX?: number,
+    originY?: number,
+    animate = true,
+  ) => {
     if (animate) setIsCameraAnimating(true);
     else setIsCameraAnimating(false);
     const viewport = viewportRef.current;
     const rect = viewport?.getBoundingClientRect();
-    const targetScale = clamp(nextScale, MAPA_MIN_SCALE, MAPA_MAX_SCALE);
     const anchorX = originX ?? (rect?.width ?? 0) / 2;
     const anchorY = originY ?? (rect?.height ?? 0) / 2;
 
     setCamera((current) => {
+      const requestedScale = typeof nextScale === 'function' ? nextScale(current.scale) : nextScale;
+      const targetScale = clamp(requestedScale, MAPA_MIN_SCALE, MAPA_MAX_SCALE);
       const worldX = (anchorX - current.x) / current.scale;
       const worldY = (anchorY - current.y) / current.scale;
       const targetX = anchorX - worldX * targetScale;
@@ -144,7 +150,7 @@ export function useMapaViewport(
     const rect = element.getBoundingClientRect();
     const delta = event.deltaY > 0 ? -0.08 : 0.08;
 
-    zoomAt(camera.scale + delta, event.clientX - rect.left, event.clientY - rect.top, false);
+    zoomAt((currentScale) => currentScale + delta, event.clientX - rect.left, event.clientY - rect.top, false);
   });
 
   // React registers `onWheel` as a passive listener, so `preventDefault` would

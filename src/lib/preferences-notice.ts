@@ -1,6 +1,6 @@
-const NOTICE_KEY = 'nextcampus:preferences-notice'
-
 import { isSubjectVisible, type UserPreferences } from '@/lib/preferences'
+
+const NOTICE_KEY = 'nextcampus:preferences-notice'
 
 export type PreferencesNotice = 'saved' | 'empty' | 'reset'
 

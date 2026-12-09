@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import type { PublicQuestion, Resultado, UserAnswer } from './quizTypes'
 
-const INTERACTIVE_SELECTOR = 'input, textarea, select, button, a[href], [contenteditable="true"], [role="button"]'
+const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable="true"]'
+const ACTIVATABLE_SELECTOR = 'button, a[href], [role="button"]'
 
 type ShortcutEvent = Pick<KeyboardEvent, 'key' | 'defaultPrevented' | 'repeat' | 'ctrlKey' | 'metaKey' | 'altKey' | 'target'>
 
@@ -25,15 +26,25 @@ export type QuizShortcutAction =
   | { type: 'answer'; answer: UserAnswer }
   | null
 
-/** True when the key event comes from an element that already handles keys itself. */
-export function isInteractiveTarget(target: EventTarget | null): boolean {
+function matchesSelector(target: EventTarget | null, selector: string): boolean {
   if (!target || typeof (target as Element).closest !== 'function') return false
-  return (target as Element).closest(INTERACTIVE_SELECTOR) !== null
+  return (target as Element).closest(selector) !== null
+}
+
+/** True when the key event comes from an editable control that consumes typing. */
+export function isEditableTarget(target: EventTarget | null): boolean {
+  return matchesSelector(target, EDITABLE_SELECTOR)
+}
+
+/** True when the focused control handles Enter/Space natively (buttons, links). */
+export function isActivatableTarget(target: EventTarget | null): boolean {
+  return matchesSelector(target, ACTIVATABLE_SELECTOR)
 }
 
 export function resolveQuizShortcut(event: ShortcutEvent, ctx: ShortcutContext): QuizShortcutAction {
   if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return null
-  if (ctx.hasOpenDialog || isInteractiveTarget(event.target)) return null
+  if (ctx.hasOpenDialog || isEditableTarget(event.target)) return null
+  if ((event.key === 'Enter' || event.key === ' ') && isActivatableTarget(event.target)) return null
 
   const { pregunta } = ctx
 
