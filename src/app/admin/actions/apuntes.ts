@@ -341,7 +341,7 @@ export async function createApunteAction(
     return { ok: false, message: 'Elegí al menos una categoría.' }
   }
 
-  const rawDescripcion = formData.get('descripcion') ?? formData.get('descripcionHtml') ?? ''
+  const rawDescripcion = formData.get('descripcion') ?? ''
   const parsed = apunteContentSchema.safeParse({
     titulo: formData.get('titulo'),
     descripcion: typeof rawDescripcion === 'string' ? rawDescripcion : '',
@@ -505,7 +505,7 @@ export async function updateApunteAction(
     return { ok: false, message: 'Elegí al menos una categoría.' }
   }
 
-  const rawDescripcion = formData.get('descripcion') ?? formData.get('descripcionHtml') ?? ''
+  const rawDescripcion = formData.get('descripcion') ?? ''
   const parsed = apunteContentSchema.safeParse({
     titulo: formData.get('titulo'),
     descripcion: typeof rawDescripcion === 'string' ? rawDescripcion : '',
