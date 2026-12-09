@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, PointerEventHandler, RefObject, WheelEventHandler } from 'react';
+import type { CSSProperties, PointerEventHandler, RefCallback } from 'react';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -134,7 +134,6 @@ function MapaVisualCorrelativasView({ availableSubjectSlugs = EMPTY_STRING_ARRAY
         onPointerDown={viewport.startDragging}
         onPointerMove={viewport.dragCamera}
         onPointerUp={viewport.stopDragging}
-        onWheel={viewport.handleWheel}
       />
 
       <MapaVisualToolbar camera={viewport.camera} onReset={viewport.resetCamera} onZoom={viewport.zoomAt} />
@@ -198,7 +197,6 @@ function MapaGraphCanvas({
   onPointerMove,
   onPointerUp,
   onSelectSubject,
-  onWheel,
 }: {
   activeChain: Set<string>;
   allEdges: MapaVisualEdge[];
@@ -209,7 +207,7 @@ function MapaGraphCanvas({
   isDragging: boolean;
   selectedSlug: string;
   subjectStatuses: Record<string, SubjectStatus>;
-  viewportRef: RefObject<HTMLDivElement | null>;
+  viewportRef: RefCallback<HTMLDivElement>;
   worldHeight: number;
   onCameraTransitionEnd: () => void;
   onDoubleClickSubject: (subject: SubjectNode) => void;
@@ -218,7 +216,6 @@ function MapaGraphCanvas({
   onPointerMove: PointerEventHandler<HTMLDivElement>;
   onPointerUp: PointerEventHandler<HTMLDivElement>;
   onSelectSubject: (subject: SubjectNode) => void;
-  onWheel: WheelEventHandler<HTMLDivElement>;
 }) {
   return (
     <div
@@ -228,7 +225,6 @@ function MapaGraphCanvas({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      onWheel={onWheel}
     >
       <div
         className="mapa-visual-camera absolute left-0 top-0"

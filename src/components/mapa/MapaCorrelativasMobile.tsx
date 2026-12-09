@@ -115,7 +115,7 @@ function MapaCorrelativasMobileView({
 
   return (
     <AppShell
-      mainClassName="pb-24 pt-14"
+      mainClassName="pb-24 pt-[calc(3.5rem+var(--spacing-safe-top))]"
       navigation={{
         title: 'Correlativas',
         subtitle: careerName,

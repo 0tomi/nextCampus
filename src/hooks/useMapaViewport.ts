@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent, WheelEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
 import type { SubjectNode } from '@/lib/domain/mapa/types';
 import {
   clamp,
@@ -31,6 +31,11 @@ export function useMapaViewport(
   { focusSubject, rightInset = 0 }: { focusSubject?: SubjectNode | null; rightInset?: number } = {},
 ) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const [viewportNode, setViewportNode] = useState<HTMLDivElement | null>(null);
+  const attachViewport = useCallback((node: HTMLDivElement | null) => {
+    viewportRef.current = node;
+    setViewportNode(node);
+  }, []);
   const dragRef = useRef<DragState | null>(null);
   const [camera, setCamera] = useState<MapaCamera>(MAPA_INITIAL_CAMERA);
   const [isDragging, setIsDragging] = useState(false);
@@ -135,13 +140,24 @@ export function useMapaViewport(
     });
   };
 
-  const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const rect = event.currentTarget.getBoundingClientRect();
+  const zoomWithWheel = useEffectEvent((event: globalThis.WheelEvent, element: HTMLDivElement) => {
+    const rect = element.getBoundingClientRect();
     const delta = event.deltaY > 0 ? -0.08 : 0.08;
 
     zoomAt(camera.scale + delta, event.clientX - rect.left, event.clientY - rect.top, false);
-  };
+  });
+
+  // React registers `onWheel` as a passive listener, so `preventDefault` would
+  // not stop the page from scrolling while zooming. A native listener can.
+  useEffect(() => {
+    if (!viewportNode) return;
+    const handleWheel = (event: globalThis.WheelEvent) => {
+      event.preventDefault();
+      zoomWithWheel(event, viewportNode);
+    };
+    viewportNode.addEventListener('wheel', handleWheel, { passive: false });
+    return () => viewportNode.removeEventListener('wheel', handleWheel);
+  }, [viewportNode]);
 
   const startDragging = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
@@ -196,7 +212,7 @@ export function useMapaViewport(
     camera,
     isCameraAnimating,
     isDragging,
-    viewportRef,
+    viewportRef: attachViewport,
     dragCamera,
     moveCameraToSubject,
     onCameraTransitionEnd: () => setIsCameraAnimating(false),
@@ -204,6 +220,5 @@ export function useMapaViewport(
     startDragging,
     stopDragging,
     zoomAt,
-    handleWheel,
   };
 }

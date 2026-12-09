@@ -17,7 +17,7 @@ type MapaView = 'plan' | 'visual'
 
 const MAPA_VIEWS = {
   plan: { mobileMode: 'plan', mainClassName: undefined, DesktopMap: MapaCorrelativas },
-  visual: { mobileMode: 'ruta', mainClassName: 'p-0', DesktopMap: MapaVisualCorrelativas },
+  visual: { mobileMode: 'ruta', mainClassName: 'p-0 sm:p-0', DesktopMap: MapaVisualCorrelativas },
 } as const
 
 export async function MapaRoutePage({ view }: { view: MapaView }) {
