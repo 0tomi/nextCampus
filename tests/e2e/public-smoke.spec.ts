@@ -123,9 +123,34 @@ test.describe('desktop', () => {
     await expect(sidebar.getByText('Carrera', { exact: true })).toHaveCount(0)
   })
 
+  test('about modal › opened from home › closes with Escape and the close button without key warnings', async ({ page }) => {
+    const keyWarnings: string[] = []
+    page.on('console', (message) => {
+      if (message.type() === 'error' && /Each child in a list should have a unique/.test(message.text())) {
+        keyWarnings.push(message.text())
+      }
+    })
+    await page.goto('/')
+    const openAbout = page.getByRole('button', { name: 'Nosotros', exact: true })
+    const dialog = page.getByRole('dialog', { name: 'Sobre nosotros' })
+    await expect(dialog).toBeHidden()
+
+    await openAbout.click()
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+
+    await openAbout.click()
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click()
+    await expect(dialog).toBeHidden()
+
+    expect(keyWarnings).toEqual([])
+  })
+
   test('subject quiz banner › clicking its outer padding › opens the quiz without upload controls', async ({ page }) => {
     const subjectPath = await findSubjectPath(page)
-    test.skip(!subjectPath, 'No public subject is available to open')
+    expect(subjectPath, 'Se necesita al menos una materia pública').toBeTruthy()
     await page.goto(subjectPath!)
     const banner = page.getByRole('link', { name: /^Quiz de / })
     await expect(banner).toBeVisible()
