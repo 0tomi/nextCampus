@@ -338,11 +338,13 @@ export async function updateEventoAction(
   }
 }
 
-export async function deleteEvento(formData: FormData): Promise<void> {
+export type DeleteEventoResult = { ok: true } | { ok: false; error: string }
+
+export async function deleteEvento(formData: FormData): Promise<DeleteEventoResult> {
   await requireAnyAdmin()
   const id = z.string().min(1).parse(formData.get('id'))
   const scope = await requireYearAdminForEventoId(id)
-  if (!scope) return
+  if (!scope) return { ok: false, error: 'Este evento ya no existe.' }
 
   const evento = await prisma.evento.findUnique({
     where: { id },
@@ -374,4 +376,6 @@ export async function deleteEvento(formData: FormData): Promise<void> {
       },
     })
   }
+
+  return { ok: true }
 }

@@ -184,7 +184,7 @@ describe('eventos actions: auth ANTES de validación (regresión 10/7)', () => {
 
     await expect(
       deleteEvento(makeFormData({ id: 'evento-1' })),
-    ).resolves.toBeUndefined()
+    ).resolves.toEqual({ ok: true })
     expect(prismaMock.evento.delete).toHaveBeenCalledWith({ where: { id: 'evento-1' } })
     expect(revokeEventoCreatedMock).toHaveBeenCalledWith('admin-1')
     expect(updateTagMock).toHaveBeenCalledWith('upcoming-events')
@@ -208,6 +208,19 @@ describe('eventos actions: auth ANTES de validación (regresión 10/7)', () => {
     ).rejects.toThrow('La fecha no es válida.')
     expect(requireYearAdminForEventoIdMock).not.toHaveBeenCalled()
     expect(prismaMock.evento.update).not.toHaveBeenCalled()
+  })
+
+  it('deleteEvento informa un error cuando el evento ya no existe, sin borrar nada', async () => {
+    requireYearAdminForEventoIdMock.mockResolvedValue(null)
+
+    const { deleteEvento } = await import('./eventos')
+
+    await expect(deleteEvento(makeFormData({ id: 'evento-borrado' }))).resolves.toEqual({
+      ok: false,
+      error: 'Este evento ya no existe.',
+    })
+    expect(prismaMock.evento.delete).not.toHaveBeenCalled()
+    expect(recordAuditMock).not.toHaveBeenCalled()
   })
 
   it('deleteEvento con auth OK e id vacío devuelve error de validación sin mutar', async () => {

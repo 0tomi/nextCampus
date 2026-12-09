@@ -79,6 +79,7 @@ export function EventDetailSheet({
   const router = useRouter()
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleteError, setDeleteError] = useState<{ eventId: string; message: string } | null>(null)
   const [isDeleting, startDeleteTransition] = useTransition()
 
   const effectiveYearId = event?.yearId ?? yearId
@@ -103,34 +104,57 @@ export function EventDetailSheet({
         })
       : null
 
+  const visibleDeleteError =
+    deleteError && deleteError.eventId === event?.id ? deleteError.message : null
+
+  const handleClose = () => {
+    setDeleteError(null)
+    onClose()
+  }
+
   const handleConfirmDelete = () => {
     const eventId = event?.id
     if (!eventId) return
     setConfirmDeleteOpen(false)
+    setDeleteError(null)
     startDeleteTransition(async () => {
       try {
         const formData = new FormData()
         formData.append('id', eventId)
-        await deleteEvento(formData)
-        onClose()
+        const result = await deleteEvento(formData)
+        if (!result.ok) {
+          // The sheet sits above toasts, so the error is shown inside it.
+          setDeleteError({ eventId, message: result.error })
+          router.refresh()
+          return
+        }
+        handleClose()
         router.refresh()
         toast.success('Evento eliminado')
       } catch (err) {
         console.error(err)
-        toast.error('No pudimos eliminar el evento. Probá de nuevo.')
+        setDeleteError({ eventId, message: 'No pudimos eliminar el evento. Probá de nuevo.' })
       }
     })
   }
 
   return (
     <>
-      <Sheet open={open && Boolean(event)} onClose={onClose} title="Detalles del evento">
+      <Sheet open={open && Boolean(event)} onClose={handleClose} title="Detalles del evento">
         {event ? (
           <div className="min-w-0 space-y-6 pb-3">
             <EventDetailHeader event={event} />
             <EventDetailRows event={event} subjectHref={subjectHref} />
             <EventRelatedApuntes event={event} />
             <EventDescription descripcion={event.descripcion} />
+            {visibleDeleteError ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-sm font-semibold text-rose-200"
+              >
+                {visibleDeleteError}
+              </p>
+            ) : null}
             {canDelete ? (
               <EventAdminActions
                 isDeleting={isDeleting}
@@ -158,7 +182,7 @@ export function EventDetailSheet({
           open={isEditOpen}
           onClose={() => {
             setIsEditOpen(false)
-            onClose()
+            handleClose()
           }}
           agendaId={agendaId}
           subjectId={event.subjectId ?? subjectId}
