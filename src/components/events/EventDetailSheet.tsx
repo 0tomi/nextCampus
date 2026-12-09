@@ -126,7 +126,7 @@ export function EventDetailSheet({
     <>
       <Sheet open={open && Boolean(event)} onClose={onClose} title="Detalles del evento">
         {event ? (
-          <div className="space-y-6 pb-3">
+          <div className="min-w-0 space-y-6 pb-3">
             <EventDetailHeader event={event} />
             <EventDetailRows event={event} subjectHref={subjectHref} />
             <EventRelatedApuntes event={event} />
@@ -225,7 +225,7 @@ function EventDetailRows({
   const dateKey = getEventDateKey(event)
 
   return (
-    <div className="grid gap-3 border-y border-white/6 py-4">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 border-y border-white/6 py-4">
       {dateKey ? (
         <DetailRow
           icon={<CalendarDays className="size-4" />}
@@ -348,13 +348,13 @@ function DetailRow({
   )
 
   return (
-    <div className="flex items-center justify-between gap-4 rounded-lg bg-white/[0.025] px-3 py-2.5">
-      <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
+    <div className="flex min-w-0 items-center justify-between gap-4 rounded-lg bg-white/[0.025] px-3 py-2.5">
+      <span className="inline-flex shrink-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
         {icon ? <span className="text-white/46">{icon}</span> : null}
         {label}
       </span>
       {href ? (
-        <Link href={href} className="min-w-0 cursor-pointer">
+        <Link href={href} className="flex min-w-0 cursor-pointer">
           {content}
         </Link>
       ) : (
