@@ -61,7 +61,7 @@ export function YearCarousel({ years }: { years: CarouselYear[] }) {
               onClick={() => scrollTo(idx)}
               className={[
                 'shrink-0 h-8 px-3 rounded-full inline-flex items-center gap-2',
-                'text-xs font-bold cursor-pointer transition-all',
+                'text-xs font-bold cursor-pointer transition-colors duration-150 ease-out',
                 active
                   ? 'bg-white/5 text-white'
                   : 'bg-transparent text-white/55 border border-white/10 hover:text-white/80',
@@ -177,7 +177,7 @@ export function YearCarousel({ years }: { years: CarouselYear[] }) {
       </div>
 
       {/* DOTS */}
-      <div className="flex gap-1.5 justify-center pt-1">
+      <div className="flex gap-[18px] justify-center pt-1">
         {years.map((y, idx) => {
           const colors = getYearColorClasses({ slug: y.slug, color: y.color })
           const active = page === idx
@@ -187,7 +187,7 @@ export function YearCarousel({ years }: { years: CarouselYear[] }) {
               type="button"
               aria-label={`Ir al año ${y.orden}`}
               onClick={() => scrollTo(idx)}
-              className="h-1.5 rounded-full cursor-pointer transition-all duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+              className="relative h-1.5 rounded-full cursor-pointer transition-[width,background-color] duration-200 ease-out after:absolute after:-inset-x-[9px] after:-inset-y-[9px] after:content-['']"
               style={{
                 width: active ? 22 : 6,
                 background: active ? colors.tone : 'rgba(255,255,255,0.18)',

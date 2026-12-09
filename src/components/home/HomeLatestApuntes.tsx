@@ -8,6 +8,7 @@ import { usePreferences } from '@/hooks/usePreferences'
 import { useSeenApuntes } from '@/hooks/useSeenApuntes'
 import { isSubjectVisible, type UserPreferences } from '@/lib/preferences'
 import { formatDate } from '@/lib/utils'
+import { isRecentApunte } from '@/lib/seen-apuntes'
 
 export interface HomeLatestApunte {
   id: string
@@ -199,7 +200,7 @@ function HomeLatestApuntesDesktop({
                     <span className="rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[8px] tracking-wider text-emerald-300">
                       {formatDate(note.updatedAt)}
                     </span>
-                    {newBadges.isNew(seenApunteKey) ? <NewApunteBadge /> : null}
+                    {isRecentApunte(note.updatedAt) && newBadges.isNew(seenApunteKey) ? <NewApunteBadge /> : null}
                   </div>
 
                   <div className="space-y-2">
@@ -211,10 +212,6 @@ function HomeLatestApuntesDesktop({
                     </p>
                   </div>
                 </div>
-
-                <p className="mt-5 text-xs font-semibold text-white/45">
-                  Material nuevo para repasar
-                </p>
               </DarkCard>
             )
           })
@@ -343,7 +340,7 @@ function HomeLatestApuntesMobile({
                   <span className="rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[8px] tracking-wider text-emerald-300">
                     {formatDate(note.updatedAt)}
                   </span>
-                  {newBadges.isNew(seenApunteKey) ? <NewApunteBadge /> : null}
+                  {isRecentApunte(note.updatedAt) && newBadges.isNew(seenApunteKey) ? <NewApunteBadge /> : null}
                 </div>
 
                 <div className="space-y-1.5">
@@ -365,8 +362,7 @@ function HomeLatestApuntesMobile({
 
 function NewApunteBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.14em] text-amber-200">
-      <span className="size-1.5 rounded-full bg-orange-400" aria-hidden />
+    <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-amber-200">
       Nuevo
     </span>
   )

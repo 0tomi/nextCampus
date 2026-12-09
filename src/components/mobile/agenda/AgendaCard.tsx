@@ -51,7 +51,7 @@ export function AgendaCard({ fecha, hora, tipo, titulo, materia, apuntes, onClic
   )
 
   const baseClassName = cn(
-    'relative flex w-full items-stretch gap-3.5 rounded-[10px] border border-white/5 bg-[#1a1a1a] px-3.5 py-3 transition-colors hover:bg-[#1f1f1f] active:scale-[0.99]',
+    'relative flex w-full items-stretch gap-3.5 rounded-[10px] border border-white/5 bg-[#1a1a1a] px-3.5 py-3 transition-[background-color,transform] duration-150 ease-out hover:bg-[#1f1f1f] active:scale-[0.99] motion-reduce:active:scale-100',
     onClick ? 'cursor-pointer' : 'cursor-default',
     className,
   )
