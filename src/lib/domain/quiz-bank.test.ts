@@ -13,6 +13,7 @@ import {
   type QuizBankFile,
   type BankQuestion,
 } from './quiz-bank'
+import { QUIZ_BANK_JSON_EXAMPLE, QUIZ_BANK_JSON_FORMAT } from './quiz-bank-format'
 
 const VALID = {
   title: 'Materia X',
@@ -243,3 +244,16 @@ describe('gradeQuestion + resumen', () => {
 // Tipado: el archivo es asignable a QuizBankFile.
 const _typecheck: QuizBankFile = VALID as unknown as QuizBankFile
 void _typecheck
+
+describe('quiz bank format example', () => {
+  it('is a valid bank covering every supported question type and is embedded in the instructions', () => {
+    const result = parseQuizBank(JSON.stringify(QUIZ_BANK_JSON_EXAMPLE))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.totalPreguntas).toBe(3)
+    expect(result.bank.units[0].questions.map((question) => question.type)).toEqual([
+      'single', 'multiple', 'truefalse',
+    ])
+    expect(QUIZ_BANK_JSON_FORMAT).toContain(JSON.stringify(QUIZ_BANK_JSON_EXAMPLE, null, 2))
+  })
+})
