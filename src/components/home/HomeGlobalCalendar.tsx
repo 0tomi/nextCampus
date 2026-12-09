@@ -7,7 +7,8 @@ import { CalendarDays, SlidersHorizontal, ChevronDown, ChevronUp } from 'lucide-
 import type { EventCalendarEvent } from '@/components/calendar/EventCalendar'
 
 const EventCalendar = lazy(() => import('@/components/calendar/EventCalendar').then((module) => ({ default: module.EventCalendar })))
-import { PeriodoLegend } from '@/components/calendar/PeriodoLegend'
+import { ActivePeriodosNotice } from '@/components/calendar/ActivePeriodosNotice'
+import { getActivePeriodos } from '@/lib/periodos'
 import { PeriodoDetailSheet } from '@/components/calendar/PeriodoDetailSheet'
 import { DarkCard } from '@/components/ui/DarkCard'
 import { usePreferences } from '@/hooks/usePreferences'
@@ -117,8 +118,10 @@ export function HomeGlobalCalendar({
       <div className="flex flex-col gap-6">
         {/* Tarjetas de eventos */}
         <div className="w-full grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {closestEvents.length === 0 ? (
-            <DarkCard className="col-span-full p-6 py-16 text-sm leading-6 text-white/50 text-center border-dashed flex flex-col items-center justify-center gap-2">
+          {closestEvents.length === 0 && getActivePeriodos(periodos, todayKeyAR()).length > 0 ? (
+            <ActivePeriodosNotice periodos={periodos} todayKey={todayKeyAR()} className="col-span-full" />
+          ) : closestEvents.length === 0 ? (
+            <DarkCard className="col-span-full animate-[fade_150ms_ease] p-6 py-16 text-sm leading-6 text-white/50 text-center border-dashed flex flex-col items-center justify-center gap-2">
               <CalendarDays className="size-6 opacity-40" />
               <span>No hay eventos próximos en tu agenda.</span>
             </DarkCard>
@@ -187,7 +190,6 @@ export function HomeGlobalCalendar({
         {/* Calendario condicional */}
         {isExpanded && (
           <div className="w-full space-y-3">
-            <PeriodoLegend periodos={periodos} className="px-1" />
             <Suspense fallback={<p role="status" className="min-h-80 animate-pulse p-6 text-sm text-white/60">Cargando calendario…</p>}>
             <EventCalendar
               events={calendarEvents}

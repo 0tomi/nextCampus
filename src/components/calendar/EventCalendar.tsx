@@ -5,9 +5,9 @@ import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import interactionPlugin, { type DateClickArg } from '@fullcalendar/interaction'
 import { DarkCard } from '@/components/ui/DarkCard'
-import { cn, slugify } from '@/lib/utils'
+import { cn, formatDayMonth, slugify } from '@/lib/utils'
 import type { RelatedApunteLink } from '@/components/events/RelatedApunteLinks'
-import { PERIODO_TONE_BG, type PeriodoCalendario, type PeriodoTone } from '@/lib/periodos'
+import { PERIODO_TONE_BG, PERIODO_TONE_SOLID, type PeriodoCalendario, type PeriodoTone } from '@/lib/periodos'
 import { EVENT_TONE_CALENDAR_CLASSES, getEventTone } from '@/lib/eventTones'
 
 type EventCalendarDateInput = string | Date
@@ -260,6 +260,15 @@ export function EventCalendar({
 
   const allCalendarEvents = [...periodoEvents, ...calendarEvents]
 
+  // Leyenda: los períodos que tocan el mes visible.
+  const monthPeriodos = currentMonthKey
+    ? periodos.filter(
+        (periodo) =>
+          periodo.fechaInicio.slice(0, 7) <= currentMonthKey &&
+          currentMonthKey <= periodo.fechaFin.slice(0, 7),
+      )
+    : []
+
   return (
     <DarkCard className={cn('overflow-hidden p-4 sm:p-6', className, editable && 'calendar-editable')}>
       {calendarEvents.length === 0 ? (
@@ -368,6 +377,56 @@ export function EventCalendar({
           }
         }}
       />
+
+      {monthPeriodos.length > 0 ? (
+        <PeriodosLegend periodos={monthPeriodos} onPeriodoClick={onPeriodoClick} />
+      ) : null}
     </DarkCard>
+  )
+}
+
+function PeriodosLegend({
+  periodos,
+  onPeriodoClick,
+}: {
+  periodos: readonly PeriodoCalendario[]
+  onPeriodoClick?: (periodo: PeriodoCalendario) => void
+}) {
+  return (
+    <ul aria-label="Períodos del mes" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-white/6 pt-4">
+      {periodos.map((periodo) => {
+        const tone = (periodo.categoria.tone as PeriodoTone) in PERIODO_TONE_SOLID ? (periodo.categoria.tone as PeriodoTone) : 'sky'
+        const content = (
+          <>
+            <span
+              aria-hidden
+              className="size-3 shrink-0 rounded-sm"
+              style={{ backgroundColor: PERIODO_TONE_BG[tone], boxShadow: `inset 0 0 0 1px ${PERIODO_TONE_SOLID[tone]}` }}
+            />
+            <span className="truncate">{periodo.titulo}</span>
+            <span className="shrink-0 text-white/40">
+              {formatDayMonth(periodo.fechaInicio)}
+              {periodo.fechaFin !== periodo.fechaInicio ? ` – ${formatDayMonth(periodo.fechaFin)}` : ''}
+            </span>
+          </>
+        )
+
+        return (
+          <li key={periodo.id} className="min-w-0">
+            {onPeriodoClick ? (
+              <button
+                type="button"
+                onClick={() => onPeriodoClick(periodo)}
+                className="inline-flex min-h-8 max-w-full cursor-pointer items-center gap-2 text-xs font-semibold text-white/70 transition-colors duration-150 ease-out hover:text-white"
+              >
+                {content}
+              </button>
+            ) : (
+              <span className="inline-flex min-h-8 max-w-full items-center gap-2 text-xs font-semibold text-white/70">{content}</span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

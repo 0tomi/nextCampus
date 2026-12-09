@@ -12,7 +12,7 @@ import {
   DeleteEventoButton,
 } from '@/components/admin/SubjectPageAdminOverlay'
 import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
-import { formatEventDateTime } from '@/lib/utils'
+import { formatEventDateTime, todayKeyAR } from '@/lib/utils'
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown'
 import { RelatedApunteLinks } from '@/components/events/RelatedApunteLinks'
 import {
@@ -20,7 +20,8 @@ import {
   type CommissionOption,
 } from '@/lib/commission-preferences'
 import { usePreferredCommissionMap } from '@/components/commissions/usePreferredCommission'
-import type { PeriodoCalendario } from '@/lib/periodos'
+import { getActivePeriodos, type PeriodoCalendario } from '@/lib/periodos'
+import { ActivePeriodosNotice } from '@/components/calendar/ActivePeriodosNotice'
 
 interface TipoEvento {
   id: string
@@ -119,14 +120,14 @@ export function YearOverviewEvents({
         />
 
         <Suspense fallback={<div className="min-h-32" aria-busy="true" />}>
-          <YearUpcomingEventCards year={year} subjects={subjects} preferredBySubject={preferredBySubject} />
+          <YearUpcomingEventCards year={year} subjects={subjects} periodos={periodos} preferredBySubject={preferredBySubject} />
         </Suspense>
       </div>
     </section>
   )
 }
 
-function YearUpcomingEventCards({ year, subjects, preferredBySubject }: Pick<YearOverviewEventsProps, 'year' | 'subjects'> & {
+function YearUpcomingEventCards({ year, subjects, periodos, preferredBySubject }: Pick<YearOverviewEventsProps, 'year' | 'subjects' | 'periodos'> & {
   preferredBySubject: Record<string, string | null>
 }) {
   const nextEvents = useUpcomingYearEvents()
@@ -152,8 +153,10 @@ function YearUpcomingEventCards({ year, subjects, preferredBySubject }: Pick<Yea
 
   return (
     <div className="space-y-3 xl:min-w-[324px] 2xl:min-w-[344px]">
-      {filteredNextEvents.length === 0 ? (
-        <DarkCard className="p-5 text-sm leading-6 text-white/58">
+      {filteredNextEvents.length === 0 && getActivePeriodos(periodos, todayKeyAR()).length > 0 ? (
+        <ActivePeriodosNotice periodos={periodos} todayKey={todayKeyAR()} />
+      ) : filteredNextEvents.length === 0 ? (
+        <DarkCard className="animate-[fade_150ms_ease] p-5 text-sm leading-6 text-white/58">
           Por ahora no hay eventos próximos con la selección actual.
         </DarkCard>
       ) : (

@@ -1006,6 +1006,23 @@ body {
    color ya trae su propia transparencia). */
 .fc .fc-bg-event.fc-bg-periodo {
   opacity: 1;
+  /* La banda no captura clics ni tapa el número del día; el detalle se abre
+     desde la leyenda debajo del calendario. */
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fc .fc-bg-event.fc-bg-periodo .fc-event-title {
+  display: none;
+}
+
+.fc .fc-daygrid-day-bg {
+  z-index: 0;
+}
+
+.fc .fc-daygrid-day-top {
+  position: relative;
+  z-index: 2;
 }
 
 .calendar-editable .fc-daygrid-day,
