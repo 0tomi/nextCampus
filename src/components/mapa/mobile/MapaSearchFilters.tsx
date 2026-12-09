@@ -1,5 +1,5 @@
 import { Filter, Search } from 'lucide-react';
-import { MAPA_YEARS, YEAR_SHORT_LABELS } from '@/lib/domain/mapa/mapaConstants';
+import { MAPA_YEARS, STATUS_PLURAL_LABELS, YEAR_SHORT_LABELS } from '@/lib/domain/mapa/mapaConstants';
 import type { StatusFilter, YearFilter } from '@/hooks/useMapaState';
 import { cn } from '@/lib/utils';
 
@@ -49,9 +49,9 @@ export function MapaSearchFilters({
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
           {([
             { value: 'ALL', label: 'Todas' },
-            { value: 'UNLOCKED', label: 'Listas' },
-            { value: 'LOCKED', label: 'Todavía no' },
-            { value: 'COMPLETED', label: 'Marcadas' },
+            { value: 'UNLOCKED', label: STATUS_PLURAL_LABELS.UNLOCKED },
+            { value: 'LOCKED', label: STATUS_PLURAL_LABELS.LOCKED },
+            { value: 'COMPLETED', label: STATUS_PLURAL_LABELS.COMPLETED },
           ] as const).map((filter) => (
             <button
               key={filter.value}

@@ -1,10 +1,9 @@
 import { cookies } from 'next/headers'
-import Link from 'next/link'
-import { Shield } from 'lucide-react'
 import { MapaCorrelativas } from '@/components/mapa/MapaCorrelativas'
 import { MapaCorrelativasMobile } from '@/components/mapa/MapaCorrelativasMobile'
 import { MapaSidebar } from '@/components/mapa/MapaSidebar'
 import { MapaVisualCorrelativas } from '@/components/mapa/MapaVisualCorrelativas'
+import { AdminTopbarLink } from '@/components/home/AdminTopbarLink'
 import { InstallPWATopbarButton } from '@/components/pwa/InstallPWA'
 import { CampusHeaderBrand } from '@/components/shell/CampusHeaderBrand'
 import { AppShell } from '@/components/shell/AppShell'
@@ -34,6 +33,11 @@ export async function MapaRoutePage({ view }: { view: MapaView }) {
   const availableSubjectSlugs = career.years.flatMap((year) =>
     year.subjects.map((subject) => subject.slug),
   )
+  const subjectNames = Object.fromEntries(
+    career.years.flatMap((year) =>
+      year.subjects.map((subject) => [subject.slug, subject.nombre] as const),
+    ),
+  )
 
   return (
     <>
@@ -47,6 +51,7 @@ export async function MapaRoutePage({ view }: { view: MapaView }) {
             orden: year.orden,
           }))}
           availableSubjectSlugs={availableSubjectSlugs}
+          subjectNames={subjectNames}
           initialMode={mobileMode}
         />
       </div>
@@ -59,7 +64,10 @@ export async function MapaRoutePage({ view }: { view: MapaView }) {
           mainClassName={mainClassName}
         >
           <AnimateIn className="space-y-6">
-            <DesktopMap availableSubjectSlugs={availableSubjectSlugs} />
+            <DesktopMap
+              availableSubjectSlugs={availableSubjectSlugs}
+              subjectNames={subjectNames}
+            />
           </AnimateIn>
         </AppShell>
       </div>
@@ -71,14 +79,7 @@ function MapaTopbar() {
   return (
     <div className="flex items-center gap-2">
       <InstallPWATopbarButton />
-      <Link
-        href="/admin"
-        prefetch={false}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-transparent px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/5 hover:text-white"
-      >
-        <Shield className="size-4" />
-        Admin
-      </Link>
+      <AdminTopbarLink />
     </div>
   )
 }

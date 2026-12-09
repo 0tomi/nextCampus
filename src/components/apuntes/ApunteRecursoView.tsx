@@ -51,7 +51,7 @@ export function ApunteRecursoView({ recurso, variant = 'card', apunteHref, htmlL
             apunteHref ? (
               <a
                 href={apunteHref}
-                className="shrink-0 text-xs font-semibold text-white/40 transition-colors hover:text-white/80 cursor-pointer inline-flex items-center gap-1"
+                className="relative inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-white/40 transition-colors duration-150 ease-out after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-[''] hover:text-white/80"
               >
                 {linkLabel}
                 <ExternalLink className="size-3" />
@@ -62,7 +62,7 @@ export function ApunteRecursoView({ recurso, variant = 'card', apunteHref, htmlL
               href={recurso.url}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="shrink-0 text-xs font-semibold text-white/40 transition-colors hover:text-white/80 cursor-pointer inline-flex items-center gap-1"
+              className="relative inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-white/40 transition-colors duration-150 ease-out after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-[''] hover:text-white/80"
             >
               {linkLabel}
               <ExternalLink className="size-3" />

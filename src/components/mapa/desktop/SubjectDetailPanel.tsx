@@ -1,6 +1,7 @@
 import { Check, RefreshCw, Sparkles } from 'lucide-react';
 import {
   EMPTY_STRING_ARRAY,
+  STATUS_ACTION_LABELS,
   YEAR_ACTION_LABELS,
   YEAR_LABELS as YEAR_NAMES,
   type MapaYear,
@@ -12,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { MapaRelationChips } from '../shared/MapaRelationChips';
 import { MapaStatusBadge } from '../shared/MapaStatusBadge';
 import { MapaSubjectFacts } from '../shared/MapaSubjectFacts';
+import { SubjectName } from '../SubjectName';
 import type { DesktopMapaActions } from './types';
 
 export function SubjectDetailPanel({
@@ -52,7 +54,7 @@ function SubjectDetailHeader({
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/35">
             Materia seleccionada
           </p>
-          <h2 className="mt-2 text-lg font-black leading-tight text-white">{derived.selectedSubject.nombre}</h2>
+          <h2 className="mt-2 text-lg font-black leading-tight text-white"><SubjectName subject={derived.selectedSubject} /></h2>
         </div>
         <MapaStatusBadge status={derived.selectedStatus} variant="desktop" />
       </div>
@@ -118,9 +120,7 @@ function ToggleSubjectButton({
       )}
     >
       {status === 'COMPLETED' ? <RefreshCw className="size-3.5" /> : <Check className="size-3.5" />}
-      {status === 'COMPLETED' && 'Quitar marca'}
-      {status === 'UNLOCKED' && 'Marcar avance'}
-      {status === 'LOCKED' && 'En espera'}
+      {STATUS_ACTION_LABELS[status]}
     </button>
   );
 }

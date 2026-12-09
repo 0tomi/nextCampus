@@ -39,7 +39,7 @@ export function CopyApunteLinkButton({
   }
 
   const base =
-    'inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors'
+    'relative inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs font-semibold transition-[background-color,color,transform] duration-150 ease-out after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[""] active:scale-[0.97] motion-reduce:active:scale-100'
   const state = copiado
     ? 'bg-white/10 text-white'
     : 'bg-white/[0.03] text-white/60 hover:bg-white/10 hover:text-white'

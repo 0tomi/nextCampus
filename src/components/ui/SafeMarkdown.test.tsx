@@ -109,4 +109,53 @@ Este texto tiene **negrita** e *itálica*.`
     expect(markup).not.toContain('href=')
     expect(markup).toContain('<span>mi apunte</span>')
   })
+
+  describe('inline', () => {
+    const renderInline = (content: string) =>
+      renderToStaticMarkup(<SafeMarkdown content={content} inline />)
+
+    it('conserva la numeración inicial', () => {
+      const markup = renderInline('1. Primera etapa')
+
+      expect(markup).toContain('1. Primera etapa')
+      expect(markup).not.toContain('<ol')
+      expect(markup).not.toContain('<li')
+    })
+
+    it('conserva un guion inicial', () => {
+      const markup = renderInline('- Un guion inicial')
+
+      expect(markup).toContain('- Un guion inicial')
+      expect(markup).not.toContain('<ul')
+    })
+
+    it('conserva numeración con paréntesis, citas y numerales iniciales', () => {
+      expect(renderInline('2) Segunda etapa')).toContain('2) Segunda etapa')
+      expect(renderInline('> No es una cita')).toContain('&gt; No es una cita')
+      expect(renderInline('# No es un título')).toContain('# No es un título')
+    })
+
+    it('mantiene el código y el formato en línea', () => {
+      const markup = renderInline('Usá `logrotate` con **cuidado**')
+
+      expect(markup).toContain('>logrotate</code>')
+      expect(markup).toContain('<strong>cuidado</strong>')
+    })
+
+    it('mantiene el formato en línea después de un marcador escapado', () => {
+      const markup = renderInline('1. Ejecutar `logrotate`')
+
+      expect(markup).toContain('1. Ejecutar')
+      expect(markup).toContain('>logrotate</code>')
+    })
+
+    it('escapa HTML crudo sin habilitar XSS', () => {
+      const markup = renderInline('#include <iostream> y <img src=x onerror=alert(1)>')
+
+      expect(markup).not.toContain('<iostream>')
+      expect(markup).not.toContain('<img')
+      expect(markup).toContain('&lt;iostream&gt;')
+      expect(markup).toContain('&lt;img src=x onerror=alert(1)&gt;')
+    })
+  })
 })

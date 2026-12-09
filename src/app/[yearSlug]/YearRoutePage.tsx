@@ -86,7 +86,7 @@ function YearDesktopView({
   return (
     <div className="hidden lg:block" style={colors.style}>
       <AppShell
-        topbar={<YearTopbar careerName={year.career.nombre} yearName={year.nombre} />}
+        topbar={<YearTopbar />}
         sidebar={
           <Sidebar
             eyebrow="Navegación"
@@ -114,16 +114,9 @@ function YearDesktopView({
   )
 }
 
-function YearTopbar({ careerName, yearName }: { careerName: string; yearName: string }) {
+function YearTopbar() {
   return (
     <div className="flex items-center gap-4">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/42">
-        <Link href="/" className="transition-colors hover:text-white/72">
-          {careerName}
-        </Link>
-        <span>/</span>
-        <span className="text-white/72">{yearName}</span>
-      </div>
       <InstallPWATopbarButton />
     </div>
   )
@@ -132,9 +125,13 @@ function YearHero({ year }: { year: YearRouteContext['year'] }) {
   return (
     <section className="space-y-5">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/38">
-          Año académico
-        </p>
+        <nav aria-label="Ubicación" className="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/42">
+          <Link href="/" className="truncate transition-colors hover:text-white/72">
+            {year.career.nombre}
+          </Link>
+          <span aria-hidden>/</span>
+          <span aria-current="page" className="truncate text-white/72">{year.nombre}</span>
+        </nav>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-4xl font-black tracking-tight text-white sm:text-5xl">
             {year.nombre}

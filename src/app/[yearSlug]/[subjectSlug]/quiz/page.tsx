@@ -1,10 +1,8 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
 import { getSubjectQuizMeta, getUserNamesByAccountId } from '@/lib/queries'
 import { listQuizBanks, getQuizBankSummaries } from '@/lib/storage'
-import { CampusHeaderBrand } from '@/components/shell/CampusHeaderBrand'
+import { AppTopbar } from '@/components/shell/AppTopbar'
 import {
   buildSubjectHref,
   buildSubjectQuizHref,
@@ -55,21 +53,13 @@ export default async function QuizPage({
 
   return (
     <div className="min-h-screen bg-surface-0">
-      <header className="sticky top-0 z-40 h-[calc(4rem+var(--spacing-safe-top))] pt-safe-top border-b border-white/5 bg-surface-1/80 backdrop-blur">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:gap-6 sm:px-6">
-          <CampusHeaderBrand />
-          <Link
-            href={buildSubjectHref({
-              yearSlug: subject.year.slug,
-              subjectSlug: subject.slug,
-            })}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-white/56 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="size-4" />
-            {subject.nombre}
-          </Link>
-        </div>
-      </header>
+      <AppTopbar
+        backHref={buildSubjectHref({
+          yearSlug: subject.year.slug,
+          subjectSlug: subject.slug,
+        })}
+        backLabel={subject.nombre}
+      />
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <QuizRunnerClient

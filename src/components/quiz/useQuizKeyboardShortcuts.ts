@@ -58,12 +58,12 @@ export function useQuizKeyboardShortcuts({
         return
       }
 
-      const optionNumber = Number(event.key)
-      if (!Number.isInteger(optionNumber) || optionNumber < 1 || !currentPregunta.options || optionNumber > currentPregunta.options.length) {
-        return
-      }
+      if (event.ctrlKey || event.metaKey || event.altKey || !currentPregunta.options) return
 
-      const option = currentPregunta.options[optionNumber - 1]
+      const optionIndex = shortcutToOptionIndex(event.key)
+      if (optionIndex === null || optionIndex >= currentPregunta.options.length) return
+
+      const option = currentPregunta.options[optionIndex]
       if (!option) return
       if (currentPregunta.type === 'single') {
         onAnswer(option.id)
@@ -77,4 +77,11 @@ export function useQuizKeyboardShortcuts({
     window.addEventListener('keydown', handleQuizShortcut)
     return () => window.removeEventListener('keydown', handleQuizShortcut)
   }, [answers, canAdvance, enabled, index, isPractica, onAnswer, onNext, onPrevious, onVerify, pregunta, resultado])
+}
+
+/** Acepta la letra visible de la opción (A, B, C…) o su número (1, 2, 3…). */
+export function shortcutToOptionIndex(key: string): number | null {
+  if (/^[1-9]$/.test(key)) return Number(key) - 1
+  if (/^[a-z]$/i.test(key)) return key.toUpperCase().charCodeAt(0) - 65
+  return null
 }

@@ -30,6 +30,7 @@ interface HomeYearsGridProps {
 
 export function HomeYearsGrid({ initialPrefs, years }: HomeYearsGridProps) {
   const [showHiddenYears, setShowHiddenYears] = useState(false)
+  const [showAllSubjects, setShowAllSubjects] = useState(false)
   const { prefs, isHydrated } = usePreferences(initialPrefs)
   const isAdmin = useAdminAccess()
   const shouldWaitForStoredPrefs = !isHydrated && initialPrefs === null
@@ -39,12 +40,24 @@ export function HomeYearsGrid({ initialPrefs, years }: HomeYearsGridProps) {
     return <HomeYearsGridSkeleton yearsCount={years.length} />
   }
 
+  const hasPreferences = effectivePrefs !== null
   const visibleYears = getHomeYearsForDisplay({
     years,
-    prefs: effectivePrefs,
+    prefs: showAllSubjects ? null : effectivePrefs,
     isAdmin,
     showHiddenYears,
   })
+
+  const allSubjectsToggle = hasPreferences ? (
+    <button
+      type="button"
+      onClick={() => setShowAllSubjects((current) => !current)}
+      className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-white/60 underline-offset-4 transition-colors duration-150 ease-out hover:text-white hover:underline"
+    >
+      {showAllSubjects ? 'Ver solo mis materias' : 'Ver todas las materias de la carrera'}
+      <ArrowRight className="size-4" />
+    </button>
+  ) : null
 
   const adminControls = isAdmin ? (
     <div className="flex flex-wrap justify-end gap-2">
@@ -84,6 +97,7 @@ export function HomeYearsGrid({ initialPrefs, years }: HomeYearsGridProps) {
             <SlidersHorizontal className="size-4" />
             Configurar
           </Link>
+          {allSubjectsToggle}
         </div>
       </div>
     )
@@ -108,6 +122,7 @@ export function HomeYearsGrid({ initialPrefs, years }: HomeYearsGridProps) {
             />
           ))}
         </div>
+        {allSubjectsToggle}
       </div>
     )
   }
@@ -215,6 +230,7 @@ export function HomeYearsGrid({ initialPrefs, years }: HomeYearsGridProps) {
           )
         })}
       </div>
+      {allSubjectsToggle}
     </div>
   )
 }
@@ -343,7 +359,7 @@ function HomeYearCardSection({
           {year.subjects.map((subject, index) => (
             <div
               key={subject.id}
-              className="group relative transition-transform duration-300 hover:-translate-y-1"
+              className="group relative transition-transform duration-200 ease-out hover:-translate-y-1 motion-reduce:hover:translate-y-0"
             >
               <Link
                 href={buildSubjectHref({
@@ -359,7 +375,7 @@ function HomeYearCardSection({
                     <div className="min-w-0">
                       {/* div y no p: SubjectAdminRow renderiza <div>s adentro (HTML invalido en <p>, rompe hidratacion) */}
                       <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/38 flex items-center gap-2">
-                        <span>Materia {String(index + 1).padStart(2, '0')}</span>
+                        <span>{year.nombre}</span>
                         <AdminControls requireAcademicStructure noWrapper>
                           <span className="pointer-events-auto relative z-20 flex items-center">
                             <SubjectAdminRow

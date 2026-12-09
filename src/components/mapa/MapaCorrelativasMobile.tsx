@@ -9,6 +9,7 @@ import type { SubjectNode } from '@/lib/domain/mapa/types';
 import { useMapaState } from '@/hooks/useMapaState';
 import { getSubjectDetails } from '@/hooks/useSubjectSelection';
 import { MapaResetDialog } from './MapaResetDialog';
+import { MapaSubjectNamesProvider } from './SubjectName';
 import { MapaMobileHero, MapaModeTabs, type MobileMapaMode } from './mobile/MapaMobileHero';
 import { MapaSearchFilters } from './mobile/MapaSearchFilters';
 import { RecommendedSubjects, MapaMobilePlanList } from './mobile/MapaMobilePlanList';
@@ -24,6 +25,17 @@ type MapaCorrelativasMobileProps = {
 };
 
 export function MapaCorrelativasMobile({
+  subjectNames,
+  ...props
+}: MapaCorrelativasMobileProps & { subjectNames?: Readonly<Record<string, string>> }) {
+  return (
+    <MapaSubjectNamesProvider names={subjectNames}>
+      <MapaCorrelativasMobileView {...props} />
+    </MapaSubjectNamesProvider>
+  );
+}
+
+function MapaCorrelativasMobileView({
   careerName,
   drawerYears,
   availableSubjectSlugs = EMPTY_STRING_ARRAY,

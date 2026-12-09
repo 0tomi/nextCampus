@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { Search, X } from 'lucide-react'
 import { renderAuditEntry, timeAgo } from '@/lib/audit-renderer'
 import type { AuditDetail } from '@/lib/audit-types'
+import { AR_TIME_ZONE } from '@/lib/utils'
 
 export interface HistorialEntry {
   id: string
@@ -141,6 +142,7 @@ function createInitialHistorialState({
 const ABSOLUTE_FORMATTER = new Intl.DateTimeFormat('es-AR', {
   dateStyle: 'medium',
   timeStyle: 'short',
+  timeZone: AR_TIME_ZONE,
 })
 
 function updateUrl(users: readonly HistorialUserOption[], actions: readonly string[]) {
@@ -300,13 +302,13 @@ export function HistorialList({
                   onFocus={() => dispatch({ type: 'set-dropdown-open', open: true })}
                   onChange={(event) => dispatch({ type: 'set-user-query', value: event.target.value })}
                   placeholder="Buscar por correo"
-                  className="h-10 w-full rounded-lg border border-white/10 bg-surface-3 py-2 pl-10 pr-3 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-primary/45 focus:ring-1 focus:ring-primary/20"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-surface-3 py-2 pl-10 pr-3 text-sm text-white outline-none transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-white/30 focus:border-primary/45 focus:ring-1 focus:ring-primary/20"
                 />
               </div>
 
               {/* Floating suggestions dropdown */}
               {state.showDropdown && (
-                <div className="absolute left-0 right-0 z-20 mt-1.5 max-h-60 overflow-y-auto rounded-lg border border-white/8 bg-surface-2 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-md animate-in">
+                <div className="absolute left-0 right-0 z-20 mt-1.5 max-h-60 overflow-y-auto rounded-lg border border-white/8 bg-surface-2 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-md enter-rise">
                   {state.searchingUsers && (
                     <p className="px-3 py-2 text-xs text-white/40">Buscando…</p>
                   )}
@@ -332,7 +334,7 @@ export function HistorialList({
 
             {/* Selected User Pills */}
             {state.selectedUsers.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-1.5 animate-in">
+              <div className="mt-3 flex flex-wrap gap-1.5 enter-rise">
                 {state.selectedUsers.map((user) => (
                   <button
                     key={user.id}
@@ -362,7 +364,7 @@ export function HistorialList({
                     type="button"
                     onClick={() => toggleAction(option.value)}
                     className={[
-                      'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-all',
+                      'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ease-out',
                       active
                         ? 'border-primary/45 bg-primary/15 text-red-100 hover:bg-primary/20'
                         : 'border-white/5 bg-white/[0.02] text-white/50 hover:bg-white/[0.05] hover:text-white',
@@ -416,7 +418,7 @@ function HistorialRow({ entry }: { entry: HistorialEntry }) {
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-6 text-white/80">{rendered.title}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] uppercase tracking-[0.18em] text-white/45">
-          <time dateTime={entry.createdAt} title={absolute}>{relative}</time>
+          <time dateTime={entry.createdAt} title={absolute} suppressHydrationWarning>{relative}</time>
           {entry.userEmail ? (
             <>
               <span className="text-white/20">·</span>

@@ -224,7 +224,10 @@ function MobileYearHeroHeader({ year, yearNumber }: { year: YearForMobile; yearN
         <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-white/72">
           Año {yearNumber} · {year.subjects.length} {year.subjects.length === 1 ? 'materia' : 'materias'}
         </p>
-        <h1 className="mt-2 truncate text-2xl font-black leading-tight tracking-tight text-white">{year.nombre}</h1>
+        {/* La vista de escritorio ya tiene el <h1>; acá usamos un heading ARIA. */}
+        <p role="heading" aria-level={1} className="mt-2 truncate text-2xl font-black leading-tight tracking-tight text-white">
+          {year.nombre}
+        </p>
       </div>
       <AdminControls requireAcademicStructure noWrapper>
         <div className="mt-1 flex shrink-0 gap-1">

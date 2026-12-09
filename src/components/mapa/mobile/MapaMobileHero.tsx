@@ -1,4 +1,5 @@
 import { GraduationCap, Radar } from 'lucide-react';
+import { STATUS_PLURAL_LABELS } from '@/lib/domain/mapa/mapaConstants';
 import { cn } from '@/lib/utils';
 import { MetricCard } from './MapaMetricCard';
 
@@ -25,9 +26,9 @@ export function MapaMobileHero({
         <div className="relative flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-100/62">Seguimiento personal</p>
-            <h1 className="mt-2 max-w-[14rem] text-[28px] font-black leading-[1.02] tracking-[-0.04em] text-white">
+            <p role="heading" aria-level={1} className="mt-2 max-w-[14rem] text-[28px] font-black leading-[1.02] tracking-[-0.04em] text-white">
               Calculá tu camino materia por materia
-            </h1>
+            </p>
             <p className="mt-3 max-w-[16.5rem] text-[13px] leading-5 text-white/60">
               Marcá lo que ya cursaste y descubrí enseguida qué materias ya tenés listas para seguir.
             </p>
@@ -49,9 +50,9 @@ export function MapaMobileHero({
         </div>
 
         <div className="relative mt-5 grid grid-cols-3 gap-2.5">
-          <MetricCard label="Marcadas" value={completedCount} tone="emerald" />
-          <MetricCard label="Listas" value={unlockedCount} tone="amber" />
-          <MetricCard label="Pendientes" value={lockedCount} tone="slate" />
+          <MetricCard label={STATUS_PLURAL_LABELS.COMPLETED} value={completedCount} tone="emerald" />
+          <MetricCard label={STATUS_PLURAL_LABELS.UNLOCKED} value={unlockedCount} tone="amber" />
+          <MetricCard label={STATUS_PLURAL_LABELS.LOCKED} value={lockedCount} tone="slate" />
         </div>
       </div>
     </section>

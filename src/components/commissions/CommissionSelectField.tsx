@@ -36,7 +36,7 @@ export function CommissionSelectField({
           type="button"
           disabled={disabled}
           onClick={() => onChange(ALL_COMMISSIONS_VALUE)}
-          className={`px-3 py-1.5 text-xs font-semibold rounded border transition-all duration-150 cursor-pointer select-none focus:outline-none focus:ring-1 focus:ring-white/20
+          className={`px-3 py-1.5 text-xs font-semibold rounded border transition-[background-color,border-color,color,box-shadow] duration-150 ease-out cursor-pointer select-none focus:outline-none focus:ring-1 focus:ring-white/20
             ${
               value === ALL_COMMISSIONS_VALUE
                 ? 'bg-white text-black border-white shadow-[0_0_12px_rgba(255,255,255,0.12)]'
@@ -55,7 +55,7 @@ export function CommissionSelectField({
               type="button"
               disabled={disabled}
               onClick={() => onChange(commission.id)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded border transition-all duration-150 cursor-pointer select-none focus:outline-none focus:ring-1 focus:ring-white/20
+              className={`px-3 py-1.5 text-xs font-semibold rounded border transition-[background-color,border-color,color,box-shadow] duration-150 ease-out cursor-pointer select-none focus:outline-none focus:ring-1 focus:ring-white/20
                 ${
                   isSelected
                     ? 'bg-white text-black border-white shadow-[0_0_12px_rgba(255,255,255,0.12)]'

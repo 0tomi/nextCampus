@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import { getCareer, getPeriodos, getSubjectPageBySlug, getTiposEvento } from '@/lib/queries'
 import { buildSubjectHref } from '@/lib/routes'
+import { listQuizBanks } from '@/lib/storage'
 
 type SubjectRouteContextInput = {
   yearSlug: string
@@ -16,16 +17,27 @@ function sortEvents<T extends { fecha: string; hora: string | null }>(events: T[
   )
 }
 
+async function hasQuizQuestions(yearSlug: string, subjectSlug: string) {
+  try {
+    const banks = await listQuizBanks(yearSlug, subjectSlug)
+    return banks.some((bank) => bank.totalPreguntas > 0)
+  } catch {
+    // Si no podemos consultar los bancos, no ocultamos el acceso al quiz.
+    return true
+  }
+}
+
 export async function getSubjectRouteContext({
   yearSlug,
   subjectSlug,
   commissionSlug,
 }: SubjectRouteContextInput) {
-  const [subject, tiposEvento, career, periodos] = await Promise.all([
+  const [subject, tiposEvento, career, periodos, hasQuiz] = await Promise.all([
     getSubjectPageBySlug(subjectSlug),
     getTiposEvento(),
     getCareer(),
     getPeriodos(),
+    hasQuizQuestions(yearSlug, subjectSlug),
   ])
 
   if (!subject) notFound()
@@ -78,6 +90,7 @@ export async function getSubjectRouteContext({
     activeCommission,
     visibleEvents,
     periodos,
+    hasQuiz,
     agendaId: subject.agendaGeneral?.id ?? subject.agenda?.id ?? '',
   }
 }

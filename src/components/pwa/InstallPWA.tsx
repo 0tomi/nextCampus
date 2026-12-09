@@ -238,7 +238,7 @@ export function InstallPWASettingsCard({ className }: InstallPWASettingsCardProp
       >
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-primary to-primary-dark text-white shadow-[0_0_18px_rgba(204,0,0,0.28)]">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-white/6 text-white/80">
               <Smartphone size={20} strokeWidth={2.2} />
             </span>
             <div className="flex flex-col gap-1">
@@ -258,7 +258,7 @@ export function InstallPWASettingsCard({ className }: InstallPWASettingsCardProp
             <button
               type="button"
               onClick={action.onClick}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-white/12 bg-white/6 px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,border-color,transform] duration-150 ease-out hover:border-white/20 hover:bg-white/10 active:scale-[0.97] motion-reduce:active:scale-100"
             >
               <Download size={15} strokeWidth={2.5} />
               Instalar app

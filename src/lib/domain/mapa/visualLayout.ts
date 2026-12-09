@@ -16,9 +16,23 @@ const MAPA_START_Y = 220;
 export const MAPA_WORLD_WIDTH = 3120;
 export const MAPA_MIN_SCALE = 0.38;
 export const MAPA_MAX_SCALE = 1.36;
-export const MAPA_INITIAL_CAMERA: MapaCamera = { x: -40, y: -50, scale: 0.58 };
+export const MAPA_INITIAL_CAMERA: MapaCamera = { x: -40, y: -50, scale: 0.78 };
 
 const ARROW_INSET = 18;
+
+/** Escala mínima para que el texto de las tarjetas siga siendo legible. */
+export const MAPA_READABLE_MIN_SCALE = 0.78;
+
+/**
+ * Escala inicial legible: cercana al 100% y ajustada al ancho útil, sin bajar
+ * del mínimo legible (a 58% el texto quedaba ilegible).
+ */
+export function getReadableScale(usableWidth: number) {
+  if (!Number.isFinite(usableWidth) || usableWidth <= 0) return MAPA_READABLE_MIN_SCALE;
+  // Dos columnas de años (más su separación) deberían entrar en el ancho útil.
+  const fit = usableWidth / (MAPA_YEAR_GAP + MAPA_NODE_WIDTH + 120);
+  return clamp(Math.min(1, fit), MAPA_READABLE_MIN_SCALE, 1);
+}
 
 export function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);

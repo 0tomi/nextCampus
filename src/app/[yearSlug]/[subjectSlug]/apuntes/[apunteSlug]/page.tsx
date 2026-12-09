@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { ArrowLeft, BookOpen } from 'lucide-react'
+import { AppTopbar } from '@/components/shell/AppTopbar'
 import { ApunteRecursoView } from '@/components/apuntes/ApunteRecursoView'
 import { CopyApunteLinkButton } from '@/components/apuntes/CopyApunteLinkButton'
 import { DarkCard } from '@/components/ui/DarkCard'
@@ -50,86 +50,98 @@ export default async function ApuntePage({
     redirect(`/${subject.year.slug}/${subject.slug}/apuntes/${apunte.slug}`)
   }
 
-  const subjectHref = `/${subject.year.slug}/${subject.slug}`
+  const yearHref = `/${subject.year.slug}`
+  const subjectHref = `${yearHref}/${subject.slug}`
 
   return (
-    <main className="min-h-screen bg-[#101010] text-white">
-      <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6 lg:p-8">
-        <header className="flex flex-col gap-4 border-b border-white/8 pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <Link
-              href={subjectHref}
-              className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-white/55 transition-colors hover:text-white"
-            >
-              <ArrowLeft className="size-4" />
-              Volver a la materia
-            </Link>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-              <span className="inline-flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-2 py-1 text-white/65">
-                <BookOpen className="size-3.5" />
-                {subject.nombre}
-              </span>
-              <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-1 text-white/50">
-                {subject.year.nombre}
-              </span>
-              <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-1 text-white/50">
-                {subject.year.career.nombre}
-              </span>
-            </div>
-          </div>
+    <div className="min-h-screen bg-[#101010] text-white">
+      <AppTopbar backHref={subjectHref} backLabel={subject.nombre} />
+
+      <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-6 lg:px-8 lg:pt-6">
+        <div className="flex items-center justify-between gap-3">
+          <nav aria-label="Ubicación" className="min-w-0">
+            <ol className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-white/45">
+              <li className="hidden shrink-0 sm:block">
+                <Link
+                  href="/"
+                  className="cursor-pointer py-2 transition-colors duration-150 ease-out hover:text-white"
+                >
+                  {subject.year.career.nombre}
+                </Link>
+              </li>
+              <li aria-hidden className="hidden text-white/25 sm:block">
+                /
+              </li>
+              <li className="shrink-0">
+                <Link
+                  href={yearHref}
+                  className="cursor-pointer py-2 transition-colors duration-150 ease-out hover:text-white"
+                >
+                  {subject.year.nombre}
+                </Link>
+              </li>
+              <li aria-hidden className="text-white/25">
+                /
+              </li>
+              <li className="min-w-0">
+                <Link
+                  href={subjectHref}
+                  className="block cursor-pointer truncate py-2 text-white/70 transition-colors duration-150 ease-out hover:text-white"
+                >
+                  {subject.nombre}
+                </Link>
+              </li>
+            </ol>
+          </nav>
 
           <CopyApunteLinkButton
             yearSlug={subject.year.slug}
             subjectSlug={subject.slug}
             apunteSlug={apunte.slug}
-            className="self-start sm:self-center"
+            className="shrink-0"
           />
+        </div>
+
+        <header className="mt-3 border-b border-white/8 pb-5">
+          <h1 className="text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+            {apunte.titulo}
+          </h1>
+          {apunte.categorias.length > 0 || apunte.createdByNombre ? (
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+              {apunte.categorias.map((categoria) => (
+                <span
+                  key={categoria.id}
+                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/50"
+                >
+                  {categoria.nombre}
+                </span>
+              ))}
+              {apunte.createdByNombre ? (
+                <UploaderByline nombre={apunte.createdByNombre} />
+              ) : null}
+            </div>
+          ) : null}
         </header>
 
-        <article className="flex-1 py-6 lg:py-8">
-          <section className="min-w-0 space-y-5">
+        <article className="space-y-6 py-5 lg:py-6">
+          {apunte.recursos.length > 0 ? (
+            <div className="space-y-4">
+              {apunte.recursos.map((recurso) => (
+                <ApunteRecursoView key={recurso.id} recurso={recurso} variant="wide" />
+              ))}
+            </div>
+          ) : null}
+
+          {apunte.descripcion ? (
             <DarkCard className="rounded-xl p-5 sm:p-7">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40">
-                Material de estudio
-              </p>
-              <h1 className="mt-3 text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl">
-                {apunte.titulo}
-              </h1>
-              {apunte.categorias.length > 0 ? (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {apunte.categorias.map((categoria) => (
-                    <span
-                      key={categoria.id}
-                      className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/50"
-                    >
-                      {categoria.nombre}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              {apunte.createdByNombre ? (
-                <UploaderByline nombre={apunte.createdByNombre} className="mt-4" />
-              ) : null}
-
-              {apunte.descripcion ? (
-                <SafeMarkdown
-                  className="mt-5 space-y-3 text-base leading-7 text-white/66 [&_a]:text-white [&_a]:underline [&_p]:m-0 [&_strong]:text-white"
-                  content={apunte.descripcion}
-                />
-              ) : null}
+              <SafeMarkdown
+                className="space-y-3 text-base leading-7 text-white/66 [&_a]:text-white [&_a]:underline [&_p]:m-0 [&_strong]:text-white"
+                content={apunte.descripcion}
+              />
             </DarkCard>
-
-            {apunte.recursos.length > 0 ? (
-              <div className="space-y-4">
-                {apunte.recursos.map((recurso) => (
-                  <ApunteRecursoView key={recurso.id} recurso={recurso} variant="wide" />
-                ))}
-              </div>
-            ) : null}
-          </section>
+          ) : null}
         </article>
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }

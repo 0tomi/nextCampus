@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { BookOpen, Check, Lock, RefreshCw } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
-import { YEAR_LABELS } from '@/lib/domain/mapa/mapaConstants';
+import { STATUS_ACTION_LABELS, YEAR_LABELS } from '@/lib/domain/mapa/mapaConstants';
 import { getSubjectName } from '@/lib/domain/mapa/subjectQueries';
 import type { SubjectNode, SubjectStatus } from '@/lib/domain/mapa/types';
 import { yearSlugFromNumber } from '@/lib/slug';
@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { MapaRelationChips } from '../shared/MapaRelationChips';
 import { MapaStatusBadge } from '../shared/MapaStatusBadge';
 import { MapaSubjectFacts } from '../shared/MapaSubjectFacts';
+import { resolveSubjectName, useMapaSubjectNames } from '../SubjectName';
 
 export function SubjectDetailModal({
   subject,
@@ -28,6 +29,7 @@ export function SubjectDetailModal({
   onClose: () => void;
   onToggle: (subject: SubjectNode) => void;
 }) {
+  const subjectNames = useMapaSubjectNames();
   if (!subject || !status) return null;
 
   const guidance = getSubjectGuidance(subject, status, missing, unlocks);
@@ -36,7 +38,7 @@ export function SubjectDetailModal({
     <Modal
       open={Boolean(subject)}
       onClose={onClose}
-      title={subject.nombre}
+      title={resolveSubjectName(subject, subjectNames)}
       className="mx-3 flex h-[min(74vh,34rem)] max-w-none flex-col overflow-hidden rounded-[28px] border-white/10 bg-[#111111]"
       contentClassName="min-h-0 flex-1 overflow-hidden p-0"
     >
@@ -89,7 +91,7 @@ export function SubjectDetailModal({
             )}
           >
             {status === 'COMPLETED' ? <RefreshCw className="size-4" /> : status === 'LOCKED' ? <Lock className="size-4" /> : <Check className="size-4" />}
-            {status === 'COMPLETED' ? 'Quitar marca' : status === 'LOCKED' ? 'Todavía no disponible' : 'Marcar avance'}
+            {STATUS_ACTION_LABELS[status]}
           </button>
 
           {canOpen ? (

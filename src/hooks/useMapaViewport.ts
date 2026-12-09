@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent, WheelEvent } from 'react';
 import type { SubjectNode } from '@/lib/domain/mapa/types';
 import {
@@ -12,8 +12,12 @@ import {
   MAPA_NODE_HEIGHT,
   MAPA_NODE_WIDTH,
   MAPA_WORLD_WIDTH,
+  getReadableScale,
   type MapaCamera,
 } from '@/lib/domain/mapa/visualLayout';
+
+/** Ancho del panel de detalle (360px) + su margen (16px). */
+export const MAPA_PANEL_RESERVE = 376;
 
 type DragState = {
   pointerId: number;
@@ -22,11 +26,23 @@ type DragState = {
   camera: MapaCamera;
 };
 
-export function useMapaViewport(worldHeight: number) {
+export function useMapaViewport(
+  worldHeight: number,
+  { focusSubject, rightInset = 0 }: { focusSubject?: SubjectNode | null; rightInset?: number } = {},
+) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const [camera, setCamera] = useState<MapaCamera>(MAPA_INITIAL_CAMERA);
   const [isDragging, setIsDragging] = useState(false);
+  // Solo los movimientos programáticos (botones, centrar, seleccionar) se
+  // animan; el arrastre y la rueda siguen al puntero sin transición.
+  const [isCameraAnimating, setIsCameraAnimating] = useState(false);
+  const initialFocusDoneRef = useRef(false);
+
+  const animateCamera = (next: MapaCamera | ((current: MapaCamera) => MapaCamera)) => {
+    setIsCameraAnimating(true);
+    setCamera(next);
+  };
 
   const getBoundedPosition = (x: number, y: number, scale: number, width: number, height: number) => {
     const paddingX = Math.min(180, width / 3);
@@ -42,21 +58,64 @@ export function useMapaViewport(worldHeight: number) {
     };
   };
 
-  const moveCameraToSubject = (subject: SubjectNode) => {
+  const getSubjectCamera = (subject: SubjectNode, scale: number, rect: DOMRect, inset: number): MapaCamera => {
+    const position = getNodePosition(subject);
+    // Centramos en el área visible a la izquierda del panel de detalle.
+    const usableWidth = Math.max(rect.width - inset, rect.width / 2);
+    const targetX = usableWidth / 2 - (position.x + MAPA_NODE_WIDTH / 2) * scale;
+    const targetY = rect.height / 2 - (position.y + MAPA_NODE_HEIGHT / 2) * scale;
+    const bounded = getBoundedPosition(targetX, targetY, scale, rect.width, rect.height);
+    return { scale, x: bounded.x, y: bounded.y };
+  };
+
+  const moveCameraToSubject = (subject: SubjectNode, inset: number = rightInset) => {
     const viewport = viewportRef.current;
     if (!viewport) return;
 
     const rect = viewport.getBoundingClientRect();
-    const position = getNodePosition(subject);
-    const scale = Math.max(camera.scale, 0.78);
-    const targetX = rect.width / 2 - (position.x + MAPA_NODE_WIDTH / 2) * scale;
-    const targetY = rect.height / 2 - (position.y + MAPA_NODE_HEIGHT / 2) * scale;
-    const bounded = getBoundedPosition(targetX, targetY, scale, rect.width, rect.height);
-
-    setCamera({ scale, x: bounded.x, y: bounded.y });
+    const scale = Math.max(camera.scale, getReadableScale(rect.width - inset));
+    animateCamera(getSubjectCamera(subject, scale, rect, inset));
   };
 
-  const zoomAt = (nextScale: number, originX?: number, originY?: number) => {
+  // Encuadre inicial legible, centrado en lo que ya se puede cursar.
+  useEffect(() => {
+    if (initialFocusDoneRef.current || !focusSubject) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    let frame = 0;
+    // Mientras el mapa está oculto mide 0×0; el encuadre espera a que tenga tamaño.
+    const tryInitialFocus = () => {
+      const rect = viewport.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return false;
+      const scale = getReadableScale(rect.width - rightInset);
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        if (initialFocusDoneRef.current) return;
+        initialFocusDoneRef.current = true;
+        setCamera(getSubjectCamera(focusSubject, scale, rect, rightInset));
+      });
+      return true;
+    };
+
+    if (tryInitialFocus() || typeof ResizeObserver === 'undefined') {
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (tryInitialFocus()) observer.disconnect();
+    });
+    observer.observe(viewport);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusSubject, rightInset]);
+
+  const zoomAt = (nextScale: number, originX?: number, originY?: number, animate = true) => {
+    if (animate) setIsCameraAnimating(true);
+    else setIsCameraAnimating(false);
     const viewport = viewportRef.current;
     const rect = viewport?.getBoundingClientRect();
     const targetScale = clamp(nextScale, MAPA_MIN_SCALE, MAPA_MAX_SCALE);
@@ -81,7 +140,7 @@ export function useMapaViewport(worldHeight: number) {
     const rect = event.currentTarget.getBoundingClientRect();
     const delta = event.deltaY > 0 ? -0.08 : 0.08;
 
-    zoomAt(camera.scale + delta, event.clientX - rect.left, event.clientY - rect.top);
+    zoomAt(camera.scale + delta, event.clientX - rect.left, event.clientY - rect.top, false);
   };
 
   const startDragging = (event: PointerEvent<HTMLDivElement>) => {
@@ -96,6 +155,7 @@ export function useMapaViewport(worldHeight: number) {
       camera,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
+    setIsCameraAnimating(false);
     setIsDragging(true);
   };
 
@@ -122,13 +182,25 @@ export function useMapaViewport(worldHeight: number) {
     }
   };
 
+  const resetCamera = () => {
+    const viewport = viewportRef.current;
+    if (!viewport || !focusSubject) {
+      animateCamera(MAPA_INITIAL_CAMERA);
+      return;
+    }
+    const rect = viewport.getBoundingClientRect();
+    animateCamera(getSubjectCamera(focusSubject, getReadableScale(rect.width - rightInset), rect, rightInset));
+  };
+
   return {
     camera,
+    isCameraAnimating,
     isDragging,
     viewportRef,
     dragCamera,
     moveCameraToSubject,
-    resetCamera: () => setCamera(MAPA_INITIAL_CAMERA),
+    onCameraTransitionEnd: () => setIsCameraAnimating(false),
+    resetCamera,
     startDragging,
     stopDragging,
     zoomAt,

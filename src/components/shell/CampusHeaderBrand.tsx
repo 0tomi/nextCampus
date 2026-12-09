@@ -1,18 +1,25 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { APP_INSTITUTION, APP_NAME } from '@/lib/brand'
+import { cn } from '@/lib/utils'
 
-export function CampusHeaderBrand() {
+interface CampusHeaderBrandProps {
+  /** En mobile muestra solo el ícono, para dejar lugar a las acciones. */
+  compact?: boolean
+}
+
+export function CampusHeaderBrand({ compact = false }: CampusHeaderBrandProps) {
   return (
-    <Link href="/" className="flex items-center gap-3 text-left">
-      <span className="inline-flex size-10 items-center justify-center">
+    <Link href="/" aria-label={APP_NAME} className="flex min-w-0 items-center gap-3 text-left">
+      <span className="inline-flex size-10 shrink-0 items-center justify-center">
         <Image src="/mascot-icon.svg" alt="" aria-hidden width={40} height={40} className="size-10" />
       </span>
-      <div className="flex items-baseline gap-2">
-        <span className="text-xl font-bold tracking-tight text-white">
-          Campus Virtual
+      <div className={cn('min-w-0 items-baseline gap-2', compact ? 'hidden sm:flex' : 'flex')}>
+        <span className="truncate text-xl font-bold tracking-tight text-white">
+          {APP_NAME}
         </span>
-        <span className="text-xs font-semibold uppercase tracking-widest text-white/40">
-          FCYT - UADER
+        <span className="hidden text-xs font-semibold uppercase tracking-widest text-white/40 sm:inline">
+          {APP_INSTITUTION}
         </span>
       </div>
     </Link>

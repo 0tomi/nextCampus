@@ -15,3 +15,12 @@ export function parseSeenApunteIds(value: string | null): string[] {
     return []
   }
 }
+
+/** Días durante los cuales un apunte puede mostrarse como "Nuevo". */
+export const NEW_APUNTE_WINDOW_DAYS = 14
+
+export function isRecentApunte(updatedAt: Date | string, now: number = Date.now()): boolean {
+  const time = new Date(updatedAt).getTime()
+  if (Number.isNaN(time)) return false
+  return now - time <= NEW_APUNTE_WINDOW_DAYS * 24 * 60 * 60 * 1000
+}

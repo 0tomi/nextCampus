@@ -37,6 +37,9 @@ describe('HomeLatestApuntes', () => {
       />,
     )
 
+    expect(markup).toContain('Últimos apuntes subidos')
+    // Once per layout (desktop + mobile section headers), never repeated per card.
+    expect(markup.split('Material nuevo para repasar').length - 1).toBe(2)
     expect(markup).toContain('Primer año')
     expect(markup).toContain('Cálculo')
     expect(markup).toContain('href="/primer-anio/calculo/apuntes/parcial-1-resuelto"')

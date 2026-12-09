@@ -103,6 +103,7 @@ export function MobileSubject({
   activeCommissionName,
   tiposEvento,
   focusApunteSlug,
+  hasQuiz = true,
   desktopHero,
   desktopAgenda,
   desktopQuiz,
@@ -119,6 +120,7 @@ export function MobileSubject({
   activeCommissionName?: string
   tiposEvento: readonly TipoEvento[]
   focusApunteSlug?: string
+  hasQuiz?: boolean
 }) {
   const colors = getYearColorClasses({
     slug: subject.year.slug,
@@ -206,9 +208,17 @@ export function MobileSubject({
               </div>
             </AdminControls>
           </div>
-          <h1 className="mt-3 text-2xl font-black tracking-tight text-white leading-tight">
-            {subject.nombre}
-          </h1>
+          {/* On desktop the main title lives in the desktop hero: use an ARIA
+              heading here so the DOM never carries two <h1>. */}
+          {desktopHero ? (
+            <p role="heading" aria-level={1} className="mt-3 text-2xl font-black tracking-tight text-white leading-tight">
+              {subject.nombre}
+            </p>
+          ) : (
+            <h1 className="mt-3 text-2xl font-black tracking-tight text-white leading-tight">
+              {subject.nombre}
+            </h1>
+          )}
           {subject.descripcion ? (
             <p className="mt-2 text-sm leading-relaxed text-white/55">
               {formatDescription(subject.descripcion)}
@@ -219,7 +229,7 @@ export function MobileSubject({
               y practicar en una sola vista.
             </p>
           )}
-          <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <SubjectLinkButtons links={subject.links} variant="mobile" />
             <AdminControls
               yearId={subject.year.id}
@@ -311,6 +321,7 @@ export function MobileSubject({
         apuntesHasMore={subject.apuntesHasMore}
         apuntesNextCursor={subject.apuntesNextCursor}
         focusApunteSlug={focusApunteSlug}
+        hasQuiz={hasQuiz}
         tiposEvento={tiposEvento}
         subjects={[
           {

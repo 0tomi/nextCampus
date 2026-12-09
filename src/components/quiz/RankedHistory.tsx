@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { History, RotateCcw } from 'lucide-react'
 import { DarkCard } from '@/components/ui/DarkCard'
 import { Modal } from '@/components/ui/Modal'
-import { cn } from '@/lib/utils'
+import { AR_TIME_ZONE, cn } from '@/lib/utils'
 import { formatQuizTime } from './quizFormat'
 import { useQuiz } from './QuizProvider'
 import { fetchRankedHistory } from './rankedHistoryClient'
@@ -12,7 +12,7 @@ import type { RankedHistory, RankedHistorySummaryView } from './quizTypes'
 
 const LOOKUP_HINT = 'El progreso se busca con el nombre que usás en Ranked.'
 
-const dateFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' })
+const dateFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: AR_TIME_ZONE })
 
 function formatHistoryDate(iso: string): string {
   return dateFormatter.format(new Date(iso))

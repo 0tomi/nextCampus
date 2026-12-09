@@ -5,6 +5,7 @@ import { RefreshCw } from 'lucide-react';
 import { EMPTY_STRING_ARRAY } from '@/lib/domain/mapa/mapaConstants';
 import { useMapaState } from '@/hooks/useMapaState';
 import { MapaResetDialog } from './MapaResetDialog';
+import { MapaSubjectNamesProvider } from './SubjectName';
 import type { DesktopMapaActions } from './desktop/types';
 import { MapaOverviewSection } from './desktop/MapaOverview';
 import { MapaYearGrid } from './desktop/MapaYearGrid';
@@ -14,6 +15,17 @@ type MapaCorrelativasProps = {
 };
 
 export function MapaCorrelativas({
+  subjectNames,
+  ...props
+}: MapaCorrelativasProps & { subjectNames?: Readonly<Record<string, string>> }) {
+  return (
+    <MapaSubjectNamesProvider names={subjectNames}>
+      <MapaCorrelativasView {...props} />
+    </MapaSubjectNamesProvider>
+  );
+}
+
+function MapaCorrelativasView({
   availableSubjectSlugs = EMPTY_STRING_ARRAY,
 }: MapaCorrelativasProps) {
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);

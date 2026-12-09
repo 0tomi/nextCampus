@@ -7,6 +7,11 @@ interface SafeMarkdownProps {
   content?: string | null
   className?: string
   stripLinks?: boolean
+  /**
+   * Modo compacto para textos cortos dentro de botones o títulos: sin bloques,
+   * solo código, énfasis y enlaces en línea.
+   */
+  inline?: boolean
 }
 
 function isSafeUrl(url?: string): boolean {
@@ -66,15 +71,51 @@ const markdownComponentsStripLinks: Components = {
   a: ({ children }) => <span>{children}</span>,
 }
 
+const INLINE_ELEMENTS = ['p', 'code', 'strong', 'em', 'del', 'a', 'br']
+
+const inlineMarkdownComponents: Components = {
+  p: ({ children }) => <>{children}</>,
+  a: ({ children }) => <span>{children}</span>,
+  code: ({ children }) => (
+    <code className="rounded bg-white/10 px-1 py-px font-mono text-[0.9em] text-violet-200">{children}</code>
+  ),
+}
+
 const markdownPlugins = [remarkGfm]
+
+// En modo inline no hay listas, títulos ni citas: se escapa el marcador de
+// bloque al inicio de cada línea para que "1. Etapa" o "- Opción" se lean tal
+// cual sin perder el formato en línea.
+const ORDERED_LIST_MARKER = /^(\s{0,3})(\d{1,9})([.)])(?=\s|$)/gm
+const BLOCK_MARKER = /^(\s{0,3})(>|#{1,6}(?=\s|$)|[-+*](?=\s|$))/gm
+
+export function escapeInlineBlockMarkers(content: string): string {
+  return content.replace(ORDERED_LIST_MARKER, '$1$2\\$3').replace(BLOCK_MARKER, '$1\\$2')
+}
 
 export const SafeMarkdown = React.memo(function SafeMarkdown({
   content,
   className,
   stripLinks = false,
+  inline = false,
 }: SafeMarkdownProps) {
   if (!content || !content.trim()) {
     return null
+  }
+
+  if (inline) {
+    return (
+      <span className={cn('break-words', className)}>
+        <Markdown
+          remarkPlugins={markdownPlugins}
+          allowedElements={INLINE_ELEMENTS}
+          unwrapDisallowed
+          components={inlineMarkdownComponents}
+        >
+          {escapeInlineBlockMarkers(content)}
+        </Markdown>
+      </span>
+    )
   }
 
   return (

@@ -305,7 +305,7 @@ function PeriodoForm({
                     type="button"
                     aria-label={`Seleccionar tono ${tone}`}
                     onClick={() => setNewCatTone(tone)}
-                    className={`group relative flex size-7 cursor-pointer items-center justify-center rounded-full border transition-all duration-[120ms] ${
+                    className={`group relative flex size-7 cursor-pointer items-center justify-center rounded-full border transition-[background-color,border-color,color,box-shadow,scale,transform] duration-120 ease-out ${
                       isSelected
                         ? 'border-white bg-white/15 scale-110 shadow-lg'
                         : 'border-white/10 bg-transparent hover:border-white/30 hover:scale-105'

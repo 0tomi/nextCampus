@@ -44,7 +44,10 @@ export function QuizConfigPhase() {
           <RankedInfoSection />
         </AnimateIn>
       ) : null}
-      <StartQuizSection canStart={rankedCanStart || regularCanStart} />
+      <StartQuizSection
+        canStart={rankedCanStart || regularCanStart}
+        hint={state.mode === 'ranked' ? (rankedSelectedBank ? null : 'Elegí un banco para empezar') : state.selectedBancos.length === 0 ? 'Elegí al menos un banco para empezar' : null}
+      />
     </DarkCard>
   )
 }
@@ -163,7 +166,7 @@ function QuestionBankCard({
       </button>
 
       <div className="relative min-w-0 pointer-events-none z-10">
-        <span className="block truncate text-sm font-semibold text-white">{banco.nombre}</span>
+        <span className="line-clamp-2 break-words text-sm font-semibold text-white" title={banco.nombre}>{banco.nombre}</span>
         <span className="mt-0.5 block text-xs text-white/44">{banco.totalPreguntas} preguntas</span>
         {banco.descripcion ? (
           <p className="mt-1.5 line-clamp-3 whitespace-pre-line text-xs leading-5 text-white/56" title={banco.descripcion}>
@@ -383,13 +386,13 @@ function QuestionCountField({ count, maxPreguntas, onChange }: { count: number; 
         min={0}
         max={maxPreguntas || undefined}
         value={count === 0 ? '' : count}
-        placeholder="0"
+        placeholder="Todas"
         onKeyDown={allowOnlyPositiveIntegerKeys}
         onChange={(event) => onChange(parsePositiveInteger(event.target.value, 0))}
         className="block w-full border border-white/[0.06] bg-surface-3 px-3 py-2.5 text-sm text-white tabular-nums focus:border-primary/45 focus:outline-none"
       />
       <PresetButtons options={COUNT_PRESETS} current={count} maxPreguntas={maxPreguntas} onChange={onChange} />
-      <p className="text-xs leading-5 text-white/40">0 = todas{maxPreguntas > 0 ? ` · hasta ${maxPreguntas}` : ''}.</p>
+      <p className="text-xs leading-5 text-white/40">Dejalo vacío para usar todas{maxPreguntas > 0 ? ` (hasta ${maxPreguntas})` : ''}.</p>
     </div>
   )
 }
@@ -444,16 +447,21 @@ function PresetButtons({
   )
 }
 
-function StartQuizSection({ canStart }: { canStart: boolean }) {
+function StartQuizSection({ canStart, hint }: { canStart: boolean; hint: string | null }) {
   const { actions, state } = useQuiz()
 
   return (
     <section className="space-y-4 p-6 sm:p-8">
       {state.error ? <p className="border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">{state.error}</p> : null}
-      <button type="button" onClick={actions.start} disabled={state.loading || !canStart} className="inline-flex w-full items-center justify-center gap-2 bg-primary px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer">
+      <button type="button" onClick={actions.start} disabled={state.loading || !canStart} aria-describedby={!canStart && hint ? 'quiz-start-hint' : undefined} className="inline-flex w-full items-center justify-center gap-2 bg-primary px-5 py-3 text-sm font-bold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-primary-light active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 motion-reduce:active:scale-100 cursor-pointer">
         {state.loading ? 'Cargando…' : state.mode === 'ranked' ? 'Comenzar ranked' : 'Comenzar quiz'}
         <ChevronRight className="size-4" />
       </button>
+      {!canStart && hint ? (
+        <p id="quiz-start-hint" className="text-center text-xs text-white/48">
+          {hint}
+        </p>
+      ) : null}
     </section>
   )
 }

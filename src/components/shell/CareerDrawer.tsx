@@ -10,7 +10,9 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
+import { useAdminSessionContext } from '@/components/admin/AdminSessionProvider'
 import { usePreferences } from '@/hooks/usePreferences'
+import { APP_NAME } from '@/lib/brand'
 import { isSubjectVisible, isYearVisible, type UserPreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
 import { getYearColorClasses } from '@/lib/yearColors'
@@ -45,9 +47,11 @@ interface CareerDrawerProps {
 
 interface DrawerNavigationProps {
   isSubjectsView: boolean
+  hasPreferences: boolean
   pathname: string
   currentYearSlug?: string
   years: CareerDrawerYear[]
+  allYears: readonly CareerDrawerYear[]
   onClose: () => void
 }
 
@@ -59,11 +63,12 @@ interface DrawerSubjectListProps {
 
 interface DrawerYearListProps {
   currentYearSlug?: string
-  years: CareerDrawerYear[]
+  years: readonly CareerDrawerYear[]
   onClose: () => void
 }
 
 interface DrawerFooterProps {
+  isAdmin: boolean
   pathname: string
   onClose: () => void
 }
@@ -91,6 +96,7 @@ export function CareerDrawer({
   initialPrefs = null,
   pathname,
 }: CareerDrawerProps) {
+  const session = useAdminSessionContext()
   const { prefs } = usePreferences(initialPrefs)
   const years = useVisibleDrawerYears(drawerYears, prefs)
   const isSubjectsView = countVisibleSubjects(years) < SUBJECTS_VIEW_THRESHOLD
@@ -100,20 +106,23 @@ export function CareerDrawer({
       open={open}
       onClose={onClose}
       label="Menú principal"
-      className={cn(
-        'fixed inset-y-0 left-0 z-[70] m-0 open:flex h-full w-[304px] max-h-none max-w-none flex-col border-r border-white/[0.06] bg-[#141414] p-0 text-white shadow-[24px_0_60px_rgba(0,0,0,0.5)] backdrop:bg-black/60',
-        'transition-transform duration-[320ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
-      )}
+      className="drawer-left fixed inset-y-0 left-0 z-[70] m-0 h-full w-[304px] max-h-none max-w-none flex-col border-r border-white/[0.06] bg-[#141414] p-0 text-white shadow-[24px_0_60px_rgba(0,0,0,0.5)]"
     >
       <DrawerHeader careerName={careerName} onClose={onClose} />
       <DrawerNavigation
         isSubjectsView={isSubjectsView}
+        hasPreferences={prefs !== null}
         pathname={pathname}
         currentYearSlug={currentYearSlug}
         years={years}
+        allYears={drawerYears}
         onClose={onClose}
       />
-      <DrawerFooter pathname={pathname} onClose={onClose} />
+      <DrawerFooter
+        isAdmin={session?.isAdmin === true}
+        pathname={pathname}
+        onClose={onClose}
+      />
     </ShellDrawer>
   )
 }
@@ -172,29 +181,35 @@ function DrawerHeader({
 
 function DrawerNavigation({
   isSubjectsView,
+  hasPreferences,
   pathname,
   currentYearSlug,
   years,
+  allYears,
   onClose,
 }: DrawerNavigationProps) {
   return (
     <nav className="flex-1 overflow-y-auto scrollbar-none px-3 py-4">
-      <span className="mb-2 block px-3 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">
-        {isSubjectsView ? 'MATERIAS' : 'AÑOS ACADÉMICOS'}
-      </span>
       {isSubjectsView ? (
-        <DrawerSubjectList
-          pathname={pathname}
-          years={years}
-          onClose={onClose}
-        />
-      ) : (
-        <DrawerYearList
-          currentYearSlug={currentYearSlug}
-          years={years}
-          onClose={onClose}
-        />
-      )}
+        <div className="mb-5">
+          <span className="mb-2 block px-3 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">
+            {hasPreferences ? 'MIS MATERIAS' : 'MATERIAS'}
+          </span>
+          <DrawerSubjectList
+            pathname={pathname}
+            years={years}
+            onClose={onClose}
+          />
+        </div>
+      ) : null}
+      <span className="mb-2 block px-3 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">
+        AÑOS ACADÉMICOS
+      </span>
+      <DrawerYearList
+        currentYearSlug={currentYearSlug}
+        years={allYears}
+        onClose={onClose}
+      />
     </nav>
   )
 }
@@ -378,19 +393,21 @@ function DrawerYearLink({
   )
 }
 
-function DrawerFooter({ pathname, onClose }: DrawerFooterProps) {
+function DrawerFooter({ isAdmin, pathname, onClose }: DrawerFooterProps) {
   return (
     <div className="border-t border-white/5 px-3 pt-3 pb-[calc(0.75rem+var(--spacing-safe-bottom))]">
       <div className="mb-3 flex flex-col gap-1">
-        <DrawerUtilityLink
-          href="/admin"
-          label="Administración"
-          eyebrow="Tu cuenta"
-          Icon={Shield}
-          active={pathname.startsWith('/admin')}
-          onClose={onClose}
-          prefetch={false}
-        />
+        {isAdmin ? (
+          <DrawerUtilityLink
+            href="/admin"
+            label="Administración"
+            eyebrow="Panel de gestión"
+            Icon={Shield}
+            active={pathname.startsWith('/admin')}
+            onClose={onClose}
+            prefetch={false}
+          />
+        ) : null}
         <DrawerUtilityLink
           href="/configurar"
           label="Configurar"
@@ -458,7 +475,7 @@ function MapaDrawerLink({
       href="/mapa"
       onClick={onClose}
       className={cn(
-        'group flex cursor-pointer items-center justify-between rounded-lg border p-3 transition-all',
+        'group flex cursor-pointer items-center justify-between rounded-lg border p-3 transition-[background-color,border-color] duration-150 ease-out',
         active
           ? 'border-amber-400/35 bg-amber-400/10'
           : 'border-amber-400/15 bg-gradient-to-r from-amber-500/10 to-orange-500/5 hover:border-amber-400/30 hover:bg-amber-500/12',
@@ -480,7 +497,7 @@ function MapaDrawerLink({
       <ChevronRight
         size={15}
         strokeWidth={2}
-        className="shrink-0 text-white/28 transition group-hover:translate-x-0.5 group-hover:text-white/56"
+        className="shrink-0 text-white/28 transition-[color,translate] duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-white/56"
       />
     </Link>
   )
@@ -488,12 +505,9 @@ function MapaDrawerLink({
 
 function DrawerBrandFooter() {
   return (
-    <div className="mt-3 flex items-center justify-between px-2">
+    <div className="mt-3 flex items-center px-2">
       <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">
-        FCYT · UADER
-      </span>
-      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/30">
-        v alpha
+        {APP_NAME} · FCYT · UADER
       </span>
     </div>
   )

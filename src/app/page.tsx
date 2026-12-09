@@ -7,6 +7,8 @@ import { HomeYearsGrid } from '@/components/home/HomeYearsGrid'
 import { HomeEmptyState } from '@/components/home/HomeEmptyState'
 import { MobileHome } from '@/components/mobile/home/MobileHome'
 import { AppShell } from '@/components/shell/AppShell'
+import { PreferencesSavedNotice } from '@/components/home/PreferencesSavedNotice'
+import { APP_NAME } from '@/lib/brand'
 import {
   getCareer,
   getHomeCalendarEvents,
@@ -73,11 +75,13 @@ export default async function HomePage() {
   }))
 
   return (
-    <AppShell
+    <>
+      <PreferencesSavedNotice />
+      <AppShell
       sidebar={<HomeSidebar initialPrefs={initialPrefs} years={career.years} />}
       topbar={<HomeTopbarActions />}
       navigation={{
-        title: 'NextCampus',
+        title: APP_NAME,
         subtitle: career.nombre,
         drawerYears,
         careerName: career.nombre,
@@ -105,5 +109,6 @@ export default async function HomePage() {
         periodos={periodos}
       />
     </AppShell>
+    </>
   )
 }

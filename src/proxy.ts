@@ -7,6 +7,20 @@ import {
   isSupabaseAuthCookie,
 } from '@/lib/supabase/auth-errors'
 import { apiRatelimit, loginRatelimit, getClientIp } from '@/lib/ratelimit'
+import { isCampusRouteCandidate } from '@/lib/route-catalog'
+import { isMissingCampusRoute } from '@/lib/route-catalog.server'
+
+// Con Cache Components la página empieza a transmitirse antes de validar los
+// slugs, así que un año o materia inexistente se resuelve acá para devolver un
+// 404 real en lugar de un 200 con la pantalla de "no encontrada". Solo las
+// rutas candidatas a año o materia llegan a consultar el catálogo.
+async function shouldRespondNotFound(request: NextRequest): Promise<boolean> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false
+  const { pathname } = request.nextUrl
+  if (!isCampusRouteCandidate(pathname)) return false
+
+  return isMissingCampusRoute(pathname)
+}
 
 function clearSupabaseAuthCookies(request: NextRequest, response: NextResponse) {
   for (const cookie of request.cookies.getAll()) {
@@ -70,6 +84,14 @@ export async function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
   ].join('; ')
+
+  if (await shouldRespondNotFound(request)) {
+    const notFoundResponse = NextResponse.rewrite(new URL('/_not-found', request.url), {
+      status: 404,
+    })
+    notFoundResponse.headers.set('Content-Security-Policy', csp)
+    return notFoundResponse
+  }
 
   let response = NextResponse.next()
 
@@ -148,7 +170,7 @@ export const config = {
     '/api/:path*',
     // CSP para páginas, salteando assets y prefetches.
     {
-      source: '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)',
+      source: '/((?!api|_next/static|_next/image|resources/|favicon.ico|robots.txt|sitemap.xml).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

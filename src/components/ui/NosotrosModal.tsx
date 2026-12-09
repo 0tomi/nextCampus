@@ -178,8 +178,8 @@ export function NosotrosModal({ open, onClose }: NosotrosModalProps) {
         ref={dialogRef}
         aria-labelledby="about-modal-title"
         className={cn(
-          'relative m-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-white/8 bg-surface-1 p-0 text-white shadow-[0_24px_64px_rgba(0,0,0,0.85)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] backdrop:bg-transparent',
-          visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-4 scale-95 opacity-0',
+          'relative m-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-white/8 bg-surface-1 p-0 text-white shadow-[0_24px_64px_rgba(0,0,0,0.85)] transition-[opacity,translate,scale] duration-300 ease-out backdrop:bg-transparent',
+          visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-2 scale-[0.97] opacity-0 duration-200',
         )}
       >
         <AboutModalGlow />
@@ -318,7 +318,7 @@ function AboutText({ visibleOnMobile }: { visibleOnMobile: boolean }) {
           href="https://github.com/0tomi/nextCampus"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-black transition-all hover:bg-white/90 active:scale-[0.98]"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-black transition-[background-color,transform] duration-150 ease-out hover:bg-white/90 active:scale-[0.98] motion-reduce:active:scale-100"
         >
           <GithubIcon className="size-4" />
           Ver repositorio en GitHub
@@ -330,7 +330,7 @@ function AboutText({ visibleOnMobile }: { visibleOnMobile: boolean }) {
 
 function MobileRankingPanel({ ranking, rankingLoading }: { ranking: RankingItem[]; rankingLoading: boolean }) {
   return (
-    <div className="animate-in space-y-4 lg:hidden">
+    <div className="enter-rise space-y-4 lg:hidden">
       <RankingHeader />
       <RankingList ranking={ranking} rankingLoading={rankingLoading} />
     </div>
@@ -426,7 +426,7 @@ function MobileRankingToggle({ showRankingMobile, onToggle }: { showRankingMobil
       <button
         type="button"
         onClick={onToggle}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/8 bg-white/5 px-4 py-3 text-sm font-bold text-white transition-all hover:bg-white/10 active:scale-[0.98]"
+        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/8 bg-white/5 px-4 py-3 text-sm font-bold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-white/10 active:scale-[0.98] motion-reduce:active:scale-100"
       >
         {showRankingMobile ? 'Sobre nosotros' : 'Contribuidores'}
       </button>

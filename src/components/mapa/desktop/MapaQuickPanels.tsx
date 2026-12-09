@@ -2,6 +2,7 @@ import { getUnlocks } from '@/lib/domain/mapa/subjectQueries';
 import type { SubjectNode } from '@/lib/domain/mapa/types';
 import type { MapaDerivedState } from '@/hooks/useMapaState';
 import { MapaStatusBadge } from '../shared/MapaStatusBadge';
+import { SubjectName } from '../SubjectName';
 import type { DesktopMapaActions } from './types';
 
 export function MapaQuickPanels({ actions, derived }: { actions: DesktopMapaActions; derived: MapaDerivedState }) {
@@ -25,10 +26,10 @@ function SuggestedSubjectsPanel({
 }) {
   return (
     <div className="rounded-md border border-white/8 bg-black/18 p-4">
-      <PanelHeading count={subjects.length} eyebrow="Siguiente paso" title="Disponibles con más impacto" />
+      <PanelHeading count={subjects.length} eyebrow="Siguiente paso" title="Para cursar, con más impacto" />
       {subjects.length === 0 ? (
         <p className="rounded-md bg-white/5 p-3 text-xs leading-5 text-white/45">
-          No hay materias disponibles con el progreso actual.
+          Con tu avance actual no hay materias para cursar.
         </p>
       ) : (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -76,7 +77,7 @@ function SuggestedSubjectButton({
       onClick={() => onSelectSubject(subject.slug)}
       className="cursor-pointer rounded-md border border-white/8 bg-white/5 px-3 py-2 text-left transition hover:border-amber-300/35 hover:bg-amber-400/8"
     >
-      <span className="block truncate text-xs font-black text-white">{subject.nombre}</span>
+      <span className="block truncate text-xs font-black text-white"><SubjectName subject={subject} /></span>
       <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-amber-100/65">
         Año {subject.year} · habilita {unlockCount}
       </span>
@@ -96,7 +97,7 @@ function SelectedQuickReadPanel({
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/35">Lectura rápida</p>
-          <h2 className="mt-1 text-sm font-black text-white">{derived.selectedSubject.nombre}</h2>
+          <h2 className="mt-1 text-sm font-black text-white"><SubjectName subject={derived.selectedSubject} /></h2>
         </div>
         <MapaStatusBadge status={derived.selectedStatus} variant="desktop" />
       </div>
@@ -121,7 +122,7 @@ function MissingSubjectsPreview({ subjects }: { subjects: SubjectNode[] }) {
             key={subject.slug}
             className="rounded-md border border-rose-300/20 bg-rose-400/10 px-2 py-1 text-[11px] font-semibold text-rose-100"
           >
-            {subject.nombre}
+            <SubjectName subject={subject} />
           </span>
         ))}
       </div>
@@ -162,7 +163,7 @@ function DirectUnlocksPreview({
             onClick={() => onSelectSubject(subject.slug)}
             className="cursor-pointer rounded-md border border-cyan-300/14 bg-cyan-400/8 px-3 py-2 text-left text-xs font-bold text-cyan-50 transition hover:border-cyan-300/30 hover:bg-cyan-400/12"
           >
-            {subject.nombre}
+            <SubjectName subject={subject} />
           </button>
         ))}
       </div>

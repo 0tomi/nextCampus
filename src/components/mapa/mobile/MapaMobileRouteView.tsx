@@ -3,6 +3,7 @@ import { getSubjectName, type YearSummary } from '@/lib/domain/mapa/subjectQueri
 import type { SubjectNode, SubjectStatus } from '@/lib/domain/mapa/types';
 import { cn } from '@/lib/utils';
 import { MapaStatusBadge } from '../shared/MapaStatusBadge';
+import { SubjectName } from '../SubjectName';
 import { MetricCard } from './MapaMetricCard';
 
 export function MapaMobileRouteView({
@@ -80,7 +81,7 @@ function FocusedRouteCard({
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.18em] text-white/40">{selectedSubject.codigo} · {YEAR_LABELS[selectedSubject.year as 1 | 2 | 3 | 4 | 5]}</p>
-              <h3 className="mt-2 text-lg font-black leading-6 text-white">{selectedSubject.nombre}</h3>
+              <h3 className="mt-2 text-lg font-black leading-6 text-white"><SubjectName subject={selectedSubject} /></h3>
             </div>
             <MapaStatusBadge status={selectedStatus} variant="mobile" />
           </div>
@@ -146,7 +147,7 @@ function YearSummaryList({
                     selectedSubjectSlug === subject.slug && 'border-cyan-300/36 ring-1 ring-cyan-300/30',
                   )}
                 >
-                  {subject.nombre}
+                  <SubjectName subject={subject} />
                 </button>
               );
             })}

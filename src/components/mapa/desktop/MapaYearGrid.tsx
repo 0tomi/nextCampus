@@ -1,17 +1,13 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Check, CheckCircle2, Lock, RefreshCw, Unlock } from 'lucide-react';
-import {
-  DESKTOP_STATUS_LABELS as STATUS_LABELS,
-  MAPA_YEARS,
-  YEAR_LABELS as YEAR_NAMES,
-  type MapaYear,
-} from '@/lib/domain/mapa/mapaConstants';
+import { DESKTOP_STATUS_LABELS as STATUS_LABELS, MAPA_YEARS, YEAR_LABELS as YEAR_NAMES, type MapaYear } from '@/lib/domain/mapa/mapaConstants';
 import { canOpenSubjectPage, getMissingCorrelatives, getSubjectName } from '@/lib/domain/mapa/subjectQueries';
 import type { SubjectNode, SubjectStatus } from '@/lib/domain/mapa/types';
 import type { MapaDerivedState } from '@/hooks/useMapaState';
 import { cn } from '@/lib/utils';
 import { yearSlugFromNumber } from '@/lib/slug';
 import { buildSubjectHref } from '@/lib/routes';
+import { SubjectName } from '../SubjectName';
 import type { DesktopMapaActions } from './types';
 
 export function MapaYearGrid({
@@ -177,7 +173,7 @@ function SubjectCardHeader({ status, subject }: { status: SubjectStatus; subject
       <p className="text-[10px] font-black uppercase tracking-widest text-white/35">
         {subject.codigo} · {subject.periodo}
       </p>
-      <h4 className="text-sm font-black leading-snug text-white">{subject.nombre}</h4>
+      <h4 className="text-sm font-black leading-snug text-white"><SubjectName subject={subject} /></h4>
       {subject.optativaActual ? (
         <p className="line-clamp-2 text-[11px] font-semibold leading-4 text-cyan-100/70">
           {subject.optativaActual}
@@ -313,7 +309,7 @@ function LockedSubjectButton() {
       className="inline-flex cursor-not-allowed items-center gap-1 rounded-md border border-white/8 bg-white/5 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-white/28"
     >
       <Lock className="size-3" />
-      En espera
+      {STATUS_LABELS.LOCKED}
     </button>
   );
 }

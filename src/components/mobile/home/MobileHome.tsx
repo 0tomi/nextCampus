@@ -23,6 +23,9 @@ import {
 } from '@/components/mobile/calendar/MobileCalendar'
 import type { RelatedApunteLink } from '@/components/events/RelatedApunteLinks'
 import { Mascot } from '@/components/ui/Mascot'
+import { ActivePeriodosNotice } from '@/components/calendar/ActivePeriodosNotice'
+import { getActivePeriodos } from '@/lib/periodos'
+import { todayKeyAR } from '@/lib/utils'
 import { usePreferences } from '@/hooks/usePreferences'
 import { NosotrosModal } from '@/components/ui/NosotrosModal'
 import { InstallPWAHeroButton } from '@/components/pwa/InstallPWA'
@@ -256,9 +259,9 @@ export function MobileHome({
                     </p>
                   )}
                 </div>
-                <h1 className="mt-2 text-2xl font-black tracking-tight text-white leading-tight">
+                <p role="heading" aria-level={1} className="mt-2 text-2xl font-black tracking-tight text-white leading-tight">
                   {career.nombre}
-                </h1>
+                </p>
               </div>
               <div className="absolute bottom-[-14px] left-0 right-[-6px] flex items-center justify-between pointer-events-none">
                 <div className="pointer-events-auto flex items-center gap-2">
@@ -279,20 +282,25 @@ export function MobileHome({
           </div>
         </section>
 
-        <section className="hidden px-1 pt-2 lg:block">
-          <h1 className="text-5xl font-bold tracking-tight text-white">
-            {career.nombre}
-          </h1>
-          <p className="mt-4 text-base font-medium text-white/50">
-            {career.descripcion}
-          </p>
-          <button
-            type="button"
-            onClick={() => setIsAboutOpen(true)}
-            className="mt-4 cursor-pointer text-sm font-semibold text-white/70"
-          >
-            Nosotros
-          </button>
+        <section className="hidden items-start justify-between gap-6 px-1 pt-2 lg:flex">
+          <div className="min-w-0">
+            <h1 className="text-5xl font-bold tracking-tight text-white">
+              {career.nombre}
+            </h1>
+            <p className="mt-4 text-base font-medium text-white/50">
+              {career.descripcion}
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsAboutOpen(true)}
+              className="mt-4 inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-white/70 transition-colors duration-150 ease-out hover:text-white"
+            >
+              Nosotros
+            </button>
+          </div>
+          <div className="shrink-0">
+            <Mascot size={72} />
+          </div>
         </section>
         <div className="hidden lg:block">{desktopCalendar}</div>
         {isConfigured ? (
@@ -305,15 +313,13 @@ export function MobileHome({
                     Agenda
                   </p>
                   <h2 className="mt-1 text-lg font-black text-white">
-                    {calendar.selectedDate ? (
-                      'Eventos del día'
-                    ) : (
-                      <>
-                        Próximos eventos - {uniqueSubjectsInEvents}{' '}
-                        {uniqueSubjectsInEvents === 1 ? 'Materia' : 'Materias'}
-                      </>
-                    )}
+                    {calendar.selectedDate ? 'Eventos del día' : 'Próximos eventos'}
                   </h2>
+                  {!calendar.selectedDate && uniqueSubjectsInEvents > 0 ? (
+                    <p className="mt-0.5 text-xs font-medium text-white/45">
+                      de {uniqueSubjectsInEvents} {uniqueSubjectsInEvents === 1 ? 'materia' : 'materias'}
+                    </p>
+                  ) : null}
                 </div>
                 <button
                   type="button"
@@ -357,7 +363,7 @@ export function MobileHome({
                 {!hasConfiguredSubjects ? (
                   <ConfigureAgendaNotice />
                 ) : filteredUpcomingEvents.length === 0 ? (
-                  <EmptyAgenda />
+                  <EmptyAgenda periodos={periodos} />
                 ) : (
                   filteredUpcomingEvents.map((e) => (
                     <AgendaCard
@@ -381,7 +387,7 @@ export function MobileHome({
             <Link
               href="/configurar"
               prefetch={false}
-              className="relative block group overflow-hidden rounded-[24px] border border-white/6 bg-[linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.01))] hover:bg-[linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))] p-6 text-center cursor-pointer transition-all duration-300"
+              className="relative block group overflow-hidden rounded-[24px] border border-white/6 bg-[linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.01))] hover:bg-[linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))] p-6 text-center cursor-pointer transition-[background-color,border-color] duration-200 ease-out"
             >
               <div className="pointer-events-none absolute -right-6 -bottom-6 size-20 rounded-full bg-primary/10 blur-2xl group-hover:bg-primary/15 transition-colors duration-300" />
               <div className="pointer-events-none absolute -left-10 -top-10 size-24 rounded-full bg-white/5 blur-2xl" />
@@ -391,7 +397,7 @@ export function MobileHome({
                   Configurá qué materias querés visualizar en el inicio
                 </h3>
 
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/8 bg-white/5 px-4 py-2 text-xs font-semibold text-white/70 group-hover:bg-white/10 group-hover:text-white transition-all">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/8 bg-white/5 px-4 py-2 text-xs font-semibold text-white/70 group-hover:bg-white/10 group-hover:text-white transition-colors duration-150 ease-out">
                   <span>Configurar inicio</span>
                   <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </div>
@@ -426,7 +432,7 @@ export function MobileHome({
               <AddYearButton />
             </AdminControls>
           </div>
-          <YearCarousel years={isConfigured ? visibleYears : career.years} />
+          <YearCarousel years={career.years} />
         </section>
       </div>
       <EventDetailSheet
@@ -466,9 +472,14 @@ function MobileHomeSkeleton() {
   )
 }
 
-function EmptyAgenda() {
+function EmptyAgenda({ periodos }: { periodos?: readonly PeriodoCalendario[] }) {
+  const todayKey = todayKeyAR()
+  if (getActivePeriodos(periodos, todayKey).length > 0) {
+    return <ActivePeriodosNotice periodos={periodos} todayKey={todayKey} />
+  }
+
   return (
-    <div className="bg-[#1a1a1a] border border-dashed border-white/10 rounded-lg p-4 text-sm text-white/45 text-center">
+    <div className="animate-[fade_150ms_ease] bg-[#1a1a1a] border border-dashed border-white/10 rounded-lg p-4 text-sm text-white/45 text-center">
       Por ahora no hay eventos próximos.
     </div>
   )

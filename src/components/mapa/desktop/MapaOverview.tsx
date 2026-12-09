@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Filter, GraduationCap, Map, Search } from 'lucide-react';
-import { DESKTOP_STATUS_LABELS as STATUS_LABELS } from '@/lib/domain/mapa/mapaConstants';
+import { STATUS_PLURAL_LABELS } from '@/lib/domain/mapa/mapaConstants';
 import type { MapaDerivedState, StatusFilter } from '@/hooks/useMapaState';
 import { cn } from '@/lib/utils';
 import type { MapaProgressState, DesktopMapaActions } from './types';
@@ -118,8 +118,8 @@ function MapaStats({
 }) {
   return (
     <div className="grid min-w-0 grid-cols-3 gap-2">
-      <MapaStatCard tone="emerald" label="Marcadas" value={completedCount} />
-      <MapaStatCard tone="amber" label="Disponibles" value={unlockedCount} />
+      <MapaStatCard tone="emerald" label={STATUS_PLURAL_LABELS.COMPLETED} value={completedCount} />
+      <MapaStatCard tone="amber" label={STATUS_PLURAL_LABELS.UNLOCKED} value={unlockedCount} />
       <MapaStatCard tone="neutral" label="Avance" value={`${progressPercentage}%`} />
     </div>
   );
@@ -163,8 +163,8 @@ function MapaProgressBar({ progressPercentage }: { progressPercentage: number })
   return (
     <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/6">
       <div
-        className="h-full rounded-full bg-gradient-to-r from-emerald-300 via-amber-300 to-orange-400 transition-all duration-500"
-        style={{ width: `${progressPercentage}%` }}
+        className="h-full w-full bg-gradient-to-r from-emerald-300 via-amber-300 to-orange-400 transition-[clip-path] duration-250 ease-out"
+        style={{ clipPath: `inset(0 ${100 - Math.min(Math.max(progressPercentage, 0), 100)}% 0 0 round 9999px)` }}
       />
     </div>
   );
@@ -221,7 +221,7 @@ function StatusFilterButtons({
           )}
         >
           <Filter className="size-3.5" />
-          {filter === 'ALL' ? 'Todas' : STATUS_LABELS[filter]}
+          {filter === 'ALL' ? 'Todas' : STATUS_PLURAL_LABELS[filter]}
         </button>
       ))}
     </div>

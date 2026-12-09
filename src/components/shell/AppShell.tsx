@@ -19,7 +19,9 @@ import { ShellDrawer, useShellDrawer } from './ShellDrawer'
 
 export type { CareerDrawerSubject, CareerDrawerYear } from './CareerDrawer'
 
-const Mascot = dynamic(() => import('@/components/ui/Mascot').then((module) => module.Mascot))
+// Width reserved on each side of the centered header search so the brand and
+// the actions never overlap it.
+const HEADER_SIDE_MAX = 'lg:max-w-[calc(50%-min(180px,16vw)-1.5rem)]'
 const NosotrosModal = dynamic(() =>
   import('@/components/ui/NosotrosModal').then((module) => module.NosotrosModal),
 )
@@ -125,7 +127,7 @@ export function AppShell({
         open={drawer.open}
         onClose={drawer.closeDrawer}
         label="Menú de navegación"
-        className="dashboard-drawer-dialog fixed inset-y-0 left-0 z-50 m-0 h-full max-h-none w-72 max-w-none flex-col border-r border-white/5 bg-[#141414] p-0 text-white shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm transition-transform duration-300 ease-out lg:hidden"
+        className="drawer-left fixed inset-y-0 left-0 z-50 m-0 h-full max-h-none w-72 max-w-none flex-col border-r border-white/5 bg-[#141414] p-0 text-white shadow-2xl lg:hidden"
       >
         <div className="flex items-center justify-between border-b border-white/5 px-5 pb-4 pt-[calc(1rem+var(--spacing-safe-top))]">
           <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/38">
@@ -184,14 +186,9 @@ function DashboardHeader({
     setIsAboutOpen(true)
   }
 
-  const resolvedHeaderOverlay =
-    headerOverlay === undefined ? (
-      <div className="absolute bottom-[-1px] left-[332px] z-10 hidden lg:block">
-        <Mascot size={60} />
-      </div>
-    ) : (
-      headerOverlay
-    )
+  // The mascot no longer hangs from the header next to the logo (it read as a
+  // second brand): each view places it inside its own content when needed.
+  const resolvedHeaderOverlay = headerOverlay ?? null
 
   return (
     <>
@@ -200,18 +197,18 @@ function DashboardHeader({
         <>{resolvedHeaderOverlay}</>
         <div className="relative flex h-full items-center justify-between gap-4 px-6">
           <GlobalApunteSearch variant="desktop" />
-          <div className="flex items-center gap-3">
+          <div className={cn('flex min-w-0 items-center gap-3', HEADER_SIDE_MAX)}>
             <button
               type="button"
               onClick={onOpenMenu}
-              className="flex size-11 cursor-pointer items-center justify-center rounded-lg text-white/70 hover:bg-white/5 hover:text-white lg:hidden transition-colors"
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/70 hover:bg-white/5 hover:text-white lg:hidden transition-colors"
               aria-label="Abrir menú"
             >
               <Menu size={22} strokeWidth={2} />
             </button>
             {brand ?? <CampusHeaderBrand />}
           </div>
-          <div className="flex items-center gap-3">
+          <div className={cn('flex min-w-0 items-center justify-end gap-3', HEADER_SIDE_MAX)}>
             {showNotifications ? <NotificationBell target="all" /> : null}
             {topbar}
             {pathname === '/' ? (
@@ -317,7 +314,7 @@ function CampusTopbar({
             <CampusHeaderBrand />
           </div>
         ) : null}
-        <div className="flex shrink-0 items-center gap-1 lg:gap-3">
+        <div className={cn('flex min-w-0 shrink-0 items-center justify-end gap-1 lg:gap-3', HEADER_SIDE_MAX)}>
           <GlobalApunteSearch variant={desktop ? 'responsive' : 'mobile'} />
           {showNotifications ? (
             <NotificationBell target={desktop ? 'all' : 'mobile'} />

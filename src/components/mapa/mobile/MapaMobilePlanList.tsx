@@ -3,6 +3,7 @@ import { ArrowRight, ChevronRight, Target } from 'lucide-react';
 import {
   MOBILE_STATUS_CARD as STATUS_CARD,
   MOBILE_STATUS_LABELS as STATUS_LABELS,
+  STATUS_ACTION_LABELS,
   YEAR_LABELS,
 } from '@/lib/domain/mapa/mapaConstants';
 import { canOpenSubjectPage, getMissingCorrelatives, getSubjectName, getUnlocks } from '@/lib/domain/mapa/subjectQueries';
@@ -11,6 +12,7 @@ import { yearSlugFromNumber } from '@/lib/slug';
 import { buildSubjectHref } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { MapaStatusBadge } from '../shared/MapaStatusBadge';
+import { SubjectName } from '../SubjectName';
 
 export function RecommendedSubjects({
   recommendedSubjects,
@@ -68,7 +70,7 @@ function RecommendedSubjectCard({ subject, selected, onOpen }: { subject: Subjec
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-100/58">{YEAR_LABELS[subject.year as 1 | 2 | 3 | 4 | 5]}</p>
-          <h3 className="mt-2 text-base font-black leading-5 text-white">{subject.nombre}</h3>
+          <h3 className="mt-2 text-base font-black leading-5 text-white"><SubjectName subject={subject} /></h3>
         </div>
         <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-white/6 text-cyan-100">
           <Target className="size-4.5" />
@@ -172,12 +174,10 @@ function SubjectListCard({
           <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/38">
             {subject.codigo} · {YEAR_LABELS[subject.year as 1 | 2 | 3 | 4 | 5]}
           </p>
-          <h3 className="mt-2 text-base font-black leading-5 text-white">{subject.nombre}</h3>
+          <h3 className="mt-2 text-base font-black leading-5 text-white"><SubjectName subject={subject} /></h3>
           <p className="mt-2 text-[12px] leading-5 text-white/52">{STATUS_LABELS[status]}</p>
         </div>
-        <MapaStatusBadge status={status} variant="mobile" className="shrink-0 tracking-[0.16em]">
-          {status === 'COMPLETED' ? 'Hecha' : status === 'UNLOCKED' ? 'Lista' : 'En espera'}
-        </MapaStatusBadge>
+        <MapaStatusBadge status={status} variant="mobile" className="shrink-0 tracking-[0.16em]" />
       </div>
 
       {missing.length > 0 ? (
@@ -197,7 +197,7 @@ function SubjectListCard({
           <Link
             href={buildSubjectHref({ yearSlug: yearSlugFromNumber(subject.year), subjectSlug: subject.slug })}
             onClick={(event) => event.stopPropagation()}
-            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-black text-white/44 transition hover:text-white"
+            className="-my-2 -ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1 px-2 text-[11px] font-black text-white/44 transition-colors duration-150 ease-out hover:text-white"
           >
             Ver materia
             <ArrowRight className="size-3.5" />
@@ -214,13 +214,13 @@ function SubjectListCard({
           }}
           disabled={status === 'LOCKED'}
           className={cn(
-            'inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border px-3 text-[11px] font-black uppercase tracking-[0.14em] transition disabled:cursor-not-allowed disabled:opacity-40',
+            'relative inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border px-3 text-[11px] font-black uppercase tracking-[0.14em] transition-colors duration-150 ease-out after:absolute after:-inset-y-1 after:inset-x-0 after:content-[""] disabled:cursor-not-allowed disabled:opacity-40',
             status === 'COMPLETED' && 'border-emerald-300/20 bg-emerald-400/10 text-emerald-50 hover:bg-emerald-400/14',
             status === 'UNLOCKED' && 'border-amber-300/20 bg-amber-300/10 text-amber-50 hover:bg-amber-300/14',
             status === 'LOCKED' && 'border-white/10 bg-white/5 text-white/38',
           )}
         >
-          {status === 'COMPLETED' ? 'Quitar' : status === 'LOCKED' ? 'Bloqueada' : 'Marcar'}
+          {STATUS_ACTION_LABELS[status]}
         </button>
       </div>
     </div>

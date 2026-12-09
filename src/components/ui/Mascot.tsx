@@ -7,6 +7,8 @@ interface MascotProps {
   size?: number
   className?: string
   alt?: string
+  /** Sin animaciones continuas (por ejemplo, en el header mobile). */
+  animated?: boolean
 }
 
 const GLOW_COLORS = [
@@ -57,7 +59,7 @@ const MASCOT_ANIMATION_CSS = `
           }
 
           .floating-mascot.is-hopping {
-            animation: mascot-hop 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: mascot-hop 560ms var(--ease-out) both;
           }
 
           @keyframes mascot-breath {
@@ -201,6 +203,23 @@ const MASCOT_ANIMATION_CSS = `
             50% { transform: rotate(10deg); }
           }
 
+          .mascot-paused * {
+            animation-play-state: paused !important;
+          }
+
+          .mascot-static .floating-mascot:not(.is-hopping),
+          .mascot-static .blink-eye-left,
+          .mascot-static .blink-eye-right,
+          .mascot-static .happy-eye-left,
+          .mascot-static .happy-eye-right,
+          .mascot-static .cheek-blush-left,
+          .mascot-static .cheek-blush-right,
+          .mascot-static .left-wing,
+          .mascot-static .right-wing,
+          .mascot-static .tassel-sway {
+            animation: none !important;
+          }
+
           @media (prefers-reduced-motion: reduce) {
             .floating-mascot,
             .floating-mascot.is-hopping,
@@ -224,10 +243,13 @@ const MASCOT_ANIMATION_CSS = `
 export function Mascot({
   size = 150,
   className = '',
-  alt = 'Mascota del Campus Virtual',
+  alt = 'Mascota de NextCampus',
+  animated = true,
 }: MascotProps) {
   const svgId = useId().replace(/:/g, '')
   const [isHopping, setIsHopping] = useState(false)
+  const rootRef = useRef<HTMLButtonElement>(null)
+  const isVisible = useInViewport(rootRef, animated)
   const prefersReducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     getReducedMotionSnapshot,
@@ -301,22 +323,28 @@ export function Mascot({
 
   return (
     <button
+      ref={rootRef}
       type="button"
       onClick={triggerHop}
-      className={`group relative flex cursor-pointer items-center justify-center select-none rounded-full bg-transparent p-0 ${className}`}
+      className={cn(
+        'group relative flex cursor-pointer items-center justify-center select-none rounded-full bg-transparent p-0',
+        !animated && 'mascot-static',
+        animated && !isVisible && 'mascot-paused',
+        className,
+      )}
       aria-label={alt}
       title="Campito"
     >
       <div
         className={cn(
-          'absolute pointer-events-none rounded-full z-0 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]'
+          'absolute pointer-events-none rounded-full z-0 transition-[transform,opacity] duration-500 ease-out'
         )}
         style={{
           background: `radial-gradient(circle, ${baseColor} 0%, ${baseColor}00 70%)`,
           width: `${size * 0.9}px`,
           height: `${size * 0.9}px`,
           opacity: showGlow ? 0.595 : 0,
-          transform: showGlow ? 'scale(1.1)' : 'scale(0)',
+          transform: showGlow ? 'scale(1.1)' : 'scale(0.6)',
         }}
       />
       <MascotSvg
@@ -332,6 +360,26 @@ export function Mascot({
   )
 }
 
+
+/**
+ * Pausa las animaciones continuas cuando la mascota sale de pantalla.
+ */
+function useInViewport(ref: { current: Element | null }, enabled: boolean) {
+  const [isVisible, setIsVisible] = useState(true)
+
+  useEffect(() => {
+    const node = ref.current
+    if (!enabled || !node || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry?.isIntersecting ?? true)
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [ref, enabled])
+
+  return isVisible
+}
 
 function MascotSvg({
   bellyGradientId,

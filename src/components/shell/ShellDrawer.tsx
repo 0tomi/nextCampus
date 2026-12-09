@@ -9,7 +9,6 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { cn } from '@/lib/utils'
 
 const SWIPE_EDGE_PX = 28
 const SWIPE_OPEN_PX = 70
@@ -44,7 +43,8 @@ export function useShellDrawer({ pathname, swipe }: { pathname: string; swipe: b
 
 /**
  * Modal side drawer built on <dialog>: keeps the native open state in sync,
- * closes on Escape or backdrop click and locks page scroll while open.
+ * closes on Escape or backdrop click and locks page scroll while open. The
+ * slide-in/out motion comes from the `.drawer-left` class.
  */
 export function ShellDrawer({
   open,
@@ -95,11 +95,7 @@ export function ShellDrawer({
   }, [open])
 
   return (
-    <dialog
-      ref={drawerRef}
-      aria-label={label}
-      className={cn(className, open ? 'translate-x-0' : '-translate-x-full')}
-    >
+    <dialog ref={drawerRef} aria-label={label} className={className}>
       {children}
     </dialog>
   )
