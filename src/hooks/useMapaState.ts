@@ -47,7 +47,7 @@ export type MapaActions = {
   onYearFilterChange: (filter: YearFilter) => void;
 };
 
-export type MapaFilters = {
+type MapaFilters = {
   searchTerm: string;
   statusFilter: StatusFilter;
   yearFilter: YearFilter;

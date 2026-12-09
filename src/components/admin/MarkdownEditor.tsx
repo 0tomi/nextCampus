@@ -14,7 +14,7 @@ import {
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown'
 import { cn } from '@/lib/utils'
 
-export interface MarkdownEditorProps {
+interface MarkdownEditorProps {
   name: string
   defaultValue?: string
   placeholder?: string

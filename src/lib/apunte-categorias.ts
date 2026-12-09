@@ -3,7 +3,7 @@ import {
   type RecursoTipo,
 } from './recursos'
 
-export type ApunteCategoriaNombre =
+type ApunteCategoriaNombre =
   | 'Otro'
   | 'Documento'
   | 'Herramienta'
@@ -18,7 +18,7 @@ export interface CategoriaOption {
   nombre: ApunteCategoriaNombre | string
 }
 
-export interface RecursoCategoriaInput {
+interface RecursoCategoriaInput {
   tipo: RecursoTipo | null
   url?: string | null
   nombre?: string | null

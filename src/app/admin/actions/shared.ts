@@ -15,7 +15,7 @@ export function invalidateTag(tag: string): void {
 
 // Toda escritura: auth específico (general o por año) -> Zod -> sanitize.
 
-export type AdminAuthScope = 'any' | 'academic' | 'general'
+type AdminAuthScope = 'any' | 'academic' | 'general'
 
 export async function requireAuth(scope: AdminAuthScope = 'any') {
   if (scope === 'general') return requireGeneralAdmin()
@@ -23,7 +23,7 @@ export async function requireAuth(scope: AdminAuthScope = 'any') {
   return requireAnyAdmin()
 }
 
-export type SubjectRevalidationContext = {
+type SubjectRevalidationContext = {
   subjectSlug: string
   yearSlug: string
   commissionSlugs: readonly string[]
@@ -56,7 +56,7 @@ export function revalidateSubjectEvents(ctx: SubjectRevalidationContext): void {
   revalidateSubjectPaths(ctx)
 }
 
-export type ApunteRevalidationContext = SubjectRevalidationContext & {
+type ApunteRevalidationContext = SubjectRevalidationContext & {
   apunteSlugs: readonly string[]
   affectsRelatedEvents: boolean
 }
@@ -74,7 +74,7 @@ export function revalidateSubjectApuntes(ctx: ApunteRevalidationContext): void {
   }
 }
 
-export type AuthorRevalidationContext = {
+type AuthorRevalidationContext = {
   subjectSlugs: readonly string[]
   eventYearSlugs: readonly string[]
 }

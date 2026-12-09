@@ -149,7 +149,7 @@ interface EventModalSubject {
   categoriasDisponibles?: Array<{ id: string; nombre: string }>
 }
 
-export interface MobileCalendarProps {
+interface MobileCalendarProps {
   events: MobileCalendarEvent[]
   periodos?: readonly PeriodoCalendario[]
   accent: string

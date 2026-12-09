@@ -1,4 +1,4 @@
-export type EventDateTime = {
+type EventDateTime = {
   fecha: string
   hora: string | null
 }

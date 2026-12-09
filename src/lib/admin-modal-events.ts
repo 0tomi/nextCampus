@@ -6,7 +6,7 @@ import type { ApunteFull } from '@/components/admin/ApunteModal'
  * page admin overlays (subject and year pages). Each entry maps a modal name
  * to the payload its listener receives.
  */
-export interface AdminModalPayloads {
+interface AdminModalPayloads {
   'upload-bank': undefined
   'new-apunte': undefined
   'new-event': undefined
@@ -17,7 +17,7 @@ export interface AdminModalPayloads {
   'edit-apunte': { apunte: ApunteFull }
 }
 
-export type AdminModalName = keyof AdminModalPayloads
+type AdminModalName = keyof AdminModalPayloads
 
 export type AdminModalWithoutPayload = {
   [K in AdminModalName]: AdminModalPayloads[K] extends undefined ? K : never
@@ -25,7 +25,7 @@ export type AdminModalWithoutPayload = {
 
 type AdminModalWithPayload = Exclude<AdminModalName, AdminModalWithoutPayload>
 
-export type AdminModalHandlers = {
+type AdminModalHandlers = {
   [K in AdminModalName]?: (payload: AdminModalPayloads[K]) => void
 }
 

@@ -8,7 +8,7 @@ export const apunteSearchQuerySchema = z.object({
   q: z.string().trim().min(3).max(120),
 })
 
-export type ApunteSearchInput = z.infer<typeof apunteSearchQuerySchema>
+type ApunteSearchInput = z.infer<typeof apunteSearchQuerySchema>
 
 export type ApunteSearchItem = {
   id: string

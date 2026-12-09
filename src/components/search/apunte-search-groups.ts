@@ -1,6 +1,6 @@
 import type { ApunteSearchItem } from '@/lib/domain/apunte-search'
 
-export type SearchGroup = {
+type SearchGroup = {
   key: string
   yearName: string
   subjectName: string

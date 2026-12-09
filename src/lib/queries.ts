@@ -238,7 +238,7 @@ const TAGS = {
 
 export const queryTags = TAGS
 
-export const APUNTES_PAGE_SIZE = 15
+const APUNTES_PAGE_SIZE = 15
 
 const categoriaSelect = {
   id: true,
@@ -273,8 +273,7 @@ const apunteCardSelect = {
   },
 } as const
 
-export type ApunteListItem = Awaited<ReturnType<typeof getApuntesPage>>['items'][number]
-export type CategoriaListItem = { id: string; nombre: string }
+type CategoriaListItem = { id: string; nombre: string }
 
 function serializeApunteCard(apunte: Prisma.ApunteGetPayload<{ select: typeof apunteCardSelect }>) {
   return {

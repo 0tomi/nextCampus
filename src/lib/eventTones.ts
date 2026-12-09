@@ -1,6 +1,6 @@
 import { slugify } from '@/lib/utils'
 
-export type EventTone = 'red' | 'yellow' | 'emerald'
+type EventTone = 'red' | 'yellow' | 'emerald'
 
 const EXAM_TYPES = new Set(['examen', 'parcial', 'final', 'recuperatorio'])
 const ASSIGNMENT_TYPES = new Set(['trabajo-practico', 'tp', 'entrega'])
@@ -29,7 +29,7 @@ export function getEventToneBadgeClass(tipo?: string | null): string {
   return EVENT_TONE_BADGE_CLASSES[getEventTone(tipo) ?? 'emerald']
 }
 
-export interface EventToneStyle {
+interface EventToneStyle {
   bg: string
   border: string
   text: string

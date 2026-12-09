@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
 import type { MapaVariant } from './MapaStatusBadge';
 
-export type MapaRelationTone = 'neutral' | 'rose' | 'cyan';
+type MapaRelationTone = 'neutral' | 'rose' | 'cyan';
 
-export interface MapaRelationItem {
+interface MapaRelationItem {
   slug: string;
   label: string;
   /** Per-chip tone; falls back to the group tone. */

@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 import type { MapaVariant } from './MapaStatusBadge';
 
-export interface MapaSubjectFact {
+interface MapaSubjectFact {
   label: string;
   value: number | string;
 }

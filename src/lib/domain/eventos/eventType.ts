@@ -1,4 +1,4 @@
-export interface TipoEventoLike {
+interface TipoEventoLike {
   id: string
   nombre: string
 }

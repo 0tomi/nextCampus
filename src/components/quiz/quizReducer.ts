@@ -34,7 +34,7 @@ export type QuizState = {
   showHistory: boolean
 }
 
-export type QuizAction =
+type QuizAction =
   | { type: 'SET_MODE'; mode: QuizMode }
   | { type: 'SET_COUNT'; count: number }
   | { type: 'SET_TIME_LIMIT'; minutes: number }

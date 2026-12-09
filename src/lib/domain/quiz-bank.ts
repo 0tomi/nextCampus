@@ -12,7 +12,6 @@
 
 import { z } from 'zod'
 
-export type QuestionType = 'single' | 'multiple' | 'truefalse'
 export type QuizMode = 'practica' | 'examen' | 'general' | 'ranked'
 
 // --- Modelo con respuestas (vive solo server-side) -------------------------
@@ -39,7 +38,7 @@ export type BankQuestion =
       explanation: string
     }
 
-export interface QuizBankUnit {
+interface QuizBankUnit {
   name: string
   questions: BankQuestion[]
 }
@@ -72,7 +71,7 @@ export interface GradeResult {
   explicacion: string
 }
 
-export interface ResumenIntento {
+interface ResumenIntento {
   total: number
   correctas: number
   porcentaje: number
@@ -80,7 +79,7 @@ export interface ResumenIntento {
 
 // Metadata sidecar por banco. Lo que ve el selector de
 // bancos: nunca incluye preguntas ni respuestas.
-export interface QuizBankUnitSummary {
+interface QuizBankUnitSummary {
   nombre: string
   totalPreguntas: number
 }
@@ -229,7 +228,7 @@ export const quizBankSchema = z
     }
   })
 
-export type QuizBankParseResult =
+type QuizBankParseResult =
   | { ok: true; bank: QuizBankFile; totalPreguntas: number }
   | { ok: false; error: string }
 
@@ -288,7 +287,7 @@ export function parseQuestionId(
   return { bankId: parts[0], unitIdx, qIdx }
 }
 
-export interface FlatQuestion {
+interface FlatQuestion {
   id: string
   unitName: string
   question: BankQuestion

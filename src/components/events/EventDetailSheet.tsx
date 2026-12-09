@@ -18,7 +18,7 @@ import { getEventToneStyle } from '@/lib/eventTones'
 import { buildSubjectHref } from '@/lib/routes'
 import { cn, formatEventDate } from '@/lib/utils'
 
-export type EventDetailItem = EventCalendarEvent & {
+type EventDetailItem = EventCalendarEvent & {
   yearId?: string
   createdByNombre?: string | null
 }

@@ -25,7 +25,7 @@ const NosotrosModal = dynamic(() =>
 )
 
 /** Compact campus chrome: topbar title/back action and the career drawer. */
-export interface ShellNavigation {
+interface ShellNavigation {
   title?: string
   subtitle?: string
   /** `true` goes back in history; a string navigates to that path. */

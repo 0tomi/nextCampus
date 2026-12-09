@@ -13,10 +13,10 @@ import {
 
 export type YearPageYear = NonNullable<Awaited<ReturnType<typeof getYearBySlug>>>
 export type YearPageCareer = Awaited<ReturnType<typeof getCareer>>
-export type YearPageCategorias = Awaited<ReturnType<typeof getCategoriasApunte>>
-export type YearPageSubject = YearPageYear['subjects'][number]
-export type YearPageEvent = YearPageSubject['agendas'][number]['eventos'][number]
-export type RawYearLatestApunte = Awaited<ReturnType<typeof getLatestApuntesByYear>>[number]
+type YearPageCategorias = Awaited<ReturnType<typeof getCategoriasApunte>>
+type YearPageSubject = YearPageYear['subjects'][number]
+type YearPageEvent = YearPageSubject['agendas'][number]['eventos'][number]
+type RawYearLatestApunte = Awaited<ReturnType<typeof getLatestApuntesByYear>>[number]
 
 export type YearLatestApunteItem = {
   id: string

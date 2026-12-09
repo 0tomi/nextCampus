@@ -1,7 +1,7 @@
 export type QuizMode = 'practica' | 'examen' | 'ranked'
 export type QuizPhase = 'config' | 'ready' | 'running' | 'done'
 
-export interface UnidadInfo {
+interface UnidadInfo {
   nombre: string
   totalPreguntas: number
 }
@@ -50,7 +50,7 @@ export interface RankedTopItem {
 
 export type RankedHistoryTrend = 'improved' | 'declined' | 'equal' | 'first' | 'empty'
 
-export interface RankedHistoryAttemptView {
+interface RankedHistoryAttemptView {
   correctAnswers: number
   totalQuestions: number
   percentage: number
