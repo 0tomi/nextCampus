@@ -81,7 +81,6 @@ vi.mock('@/lib/sanitize', () => ({
 
 vi.mock('@/lib/slug', () => ({
   slugify: vi.fn((text: string) => String(text).toLowerCase().replace(/\s+/g, '-')),
-  uniqueSlug: vi.fn((base: string) => base),
   ensureUniqueSlug: vi.fn((base: string) => base),
 }))
 

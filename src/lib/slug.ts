@@ -7,9 +7,7 @@
  *    Defaults: truncado a 80 chars, fallback `'apunte'` si queda vacío.
  *    Para usos donde el fallback no aplica (IDs de eventos, etc.) pasar
  *    `{ fallback: '', maxLength: Infinity }`.
- *  - `ensureUniqueSlug` / `uniqueSlug`: resuelven colisiones agregando sufijo
- *    `-2`, `-3`, ... `uniqueSlug` se mantiene como alias por compatibilidad
- *    con código existente (admin ABM de años/materias).
+ *  - `ensureUniqueSlug`: resuelve colisiones agregando sufijo `-2`, `-3`, ...
  *  - `yearSlugFromNumber`: helper canónico para slugs de años académicos
  *    (consumido por seed, mapa, etc).
  */
@@ -66,14 +64,6 @@ export function ensureUniqueSlug(
   let suffix = 2
   while (existing.has(`${base}-${suffix}`)) suffix++
   return `${base}-${suffix}`
-}
-
-/**
- * Alias retro-compatible de `ensureUniqueSlug`.
- * Usado por el admin ABM de años/materias.
- */
-export function uniqueSlug(base: string, taken: ReadonlySet<string>): string {
-  return ensureUniqueSlug(base, taken)
 }
 
 /**
