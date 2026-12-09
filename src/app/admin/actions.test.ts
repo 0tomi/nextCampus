@@ -215,7 +215,7 @@ describe('admin apunte actions', () => {
     })
     prismaMock.apunte.create.mockResolvedValue({ id: 'apunte-1' })
 
-    const { createApunteAction } = await import('./actions')
+    const { createApunteAction } = await import('./actions/apuntes')
     const result = await createApunteAction(
       { ok: false, message: '' },
       makeFormData({
@@ -248,7 +248,7 @@ describe('admin apunte actions', () => {
       recursos: [],
     })
 
-    const { updateApunteAction } = await import('./actions')
+    const { updateApunteAction } = await import('./actions/apuntes')
     const result = await updateApunteAction(
       { ok: false, message: '' },
       makeFormData({
@@ -305,7 +305,7 @@ describe('admin apunte actions', () => {
       }),
     )
 
-    const { updateApunteAction } = await import('./actions')
+    const { updateApunteAction } = await import('./actions/apuntes')
     const result = await updateApunteAction({ ok: false, message: '' }, formData)
 
     expect(result).toEqual({ ok: true, message: 'Apunte actualizado correctamente.' })
@@ -343,7 +343,7 @@ describe('admin apunte actions', () => {
       recursos: [],
     })
 
-    const { updateApunteAction } = await import('./actions')
+    const { updateApunteAction } = await import('./actions/apuntes')
     const result = await updateApunteAction(
       { ok: false, message: '' },
       makeFormData({
@@ -377,7 +377,7 @@ describe('admin apunte actions', () => {
     })
     prismaMock.apunte.delete.mockResolvedValue(undefined)
 
-    const { deleteApunteAction } = await import('./actions')
+    const { deleteApunteAction } = await import('./actions/apuntes')
     await deleteApunteAction(makeFormData({ id: 'apunte-1' }))
 
     expect(updateTagMock).toHaveBeenCalledWith('latest-apuntes')
@@ -403,7 +403,7 @@ describe('admin apunte actions', () => {
     })
     formData.set('htmlFile:html-1', new File(['no soy html'], 'demo.txt', { type: 'text/plain' }))
 
-    const { createApunteAction } = await import('./actions')
+    const { createApunteAction } = await import('./actions/apuntes')
     const result = await createApunteAction({ ok: false, message: '' }, formData)
 
     expect(result).toEqual({ ok: false, message: 'El archivo debe ser HTML, JSX o TSX.' })
@@ -436,7 +436,7 @@ describe('admin apunte actions', () => {
     expect(oversized.size).toBeGreaterThan(3 * 1024 * 1024)
     formData.set('htmlFile:html-1', oversized)
 
-    const { createApunteAction } = await import('./actions')
+    const { createApunteAction } = await import('./actions/apuntes')
     const result = await createApunteAction({ ok: false, message: '' }, formData)
 
     expect(result).toEqual({ ok: false, message: 'El HTML no puede superar los 3 MB.' })
@@ -466,7 +466,7 @@ describe('admin apunte actions', () => {
       new File(['<!doctype html><html><body>Demo</body></html>'], 'demo.html', { type: 'text/html' }),
     )
 
-    const { createApunteAction } = await import('./actions')
+    const { createApunteAction } = await import('./actions/apuntes')
     const result = await createApunteAction({ ok: false, message: '' }, formData)
 
     expect(result).toMatchObject({ ok: true, message: 'Apunte creado correctamente.' })
@@ -522,7 +522,7 @@ describe('admin apunte actions', () => {
       }),
     )
 
-    const { createApunteAction } = await import('./actions')
+    const { createApunteAction } = await import('./actions/apuntes')
     const action = createApunteAction({ ok: false, message: '' }, formData)
 
     await vi.waitFor(() => expect(uploadApunteHtmlMock).toHaveBeenCalledTimes(2))
@@ -575,7 +575,7 @@ describe('admin apunte actions', () => {
       ], 'calculadora.tsx', { type: '' }),
     )
 
-    const { createApunteAction } = await import('./actions')
+    const { createApunteAction } = await import('./actions/apuntes')
     const result = await createApunteAction({ ok: false, message: '' }, formData)
 
     expect(result).toMatchObject({ ok: true, message: 'Apunte creado correctamente.' })
@@ -601,7 +601,7 @@ describe('getSubjectDeleteImpactAction', () => {
     const redirectError = new Error('NEXT_REDIRECT')
     requireAcademicManagerMock.mockRejectedValue(redirectError)
 
-    const { getSubjectDeleteImpactAction } = await import('./actions')
+    const { getSubjectDeleteImpactAction } = await import('./actions/subjects')
 
     await expect(
       getSubjectDeleteImpactAction(makeFormData({ id: 'subject-1' })),
@@ -622,7 +622,7 @@ describe('getSubjectDeleteImpactAction', () => {
     const impact = { apuntes: 3, eventos: 1, comisiones: 2, bancos: 0 }
     getSubjectDeleteImpactMock.mockResolvedValue(impact)
 
-    const { getSubjectDeleteImpactAction } = await import('./actions')
+    const { getSubjectDeleteImpactAction } = await import('./actions/subjects')
     const result = await getSubjectDeleteImpactAction(makeFormData({ id: 'subject-1' }))
 
     expect(requireAcademicManagerMock).toHaveBeenCalledTimes(1)
@@ -649,7 +649,7 @@ describe('deleteSubjectAction', () => {
       { ownerId: 'user-1', unitsCount: 3 },
     ])
 
-    const { deleteSubjectAction } = await import('./actions')
+    const { deleteSubjectAction } = await import('./actions/subjects')
     await deleteSubjectAction(makeFormData({ id: 'subject-1' }))
     expect(prismaMock.subject.delete.mock.invocationCallOrder[0]).toBeLessThan(updateTagMock.mock.invocationCallOrder[0])
     expect(updateTagMock.mock.invocationCallOrder[0]).toBeLessThan(deleteSubjectStorageMock.mock.invocationCallOrder[0])
@@ -679,7 +679,7 @@ describe('deleteYearAction', () => {
     })
     prismaMock.academicYear.delete.mockResolvedValue(undefined)
 
-    const { deleteYearAction } = await import('./actions')
+    const { deleteYearAction } = await import('./actions/years')
     await deleteYearAction(makeFormData({ id: 'year-1' }))
     expect(prismaMock.academicYear.delete.mock.invocationCallOrder[0]).toBeLessThan(updateTagMock.mock.invocationCallOrder[0])
     expect(updateTagMock.mock.invocationCallOrder[0]).toBeLessThan(deleteYearStorageMock.mock.invocationCallOrder[0])
