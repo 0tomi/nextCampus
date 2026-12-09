@@ -1012,7 +1012,8 @@ body {
   z-index: 0;
 }
 
-.fc .fc-bg-event.fc-bg-periodo .fc-event-title {
+.fc .fc-bg-event.fc-bg-periodo .fc-event-title,
+.fc .fc-bg-periodo .fc-event-chip {
   display: none;
 }
 

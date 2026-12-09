@@ -116,7 +116,15 @@ function buildDayKey(dateValue: EventCalendarDateInput): string {
   return dateValue.toISOString().slice(0, 10)
 }
 
-function renderEventContent(info: { event: { title: string } }) {
+type EventContentInfo = { event: { title: string; display?: string; classNames?: readonly string[] } }
+
+/** Background periods only tint the day cell; drawing a chip would cover the day number. */
+export function isBackgroundPeriodo(info: EventContentInfo) {
+  return info.event.display === 'background' || (info.event.classNames ?? []).includes('fc-bg-periodo')
+}
+
+export function renderEventContent(info: EventContentInfo) {
+  if (isBackgroundPeriodo(info)) return null
   return (
     <div className="fc-event-chip">
       <span className="fc-event-chip__viewport">
