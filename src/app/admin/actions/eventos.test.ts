@@ -8,7 +8,6 @@ const requireYearAdminForAgendaIdMock = vi.fn()
 const requireYearAdminForCommissionIdMock = vi.fn()
 const requireYearAdminForEventoIdMock = vi.fn()
 const ensureCanManageContributionMock = vi.fn()
-const sanitizeRichHtmlMock = vi.fn()
 const recordAuditMock = vi.fn()
 const awardEventoCreatedMock = vi.fn()
 const revokeEventoCreatedMock = vi.fn()
@@ -67,10 +66,6 @@ vi.mock('@/lib/prisma', () => ({
   prisma: prismaMock,
 }))
 
-vi.mock('@/lib/sanitize', () => ({
-  sanitizeRichHtml: sanitizeRichHtmlMock,
-}))
-
 vi.mock('@/lib/audit', () => ({
   AUDIT_ACTIONS: {
     EVENTO_CREATED: 'EVENTO_CREATED',
@@ -113,7 +108,6 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.resetModules()
 
-  sanitizeRichHtmlMock.mockImplementation((html) => String(html))
   recordAuditMock.mockResolvedValue(undefined)
   awardEventoCreatedMock.mockResolvedValue(undefined)
   revokeEventoCreatedMock.mockResolvedValue(undefined)

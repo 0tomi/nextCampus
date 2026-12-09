@@ -13,7 +13,7 @@ export function invalidateTag(tag: string): void {
   updateTag(tag)
 }
 
-// Toda escritura: auth específico (general o por año) -> Zod -> sanitize.
+// Toda escritura: auth específico (general o por año) -> Zod.
 
 type AdminAuthScope = 'any' | 'academic' | 'general'
 

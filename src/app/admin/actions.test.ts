@@ -14,7 +14,6 @@ const requireYearAdminForEventoIdMock = vi.fn()
 const requireYearAdminForSubjectIdMock = vi.fn()
 const requireYearAdminForSubjectSlugMock = vi.fn()
 const requireYearAdminForYearIdMock = vi.fn()
-const sanitizeRichHtmlMock = vi.fn()
 const detectarRecursoMock = vi.fn()
 const recordAuditMock = vi.fn()
 const uploadApunteHtmlMock = vi.fn()
@@ -73,10 +72,6 @@ vi.mock('@/lib/auth', () => ({
 
 vi.mock('@/lib/prisma', () => ({
   prisma: prismaMock,
-}))
-
-vi.mock('@/lib/sanitize', () => ({
-  sanitizeRichHtml: sanitizeRichHtmlMock,
 }))
 
 vi.mock('@/lib/slug', () => ({
@@ -165,7 +160,6 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.resetModules()
 
-  sanitizeRichHtmlMock.mockImplementation((html) => String(html))
   detectarRecursoMock.mockImplementation((url: string) => {
     if (url.includes('youtube.com')) return { tipo: 'YOUTUBE' }
     if (url.includes('drive.google.com')) return { tipo: 'DRIVE' }

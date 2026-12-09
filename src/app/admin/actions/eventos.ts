@@ -128,7 +128,7 @@ async function resolveAgendaTarget(input: {
 }
 
 async function createEvento(formData: FormData): Promise<void> {
-  const rawDescripcion = formData.get('descripcion') ?? formData.get('descripcionHtml') ?? ''
+  const rawDescripcion = formData.get('descripcion') ?? ''
   const data = eventoSchema.parse({
     agendaId: formData.get('agendaId'),
     commissionId: formData.get('commissionId'),
@@ -249,7 +249,7 @@ export async function updateEventoFechaAction(
 
 async function updateEvento(formData: FormData): Promise<void> {
   const id = z.string().min(1).parse(formData.get('id'))
-  const rawDescripcion = formData.get('descripcion') ?? formData.get('descripcionHtml') ?? ''
+  const rawDescripcion = formData.get('descripcion') ?? ''
   const data = eventoSchema.parse({
     agendaId: formData.get('agendaId'),
     commissionId: formData.get('commissionId'),
