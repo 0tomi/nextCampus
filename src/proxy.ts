@@ -7,19 +7,19 @@ import {
   isSupabaseAuthCookie,
 } from '@/lib/supabase/auth-errors'
 import { apiRatelimit, loginRatelimit, getClientIp } from '@/lib/ratelimit'
-import { isUnknownCampusRoute } from '@/lib/route-catalog'
-import { loadRouteCatalog } from '@/lib/route-catalog.server'
+import { isCampusRouteCandidate } from '@/lib/route-catalog'
+import { isMissingCampusRoute } from '@/lib/route-catalog.server'
 
 // Con Cache Components la página empieza a transmitirse antes de validar los
 // slugs, así que un año o materia inexistente se resuelve acá para devolver un
-// 404 real en lugar de un 200 con la pantalla de "no encontrada".
-async function isMissingCampusRoute(request: NextRequest): Promise<boolean> {
+// 404 real en lugar de un 200 con la pantalla de "no encontrada". Solo las
+// rutas candidatas a año o materia llegan a consultar el catálogo.
+async function shouldRespondNotFound(request: NextRequest): Promise<boolean> {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false
   const { pathname } = request.nextUrl
-  if (pathname === '/') return false
+  if (!isCampusRouteCandidate(pathname)) return false
 
-  const catalog = await loadRouteCatalog()
-  return catalog !== null && isUnknownCampusRoute(pathname, catalog)
+  return isMissingCampusRoute(pathname)
 }
 
 function clearSupabaseAuthCookies(request: NextRequest, response: NextResponse) {
@@ -85,7 +85,7 @@ export async function proxy(request: NextRequest) {
     "form-action 'self'",
   ].join('; ')
 
-  if (await isMissingCampusRoute(request)) {
+  if (await shouldRespondNotFound(request)) {
     const notFoundResponse = NextResponse.rewrite(new URL('/_not-found', request.url), {
       status: 404,
     })
@@ -170,7 +170,7 @@ export const config = {
     '/api/:path*',
     // CSP para páginas, salteando assets y prefetches.
     {
-      source: '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)',
+      source: '/((?!api|_next/static|_next/image|resources/|favicon.ico|robots.txt|sitemap.xml).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

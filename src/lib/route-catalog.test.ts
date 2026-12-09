@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isUnknownCampusRoute, type RouteCatalog } from './route-catalog'
+import { isCampusRouteCandidate, isUnknownCampusRoute, type RouteCatalog } from './route-catalog'
 
 const catalog: RouteCatalog = new Map([
   ['primero', new Set(['analisis-matematico-i', 'algebra'])],
@@ -30,7 +30,41 @@ describe('isUnknownCampusRoute', () => {
     expect(isUnknownCampusRoute('/manifest.webmanifest', catalog)).toBe(false)
   })
 
+  it('never flags static files from public folders', () => {
+    expect(isUnknownCampusRoute('/resources/google_drive_logo_icon_159334.png', catalog)).toBe(false)
+    expect(isUnknownCampusRoute('/primero/algebra/diagrama.svg', catalog)).toBe(false)
+    expect(isUnknownCampusRoute('/carpeta/sub/archivo.pdf', catalog)).toBe(false)
+  })
+
   it('decodes encoded segments', () => {
     expect(isUnknownCampusRoute('/primero/%61lgebra', catalog)).toBe(false)
+  })
+})
+
+describe('isCampusRouteCandidate', () => {
+  it('accepts year and subject paths', () => {
+    expect(isCampusRouteCandidate('/primero')).toBe(true)
+    expect(isCampusRouteCandidate('/primero/algebra')).toBe(true)
+    expect(isCampusRouteCandidate('/año-nuevo/materia/quiz')).toBe(true)
+  })
+
+  it('rejects the home, fixed sections, internal paths and files', () => {
+    for (const pathname of [
+      '/',
+      '/admin',
+      '/admin/materias',
+      '/api/health',
+      '/configurar',
+      '/mapa',
+      '/mapa/visual',
+      '/manifest.webmanifest',
+      '/sw.js',
+      '/resources',
+      '/resources/google_drive_logo_icon_159334.png',
+      '/_not-found',
+      '/primero/algebra/archivo.pdf',
+    ]) {
+      expect(isCampusRouteCandidate(pathname), pathname).toBe(false)
+    }
   })
 })

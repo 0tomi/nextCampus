@@ -13,19 +13,42 @@ function decodeSegment(segment: string): string {
   }
 }
 
+/** Carpetas de `public/` que comparten raíz con las rutas del campus. */
+const STATIC_ROOTS: ReadonlySet<string> = new Set(['resources'])
+
+function toSegments(pathname: string): string[] {
+  return pathname.split('/').filter(Boolean).map(decodeSegment)
+}
+
+/**
+ * Indica si la ruta puede ser un año o materia del campus. Rutas internas,
+ * secciones fijas, carpetas estáticas y cualquier archivo quedan afuera, así
+ * nunca hace falta consultar el catálogo para ellas.
+ */
+export function isCampusRouteCandidate(pathname: string): boolean {
+  const segments = toSegments(pathname)
+  const [yearSlug] = segments
+
+  if (!yearSlug) return false
+  if (segments.some((segment) => segment.includes('.'))) return false
+
+  return !(
+    yearSlug.startsWith('_') ||
+    isReservedYearSlug(yearSlug) ||
+    STATIC_ROOTS.has(yearSlug)
+  )
+}
+
 /**
  * Indica si la ruta apunta a un año o materia que no existe. Solo valida los
  * dos primeros niveles (`/[año]` y `/[año]/[materia]`); el resto lo resuelve
- * cada página. Rutas internas, archivos y secciones fijas nunca se marcan.
+ * cada página.
  */
 export function isUnknownCampusRoute(pathname: string, catalog: RouteCatalog): boolean {
-  const segments = pathname.split('/').filter(Boolean).map(decodeSegment)
-  const [yearSlug, subjectSlug] = segments
+  if (!isCampusRouteCandidate(pathname)) return false
 
-  if (!yearSlug) return false
-  if (yearSlug.startsWith('_') || yearSlug.includes('.') || isReservedYearSlug(yearSlug)) {
-    return false
-  }
+  const segments = toSegments(pathname)
+  const [yearSlug, subjectSlug] = segments
 
   const subjects = catalog.get(yearSlug)
   if (!subjects) return true
