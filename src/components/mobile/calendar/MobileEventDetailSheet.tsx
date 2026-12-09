@@ -12,7 +12,7 @@ import { AlertDialog } from '@/components/ui/AlertDialog'
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown'
 import { deleteEvento } from '@/app/admin/actions/eventos'
 import { buildSubjectHref } from '@/lib/routes'
-import { getEventTone } from '@/components/mobile/shared/tokens'
+import { getEventToneStyle } from '@/lib/eventTones'
 import { RelatedApunteLinks } from '@/components/events/RelatedApunteLinks'
 import { cn, formatEventDate } from '@/lib/utils'
 import type { CommissionOption } from '@/lib/commission-preferences'
@@ -68,7 +68,7 @@ export function MobileEventDetailSheet({
   const effectiveYearSlug = event?.yearSlug ?? yearSlug
   const effectiveSubjectSlug = event?.subjectSlug ?? subjectSlug
   const canShowAdminActions = Boolean(event?.id && effectiveYearId && tiposEvento.length > 0)
-  const tone = event ? getEventTone(event.tipo) : null
+  const tone = event ? getEventToneStyle(event.tipo) : null
 
   const subjectHref = event?.subjectSlug && effectiveYearSlug
     ? buildSubjectHref({

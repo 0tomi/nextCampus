@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { getEventTone } from '@/components/mobile/shared/tokens'
+import { getEventToneStyle } from '@/lib/eventTones'
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import { AdminControls } from '@/components/admin/AdminControls'
 import { MobileEventDetailSheet } from './MobileEventDetailSheet'
@@ -507,7 +507,7 @@ function EventDots({ dayEvents, isSelected }: { dayEvents: MobileCalendarEvent[]
   return (
     <span className="relative z-10 mt-1 flex h-1 gap-0.5">
       {dayEvents.slice(0, 3).map((event) => {
-        const tone = getEventTone(event.tipo)
+        const tone = getEventToneStyle(event.tipo)
         return (
           <span
             key={event.id}
@@ -533,9 +533,9 @@ function CalendarLegend({ periodos }: { periodos: readonly PeriodoCalendario[] }
     >
       {(
         [
-          ['Examen', getEventTone('Examen')],
-          ['Trabajo Práctico', getEventTone('Trabajo Práctico')],
-          ['Exposición', getEventTone('Exposición')],
+          ['Examen', getEventToneStyle('Examen')],
+          ['Trabajo Práctico', getEventToneStyle('Trabajo Práctico')],
+          ['Otros', getEventToneStyle('Clase')],
         ] as const
       ).map(([label, tone]) => (
         <span key={label} className="inline-flex items-center gap-1.5">
