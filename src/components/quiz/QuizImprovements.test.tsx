@@ -32,6 +32,24 @@ describe('quiz presentation', () => {
     }
   })
 
+  it('announces partial hits in practice feedback and keeps a single primary action', () => {
+    state.answers = { a: [0] }
+    context.value.resultado = { id: 'a', unitName: 'U', correcta: false, respuestaCorrecta: [0, 1], explicacion: 'Revisá `tmpfs`.' }
+    const markup = renderToStaticMarkup(<QuizRunningPhase />)
+    expect(markup).toContain('Casi: acertaste 1 de 2')
+    expect(markup).toContain('aria-live="polite"')
+    expect(markup).toContain('tmpfs</code>')
+    expect(markup).toContain('Siguiente')
+  })
+
+  it('shows Verificar as the primary action and skipping as a quiet secondary option', () => {
+    context.value.resultado = undefined
+    const markup = renderToStaticMarkup(<QuizRunningPhase />)
+    expect(markup).toContain('Verificar')
+    expect(markup).toContain('Avanzar sin verificar')
+    expect(markup).toContain('min-w-36')
+  })
+
   it('shows a polite practice milestone notice, but never in ranked', () => {
     state.streakNotice = 5
     expect(renderToStaticMarkup(<QuizRunningPhase />)).toContain('¡Estás en racha de 5 preguntas correctas!')
