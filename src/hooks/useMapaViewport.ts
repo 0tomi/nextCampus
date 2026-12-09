@@ -82,11 +82,34 @@ export function useMapaViewport(
     if (initialFocusDoneRef.current || !focusSubject) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
-    initialFocusDoneRef.current = true;
-    const rect = viewport.getBoundingClientRect();
-    const scale = getReadableScale(rect.width - rightInset);
-    const frame = window.requestAnimationFrame(() => setCamera(getSubjectCamera(focusSubject, scale, rect, rightInset)));
-    return () => window.cancelAnimationFrame(frame);
+
+    let frame = 0;
+    // Mientras el mapa está oculto mide 0×0; el encuadre espera a que tenga tamaño.
+    const tryInitialFocus = () => {
+      const rect = viewport.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return false;
+      const scale = getReadableScale(rect.width - rightInset);
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        if (initialFocusDoneRef.current) return;
+        initialFocusDoneRef.current = true;
+        setCamera(getSubjectCamera(focusSubject, scale, rect, rightInset));
+      });
+      return true;
+    };
+
+    if (tryInitialFocus() || typeof ResizeObserver === 'undefined') {
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (tryInitialFocus()) observer.disconnect();
+    });
+    observer.observe(viewport);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSubject, rightInset]);
 
