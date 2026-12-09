@@ -1,15 +1,14 @@
-import { DashboardShell } from '@/components/shell/DashboardShell'
+import { AppShell } from '@/components/shell/AppShell'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { AnimateIn } from '@/components/ui/AnimateIn'
 import { Mascot } from '@/components/ui/Mascot'
-import { MobileShell } from '@/components/mobile/shell/MobileShell'
 import { HomeTopbarActions } from './HomeTopbarActions'
 
 export function HomeEmptyState() {
   return (
     <>
       <div className="hidden lg:block">
-        <DashboardShell
+        <AppShell
           topbar={<HomeTopbarActions />}
           sidebar={
             <Sidebar
@@ -40,10 +39,10 @@ export function HomeEmptyState() {
               </div>
             </div>
           </AnimateIn>
-        </DashboardShell>
+        </AppShell>
       </div>
       <div className="lg:hidden">
-        <MobileShell title="NextCampus" drawerYears={[]} careerName="">
+        <AppShell navigation={{ title: 'NextCampus', drawerYears: [], careerName: '' }}>
           <div className="px-[18px] pt-6">
             <div className="mb-5 flex justify-center">
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-5 py-3">
@@ -60,7 +59,7 @@ export function HomeEmptyState() {
               Cuando esté listo vas a ver acá los años y materias de la carrera.
             </p>
           </div>
-        </MobileShell>
+        </AppShell>
       </div>
     </>
   )

@@ -20,6 +20,9 @@ vi.mock('next/link', () => ({
   }) => <a href={href}>{children}</a>,
 }))
 vi.mock('next/image', () => ({ default: () => null }))
+vi.mock('@/components/admin/SignOutButton', () => ({
+  SignOutButton: () => null,
+}))
 vi.mock('@/components/admin/AdminSessionProvider', () => ({
   useAdminSessionContext: () => ({ isAdmin: true }),
 }))
@@ -54,7 +57,7 @@ vi.mock('./subject/tabs/ApuntesTab', () => ({
   ApuntesTab: () => <div>Apuntes móviles independientes</div>,
 }))
 
-import { MobileShell } from './shell/MobileShell'
+import { AppShell } from '@/components/shell/AppShell'
 import { SubjectTabs } from './subject/SubjectTabs'
 
 beforeEach(() => vi.clearAllMocks())
@@ -62,17 +65,13 @@ beforeEach(() => vi.clearAllMocks())
 describe('responsive composition', () => {
   it('server-renders both navigation layouts with one search and notification controller', () => {
     const markup = renderToStaticMarkup(
-      <MobileShell
-        title="Cálculo"
-        drawerYears={[]}
-        careerName="Campus"
-        desktop={{
-          sidebar: <span>Secciones de escritorio</span>,
-          topbar: <span>Acciones de escritorio</span>,
-        }}
+      <AppShell
+        sidebar={<span>Secciones de escritorio</span>}
+        topbar={<span>Acciones de escritorio</span>}
+        navigation={{ title: 'Cálculo', drawerYears: [], careerName: 'Campus' }}
       >
         <h1>Contenido compartido</h1>
-      </MobileShell>,
+      </AppShell>,
     )
     expect(controllers.search).toHaveBeenCalledTimes(1)
     expect(controllers.notifications).toHaveBeenCalledTimes(1)
@@ -80,6 +79,18 @@ describe('responsive composition', () => {
     expect(markup).toContain('Contenido compartido')
     expect(markup).toContain('Abrir menú')
     expect(markup).toContain('lg:block')
+  })
+
+  it('server-renders the dashboard layout with the sidebar in both the drawer and the aside', () => {
+    const markup = renderToStaticMarkup(
+      <AppShell sidebar={<span>Panel lateral</span>} headerOverlay={null}>
+        <h1>Contenido del panel</h1>
+      </AppShell>,
+    )
+    expect(controllers.search).toHaveBeenCalledTimes(1)
+    expect(markup.match(/Panel lateral/g)).toHaveLength(2)
+    expect(markup).toContain('Menú de navegación')
+    expect(markup).toContain('Contenido del panel')
   })
 
   it('server-renders desktop sections and mobile tabs around exactly one notes feed', () => {

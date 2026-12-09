@@ -5,7 +5,7 @@ import { EditYearButton } from '@/components/admin/EditYearButton'
 import { YearPageAdminOverlay } from '@/components/admin/YearPageAdminOverlay'
 import { MobileYear } from '@/components/mobile/year/MobileYear'
 import { buildSubjectHref } from '@/lib/routes'
-import { DashboardShell } from '@/components/shell/DashboardShell'
+import { AppShell } from '@/components/shell/AppShell'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { DarkCard } from '@/components/ui/DarkCard'
 import { YearLatestApuntes } from '@/components/year/YearLatestApuntes'
@@ -85,7 +85,7 @@ function YearDesktopView({
 }: YearDesktopViewProps) {
   return (
     <div className="hidden lg:block" style={colors.style}>
-      <DashboardShell
+      <AppShell
         topbar={<YearTopbar careerName={year.career.nombre} yearName={year.nombre} />}
         sidebar={
           <Sidebar
@@ -109,7 +109,7 @@ function YearDesktopView({
         <YearLatestApuntes notes={latestApuntes} />
 
         <YearSubjectsGrid colors={colors} subjects={year.subjects} yearSlug={year.slug} />
-      </DashboardShell>
+      </AppShell>
     </div>
   )
 }

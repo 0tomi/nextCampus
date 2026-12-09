@@ -8,10 +8,6 @@ import {
   ArrowRight,
   ChevronUp,
 } from 'lucide-react'
-import {
-  MobileShell,
-  type MobileShellDrawerYear,
-} from '@/components/mobile/shell/MobileShell'
 import { YearCarousel } from './YearCarousel'
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import {
@@ -112,15 +108,11 @@ export function MobileHome({
   latestApuntes,
   hasAnyNotes,
   periodos = EMPTY_PERIODOS,
-  desktopSidebar,
-  desktopTopbar,
   desktopCalendar,
   desktopYears,
 }: {
-  desktopSidebar?: ReactNode
-  desktopTopbar?: ReactNode
-  desktopCalendar?: ReactNode
-  desktopYears?: ReactNode
+  desktopCalendar: ReactNode
+  desktopYears: ReactNode
   career: CareerForMobile
   initialPrefs: UserPreferences | null
   upcomingEvents: UpcomingEvent[]
@@ -143,19 +135,6 @@ export function MobileHome({
   const shouldWaitForStoredPrefs = !isHydrated && initialPrefs === null
   const effectivePrefs = isHydrated ? prefs : initialPrefs
   const hasConfiguredSubjects = effectivePrefs !== null
-
-  if (shouldWaitForStoredPrefs && !desktopSidebar) {
-    return (
-      <MobileShell
-        title="NextCampus"
-        subtitle={career.nombre}
-        drawerYears={[]}
-        careerName={career.nombre}
-      >
-        <MobileHomeSkeleton />
-      </MobileShell>
-    )
-  }
 
   const visibleYears = career.years.flatMap((year) => {
     if (!isYearVisible(year.slug, effectivePrefs)) return []
@@ -203,17 +182,6 @@ export function MobileHome({
   )
   const isConfigured = totalSubjects > 0
 
-  const drawerYears: MobileShellDrawerYear[] = (
-    isConfigured ? visibleYears : career.years
-  ).map((y) => ({
-    slug: y.slug,
-    nombre: y.nombre,
-    color: y.color,
-    subjectsCount: y.subjects.length,
-    orden: y.orden,
-    subjects: y.subjects,
-  }))
-
   const agendaIdBySubjectId = new Map(
     calendarEvents.map((event) => [event.subjectId, event.agendaId] as const),
   )
@@ -258,17 +226,7 @@ export function MobileHome({
   }
 
   return (
-    <MobileShell
-      title="NextCampus"
-      subtitle={career.nombre}
-      drawerYears={drawerYears}
-      careerName={career.nombre}
-      desktop={
-        desktopSidebar
-          ? { sidebar: desktopSidebar, topbar: desktopTopbar }
-          : undefined
-      }
-    >
+    <>
       {shouldWaitForStoredPrefs ? (
         <div className="lg:hidden">
           <MobileHomeSkeleton />
@@ -321,26 +279,22 @@ export function MobileHome({
           </div>
         </section>
 
-        {desktopSidebar ? (
-          <section className="hidden px-1 pt-2 lg:block">
-            <h1 className="text-5xl font-bold tracking-tight text-white">
-              {career.nombre}
-            </h1>
-            <p className="mt-4 text-base font-medium text-white/50">
-              {career.descripcion}
-            </p>
-            <button
-              type="button"
-              onClick={() => setIsAboutOpen(true)}
-              className="mt-4 cursor-pointer text-sm font-semibold text-white/70"
-            >
-              Nosotros
-            </button>
-          </section>
-        ) : null}
-        {desktopCalendar ? (
-          <div className="hidden lg:block">{desktopCalendar}</div>
-        ) : null}
+        <section className="hidden px-1 pt-2 lg:block">
+          <h1 className="text-5xl font-bold tracking-tight text-white">
+            {career.nombre}
+          </h1>
+          <p className="mt-4 text-base font-medium text-white/50">
+            {career.descripcion}
+          </p>
+          <button
+            type="button"
+            onClick={() => setIsAboutOpen(true)}
+            className="mt-4 cursor-pointer text-sm font-semibold text-white/70"
+          >
+            Nosotros
+          </button>
+        </section>
+        <div className="hidden lg:block">{desktopCalendar}</div>
         {isConfigured ? (
           <>
             {/* PRÓXIMOS EVENTOS */}
@@ -446,22 +400,17 @@ export function MobileHome({
           </section>
         )}
 
-        {isConfigured || desktopSidebar ? (
-          <HomeLatestApuntes
-            variant={desktopSidebar ? 'responsive' : 'mobile'}
-            initialPrefs={initialPrefs}
-            notes={latestApuntes}
-            hasAnyNotes={hasAnyNotes}
-          />
-        ) : null}
-        {desktopYears ? (
-          <section className="hidden space-y-5 lg:block">
-            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
-              MATERIAS POR AÑO
-            </p>
-            <div>{desktopYears}</div>
-          </section>
-        ) : null}
+        <HomeLatestApuntes
+          initialPrefs={initialPrefs}
+          notes={latestApuntes}
+          hasAnyNotes={hasAnyNotes}
+        />
+        <section className="hidden space-y-5 lg:block">
+          <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
+            MATERIAS POR AÑO
+          </p>
+          <div>{desktopYears}</div>
+        </section>
         {/* CAROUSEL */}
         <section className="flex flex-col gap-3 lg:hidden">
           <div className="px-[18px] flex items-center justify-between">
@@ -491,7 +440,7 @@ export function MobileHome({
         subjects={modalSubjects}
       />
       <NosotrosModal open={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
-    </MobileShell>
+    </>
   )
 }
 

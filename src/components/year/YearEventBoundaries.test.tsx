@@ -13,7 +13,7 @@ vi.mock('@/components/commissions/usePreferredCommission', () => ({ usePreferred
 vi.mock('@/components/admin/AdminControls', () => ({ AdminControls: () => null }))
 vi.mock('@/components/admin/SubjectPageAdminOverlay', () => ({ AdminTriggerButton: () => null, DeleteEventoButton: () => null }))
 
-vi.mock('@/components/mobile/shell/MobileShell', () => ({ MobileShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }))
+vi.mock('@/components/shell/AppShell', () => ({ AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }))
 vi.mock('@/components/events/EventDetailSheet', () => ({ EventDetailSheet: () => null }))
 vi.mock('./YearLatestApuntes', () => ({ YearLatestApuntes: () => null }))
 

@@ -87,7 +87,6 @@ describe('HomeLatestApuntes', () => {
 
     const markup = renderToStaticMarkup(
       <HomeLatestApuntes
-        variant="mobile"
         initialPrefs={{ hiddenYears: [], hiddenSubjects: [], hiddenCommissions: [] }}
         notes={[]}
         hasAnyNotes={false}

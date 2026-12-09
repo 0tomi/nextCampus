@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Suspense, useMemo, useState } from 'react'
 import { useUpcomingYearEvents } from '@/components/year/yearEvents'
 import { ArrowRight, ChevronRight, Calendar, Layers, Pencil, Trash2, Plus } from 'lucide-react'
-import { MobileShell, type MobileShellDrawerYear } from '@/components/mobile/shell/MobileShell'
+import { AppShell, type CareerDrawerYear } from '@/components/shell/AppShell'
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import { getYearColorClasses } from '@/lib/yearColors'
 import { AdminControls } from '@/components/admin/AdminControls'
@@ -65,7 +65,7 @@ function getYearNumber(allYears: AllYear[], yearSlug: string) {
   return yearIndex >= 0 ? yearIndex + 1 : 1
 }
 
-function getDrawerYears(allYears: AllYear[]): MobileShellDrawerYear[] {
+function getDrawerYears(allYears: AllYear[]): CareerDrawerYear[] {
   return allYears.map((year) => ({
     slug: year.slug,
     nombre: year.nombre,
@@ -153,13 +153,15 @@ export function MobileYear({
   const modalSubjects = useMemo(() => getModalSubjects(year.subjects), [year.subjects])
 
   return (
-    <MobileShell
-      title={year.nombre}
-      subtitle={careerName}
-      onBack="/"
-      drawerYears={drawerYears}
-      careerName={careerName}
-      currentYearSlug={year.slug}
+    <AppShell
+      navigation={{
+        title: year.nombre,
+        subtitle: careerName,
+        onBack: '/',
+        drawerYears,
+        careerName,
+        currentYearSlug: year.slug,
+      }}
     >
       <div className="flex flex-col gap-7" style={colors.style}>
         <MobileYearHero colors={colors} eventCount={eventCount} year={year} yearNumber={yearNumber} />
@@ -181,7 +183,7 @@ export function MobileYear({
         tiposEvento={tiposEvento}
         subjects={modalSubjects}
       />
-    </MobileShell>
+    </AppShell>
   )
 }
 

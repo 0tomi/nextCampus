@@ -7,7 +7,7 @@ import { MapaSidebar } from '@/components/mapa/MapaSidebar'
 import { MapaVisualCorrelativas } from '@/components/mapa/MapaVisualCorrelativas'
 import { InstallPWATopbarButton } from '@/components/pwa/InstallPWA'
 import { CampusHeaderBrand } from '@/components/shell/CampusHeaderBrand'
-import { DashboardShell } from '@/components/shell/DashboardShell'
+import { AppShell } from '@/components/shell/AppShell'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { AnimateIn } from '@/components/ui/AnimateIn'
 import { PREFERENCES_KEY, isYearVisible, readPreferencesFromCookie } from '@/lib/preferences'
@@ -52,7 +52,7 @@ export async function MapaRoutePage({ view }: { view: MapaView }) {
       </div>
 
       <div className="hidden lg:block">
-        <DashboardShell
+        <AppShell
           brand={<CampusHeaderBrand />}
           topbar={<MapaTopbar />}
           sidebar={<MapaSidebar />}
@@ -61,7 +61,7 @@ export async function MapaRoutePage({ view }: { view: MapaView }) {
           <AnimateIn className="space-y-6">
             <DesktopMap availableSubjectSlugs={availableSubjectSlugs} />
           </AnimateIn>
-        </DashboardShell>
+        </AppShell>
       </div>
     </>
   )
@@ -85,7 +85,7 @@ function MapaTopbar() {
 
 function MapaEmptyState() {
   return (
-    <DashboardShell
+    <AppShell
       brand={<CampusHeaderBrand />}
       topbar={<MapaTopbar />}
       sidebar={
@@ -106,6 +106,6 @@ function MapaEmptyState() {
           Cargá los datos de la carrera para poder visualizar el mapa de correlatividades.
         </p>
       </div>
-    </DashboardShell>
+    </AppShell>
   )
 }

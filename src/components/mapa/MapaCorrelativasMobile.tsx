@@ -17,7 +17,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { MobileShell, type MobileShellDrawerYear } from '@/components/mobile/shell/MobileShell';
+import { AppShell, type CareerDrawerYear } from '@/components/shell/AppShell';
 import { Modal } from '@/components/ui/Modal';
 import { EMPTY_STRING_ARRAY, MAPA_YEARS, MOBILE_STATUS_BADGE as STATUS_BADGE, MOBILE_STATUS_CARD as STATUS_CARD, MOBILE_STATUS_LABELS as STATUS_LABELS, YEAR_LABELS, YEAR_SHORT_LABELS } from '@/lib/domain/mapa/mapaConstants';
 import {
@@ -43,7 +43,7 @@ type MobileMapaMode = 'plan' | 'ruta';
 
 type MapaCorrelativasMobileProps = {
   careerName: string;
-  drawerYears: MobileShellDrawerYear[];
+  drawerYears: CareerDrawerYear[];
   availableSubjectSlugs?: string[];
   initialMode?: MobileMapaMode;
 };
@@ -101,12 +101,14 @@ export function MapaCorrelativasMobile({
 
   if (!isHydrated) {
     return (
-      <MobileShell
-        title="Correlativas"
-        subtitle={careerName}
-        onBack="/"
-        drawerYears={drawerYears}
-        careerName={careerName}
+      <AppShell
+        navigation={{
+          title: 'Correlativas',
+          subtitle: careerName,
+          onBack: '/',
+          drawerYears,
+          careerName,
+        }}
       >
         <div className="flex min-h-[70vh] items-center justify-center px-[18px]">
           <div className="space-y-3 text-center">
@@ -116,18 +118,20 @@ export function MapaCorrelativasMobile({
             </p>
           </div>
         </div>
-      </MobileShell>
+      </AppShell>
     );
   }
 
   return (
-    <MobileShell
-      title="Correlativas"
-      subtitle={careerName}
-      onBack="/"
-      drawerYears={drawerYears}
-      careerName={careerName}
+    <AppShell
       mainClassName="pb-24 pt-14"
+      navigation={{
+        title: 'Correlativas',
+        subtitle: careerName,
+        onBack: '/',
+        drawerYears,
+        careerName,
+      }}
     >
       <div className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.16),transparent_54%),radial-gradient(circle_at_85%_8%,rgba(251,191,36,0.18),transparent_34%)]" />
@@ -201,7 +205,7 @@ export function MapaCorrelativasMobile({
         onClose={() => setConfirmResetOpen(false)}
         onConfirm={handleConfirmReset}
       />
-    </MobileShell>
+    </AppShell>
   );
 }
 
