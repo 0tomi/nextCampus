@@ -9,7 +9,7 @@ import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import { getYearColorClasses } from '@/lib/yearColors'
 import { AdminControls } from '@/components/admin/AdminControls'
 import { buildSubjectHref } from '@/lib/routes'
-import { MobileEventDetailSheet } from '@/components/mobile/calendar/MobileEventDetailSheet'
+import { EventDetailSheet } from '@/components/events/EventDetailSheet'
 import type { MobileCalendarEvent } from '@/components/mobile/calendar/MobileCalendar'
 import {
   filterEventsByPreferredCommission,
@@ -171,7 +171,7 @@ export function MobileYear({
         <YearLatestApuntes variant="mobile" notes={latestApuntes} />
         <MobileYearSubjectsSection colors={colors} subjects={filteredSubjects} yearSlug={year.slug} />
       </div>
-      <MobileEventDetailSheet
+      <EventDetailSheet
         event={detailEvent}
         open={Boolean(detailEvent)}
         onClose={() => setDetailEvent(null)}

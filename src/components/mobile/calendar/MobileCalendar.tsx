@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getEventToneStyle } from '@/lib/eventTones'
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import { AdminControls } from '@/components/admin/AdminControls'
-import { MobileEventDetailSheet } from './MobileEventDetailSheet'
+import { EventDetailSheet } from '@/components/events/EventDetailSheet'
 import { cn, eventDateToLocal } from '@/lib/utils'
 import type { CommissionOption } from '@/lib/commission-preferences'
 import type { RelatedApunteLink } from '@/components/events/RelatedApunteLinks'
@@ -285,7 +285,7 @@ export function MobileCalendar({
         onOpenDetail={setDetailEvent}
       />
 
-      <MobileEventDetailSheet
+      <EventDetailSheet
         event={detailEvent}
         open={Boolean(detailEvent)}
         onClose={() => setDetailEvent(null)}

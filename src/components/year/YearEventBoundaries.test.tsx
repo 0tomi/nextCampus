@@ -14,7 +14,7 @@ vi.mock('@/components/admin/AdminControls', () => ({ AdminControls: () => null }
 vi.mock('@/components/admin/SubjectPageAdminOverlay', () => ({ AdminTriggerButton: () => null, DeleteEventoButton: () => null }))
 
 vi.mock('@/components/mobile/shell/MobileShell', () => ({ MobileShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }))
-vi.mock('@/components/mobile/calendar/MobileEventDetailSheet', () => ({ MobileEventDetailSheet: () => null }))
+vi.mock('@/components/events/EventDetailSheet', () => ({ EventDetailSheet: () => null }))
 vi.mock('./YearLatestApuntes', () => ({ YearLatestApuntes: () => null }))
 
 const events: YearEventItem[] = ['2026-10-22', '2026-10-23'].map((fecha) => ({

@@ -20,7 +20,7 @@ import {
 } from '@/components/home/HomeLatestApuntes'
 import { AdminControls } from '@/components/admin/AdminControls'
 import { AddYearButton } from '@/components/admin/HomeAdminOverlay'
-import { MobileEventDetailSheet } from '@/components/mobile/calendar/MobileEventDetailSheet'
+import { EventDetailSheet } from '@/components/events/EventDetailSheet'
 import {
   MobileCalendar,
   type MobileCalendarEvent,
@@ -480,7 +480,7 @@ export function MobileHome({
           <YearCarousel years={isConfigured ? visibleYears : career.years} />
         </section>
       </div>
-      <MobileEventDetailSheet
+      <EventDetailSheet
         event={detailEvent}
         open={Boolean(detailEvent)}
         onClose={() => setDetailEvent(null)}
