@@ -14,8 +14,8 @@ vi.mock('@/components/admin/AdminControls', () => ({
   AdminControls: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
-vi.mock('./MobileEventDetailSheet', () => ({
-  MobileEventDetailSheet: () => null,
+vi.mock('@/components/events/EventDetailSheet', () => ({
+  EventDetailSheet: () => null,
 }))
 
 describe('MobileCalendar', () => {

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-export type YearColorName =
+type YearColorName =
   | 'amber'
   | 'emerald'
   | 'violet'
@@ -30,7 +30,7 @@ export interface YearColorClasses {
   style?: CSSProperties
 }
 
-export type YearColorInput =
+type YearColorInput =
   | number
   | string
   | {

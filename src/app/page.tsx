@@ -6,6 +6,7 @@ import { HomeTopbarActions } from '@/components/home/HomeTopbarActions'
 import { HomeYearsGrid } from '@/components/home/HomeYearsGrid'
 import { HomeEmptyState } from '@/components/home/HomeEmptyState'
 import { MobileHome } from '@/components/mobile/home/MobileHome'
+import { AppShell } from '@/components/shell/AppShell'
 import {
   getCareer,
   getHomeCalendarEvents,
@@ -62,30 +63,47 @@ export default async function HomePage() {
   const latestApuntes = buildHomeLatestApuntes(latestApuntesRaw, initialPrefs)
   const hasAnyApuntes = latestApuntesRaw.length > 0
 
+  const drawerYears = career.years.map((year) => ({
+    slug: year.slug,
+    nombre: year.nombre,
+    color: year.color,
+    subjectsCount: year.subjects.length,
+    orden: year.orden,
+    subjects: year.subjects.map(({ id, slug, nombre }) => ({ id, slug, nombre })),
+  }))
+
   return (
-    <MobileHome
-      desktopSidebar={
-        <HomeSidebar initialPrefs={initialPrefs} years={career.years} />
-      }
-      desktopTopbar={<HomeTopbarActions />}
-      desktopCalendar={
-        <HomeGlobalCalendar
-          initialPrefs={initialPrefs}
-          events={homeCalendarEvents}
-          periodos={periodos}
-        />
-      }
-      desktopYears={
-        <HomeYearsGrid initialPrefs={initialPrefs} years={career.years} />
-      }
-      career={career}
-      initialPrefs={initialPrefs}
-      upcomingEvents={upcomingEvents}
-      tiposEvento={tiposEvento}
-      calendarEvents={homeCalendarEvents}
-      latestApuntes={latestApuntes}
-      hasAnyNotes={hasAnyApuntes}
-      periodos={periodos}
-    />
+    <AppShell
+      sidebar={<HomeSidebar initialPrefs={initialPrefs} years={career.years} />}
+      topbar={<HomeTopbarActions />}
+      navigation={{
+        title: 'NextCampus',
+        subtitle: career.nombre,
+        drawerYears,
+        careerName: career.nombre,
+        initialPrefs,
+      }}
+    >
+      <MobileHome
+        desktopCalendar={
+          <HomeGlobalCalendar
+            initialPrefs={initialPrefs}
+            events={homeCalendarEvents}
+            periodos={periodos}
+          />
+        }
+        desktopYears={
+          <HomeYearsGrid initialPrefs={initialPrefs} years={career.years} />
+        }
+        career={career}
+        initialPrefs={initialPrefs}
+        upcomingEvents={upcomingEvents}
+        tiposEvento={tiposEvento}
+        calendarEvents={homeCalendarEvents}
+        latestApuntes={latestApuntes}
+        hasAnyNotes={hasAnyApuntes}
+        periodos={periodos}
+      />
+    </AppShell>
   )
 }

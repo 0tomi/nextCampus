@@ -1,13 +1,14 @@
 import 'server-only'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
+import { buildApunteHref } from '@/lib/routes'
 
 export const APUNTE_SEARCH_LIMIT = 5
 export const apunteSearchQuerySchema = z.object({
   q: z.string().trim().min(3).max(120),
 })
 
-export type ApunteSearchInput = z.infer<typeof apunteSearchQuerySchema>
+type ApunteSearchInput = z.infer<typeof apunteSearchQuerySchema>
 
 export type ApunteSearchItem = {
   id: string
@@ -44,18 +45,6 @@ type ApunteSearchRow = {
 
 function normalizeStringArray(value: string[] | null): string[] {
   return Array.isArray(value) ? value.filter((item) => item.trim().length > 0) : []
-}
-
-export function buildApunteHref({
-  apunteSlug,
-  subjectSlug,
-  yearSlug,
-}: {
-  apunteSlug: string
-  subjectSlug: string
-  yearSlug: string
-}) {
-  return `/${yearSlug}/${subjectSlug}/apuntes/${apunteSlug}`
 }
 
 export async function searchApuntes(input: ApunteSearchInput): Promise<ApunteSearchItem[]> {

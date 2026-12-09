@@ -6,7 +6,7 @@ vi.mock('@/lib/queries', () => ({ getSubjectQuizMeta: queries.subject, getUserNa
 vi.mock('@/lib/storage', () => ({ listQuizBanks: queries.list, getQuizBankSummaries: queries.summaries, readQuizBanks: queries.fullBanks }))
 vi.mock('@/components/shell/CampusHeaderBrand', () => ({ CampusHeaderBrand: () => null }))
 vi.mock('next/link', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }))
-vi.mock('./QuizRunner', () => ({ QuizRunner: (props: unknown) => { queries.runner(props); return null } }))
+vi.mock('@/components/quiz/QuizRunnerClient', () => ({ QuizRunnerClient: (props: unknown) => { queries.runner(props); return null } }))
 import QuizPage from './page'
 
 it('configures the runner from summaries and resolves author names concurrently', async () => {

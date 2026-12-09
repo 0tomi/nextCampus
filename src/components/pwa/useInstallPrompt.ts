@@ -43,7 +43,7 @@ function detectStandalone(): boolean {
   return Boolean(mediaStandalone || iosStandalone)
 }
 
-export interface UseInstallPromptResult {
+interface UseInstallPromptResult {
   isReady: boolean
   shouldShow: boolean
   isIOS: boolean

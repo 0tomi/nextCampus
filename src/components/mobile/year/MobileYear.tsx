@@ -4,12 +4,12 @@ import Link from 'next/link'
 import { Suspense, useMemo, useState } from 'react'
 import { useUpcomingYearEvents } from '@/components/year/yearEvents'
 import { ArrowRight, ChevronRight, Calendar, Layers, Pencil, Trash2, Plus } from 'lucide-react'
-import { MobileShell, type MobileShellDrawerYear } from '@/components/mobile/shell/MobileShell'
+import { AppShell, type CareerDrawerYear } from '@/components/shell/AppShell'
 import { AgendaCard } from '@/components/mobile/agenda/AgendaCard'
 import { getYearColorClasses } from '@/lib/yearColors'
 import { AdminControls } from '@/components/admin/AdminControls'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
-import { MobileEventDetailSheet } from '@/components/mobile/calendar/MobileEventDetailSheet'
+import { buildSubjectHref } from '@/lib/routes'
+import { EventDetailSheet } from '@/components/events/EventDetailSheet'
 import type { MobileCalendarEvent } from '@/components/mobile/calendar/MobileCalendar'
 import {
   filterEventsByPreferredCommission,
@@ -21,6 +21,7 @@ import { LinkFavicon } from '@/components/ui/LinkFavicon'
 import { YearLatestApuntes } from '@/components/year/YearLatestApuntes'
 import type { YearEventItem, YearLatestApunteItem } from '@/lib/domain/year-page-adapters'
 import type { YearLinkDTO } from '@/components/year/YearResourceLinks'
+import { openAdminModal } from '@/lib/admin-modal-events'
 
 interface YearForMobile {
   id: string
@@ -64,7 +65,7 @@ function getYearNumber(allYears: AllYear[], yearSlug: string) {
   return yearIndex >= 0 ? yearIndex + 1 : 1
 }
 
-function getDrawerYears(allYears: AllYear[]): MobileShellDrawerYear[] {
+function getDrawerYears(allYears: AllYear[]): CareerDrawerYear[] {
   return allYears.map((year) => ({
     slug: year.slug,
     nombre: year.nombre,
@@ -152,13 +153,15 @@ export function MobileYear({
   const modalSubjects = useMemo(() => getModalSubjects(year.subjects), [year.subjects])
 
   return (
-    <MobileShell
-      title={year.nombre}
-      subtitle={careerName}
-      onBack="/"
-      drawerYears={drawerYears}
-      careerName={careerName}
-      currentYearSlug={year.slug}
+    <AppShell
+      navigation={{
+        title: year.nombre,
+        subtitle: careerName,
+        onBack: '/',
+        drawerYears,
+        careerName,
+        currentYearSlug: year.slug,
+      }}
     >
       <div className="flex flex-col gap-7" style={colors.style}>
         <MobileYearHero colors={colors} eventCount={eventCount} year={year} yearNumber={yearNumber} />
@@ -171,7 +174,7 @@ export function MobileYear({
         <YearLatestApuntes variant="mobile" notes={latestApuntes} />
         <MobileYearSubjectsSection colors={colors} subjects={filteredSubjects} yearSlug={year.slug} />
       </div>
-      <MobileEventDetailSheet
+      <EventDetailSheet
         event={detailEvent}
         open={Boolean(detailEvent)}
         onClose={() => setDetailEvent(null)}
@@ -180,7 +183,7 @@ export function MobileYear({
         tiposEvento={tiposEvento}
         subjects={modalSubjects}
       />
-    </MobileShell>
+    </AppShell>
   )
 }
 
@@ -227,7 +230,7 @@ function MobileYearHeroHeader({ year, yearNumber }: { year: YearForMobile; yearN
         <div className="mt-1 flex shrink-0 gap-1">
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-edit-year'))}
+            onClick={() => openAdminModal('edit-year')}
             className="cursor-pointer rounded bg-black/20 p-2 text-white transition-colors hover:bg-black/35"
             title="Editar año"
           >
@@ -235,7 +238,7 @@ function MobileYearHeroHeader({ year, yearNumber }: { year: YearForMobile; yearN
           </button>
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-delete-year'))}
+            onClick={() => openAdminModal('delete-year')}
             className="cursor-pointer rounded bg-rose-500/20 p-2 text-rose-300 transition-colors hover:bg-rose-500/35"
             title="Eliminar año"
           >
@@ -302,7 +305,7 @@ function MobileYearAgendaSection({
           <AdminControls yearId={year.id} noWrapper>
             <button
               type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-admin-modal-new-event'))}
+              onClick={() => openAdminModal('new-event')}
               className="inline-flex cursor-pointer items-center gap-1 rounded border border-white/10 bg-surface-1 px-2.5 py-1.5 text-xs font-semibold text-white/60 transition-colors hover:bg-white/5 hover:text-white"
             >
               <Plus size={12} />

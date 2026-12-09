@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { filterEventsByPreferredCommission } from '@/lib/commission-preferences'
-import { getSubjectVisibleEvents } from './event-adapters'
+import { getSubjectVisibleEvents, isUpcomingEvent } from './event-adapters'
 import type { YearPageCareer, YearPageYear } from './year-page-adapters'
 import {
   buildMobileYear,
@@ -9,9 +9,7 @@ import {
   buildYearDrawerYears,
   buildYearLatestApuntes,
   buildYearModalSubjects,
-  buildYearOverviewEvents,
   buildYearSidebarItems,
-  buildYearUpcomingEvents,
   getYearDisplayIndex,
 } from './year-page-adapters'
 
@@ -176,19 +174,12 @@ describe('year-page-adapters', () => {
     ])
   })
 
-  it('proyecta eventos de overview, calendario y próximos sin duplicar lógica', () => {
+  it('proyecta eventos de calendario con el título de la materia', () => {
     const year = makeYear()
 
-    expect(buildYearOverviewEvents(year.subjects).map((event) => event.titulo)).toEqual([
-      'Clase general (Cálculo)',
-      'Parcial (Cálculo)',
-    ])
     expect(buildYearCalendarEvents(year.subjects).map((event) => event.titulo)).toEqual([
       'Clase general · Cálculo',
       'Parcial · Cálculo',
-    ])
-    expect(buildYearUpcomingEvents(year.subjects, '2026-06-05').map((event) => event.id)).toEqual([
-      'commission-event',
     ])
   })
 
@@ -264,9 +255,19 @@ describe('shared year event projection', () => {
     expect(events[1]).not.toHaveProperty('tituloOriginal')
     expect(events[1]).not.toHaveProperty('subjectNombre')
     for (const day of ['2026-06-04', '2026-06-05', '2026-06-11']) {
-      expect(events.filter((event) => event.fecha >= day).map((event) => event.id)).toEqual(buildYearUpcomingEvents(year.subjects, day).map((event) => event.id))
+      expect(events.filter((event) => isUpcomingEvent(event, day)).map((event) => event.id)).toEqual(
+        events.filter((event) => event.fecha >= day).map((event) => event.id),
+      )
     }
-    const before = Buffer.byteLength(JSON.stringify({ overviewEvents: buildYearOverviewEvents(year.subjects), nextEvents: buildYearUpcomingEvents(year.subjects, '2026-06-04') }))
+    expect(events.filter((event) => isUpcomingEvent(event, '2026-06-05')).map((event) => event.id)).toEqual(['commission-event'])
+    // Legacy payload: a titled overview list plus a duplicated upcoming list with subjectNombre.
+    const legacy = {
+      overviewEvents: buildYearCalendarEvents(year.subjects),
+      nextEvents: events
+        .filter((event) => isUpcomingEvent(event, '2026-06-04'))
+        .map((event) => ({ ...event, subjectNombre: event.materiaNombre })),
+    }
+    const before = Buffer.byteLength(JSON.stringify(legacy))
     const after = Buffer.byteLength(JSON.stringify({ events }))
     expect(after).toBeLessThan(before / 2)
   })

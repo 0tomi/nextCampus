@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { getCareer, getPeriodos, getSubjectPageBySlug, getTiposEvento } from '@/lib/queries'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildSubjectHref } from '@/lib/routes'
 
 type SubjectRouteContextInput = {
   yearSlug: string

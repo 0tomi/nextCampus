@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { AdminControls } from './AdminControls'
 import { SubjectModal } from './SubjectModal'
@@ -12,6 +12,11 @@ import { deleteApunteAction } from '@/app/admin/actions/apuntes'
 import { deleteEvento } from '@/app/admin/actions/eventos'
 import type { ApunteFull } from './ApunteModal'
 import type { CommissionOption } from '@/lib/commission-preferences'
+import {
+  openAdminModal,
+  useAdminModalListeners,
+  type AdminModalWithoutPayload,
+} from '@/lib/admin-modal-events'
 
 interface TipoEvento {
   id: string
@@ -35,7 +40,7 @@ interface SubjectPageAdminOverlayProps {
 }
 
 interface AdminTriggerButtonProps {
-  action: 'upload-bank' | 'new-apunte' | 'new-event' | 'edit-subject' | 'new-commission'
+  action: Exclude<AdminModalWithoutPayload, 'edit-year' | 'delete-year'>
   className?: string
   children: React.ReactNode
 }
@@ -44,9 +49,7 @@ export function AdminTriggerButton({ action, className, children }: AdminTrigger
   return (
     <button
       type="button"
-      onClick={() => {
-        window.dispatchEvent(new CustomEvent(`open-admin-modal-${action}`))
-      }}
+      onClick={() => openAdminModal(action)}
       className={className}
     >
       {children}
@@ -73,36 +76,17 @@ export function SubjectPageAdminOverlay({
   const [uploadBankOpen, setUploadBankOpen] = useState(false)
   const [uploadBankKey, setUploadBankKey] = useState(0)
 
-  useEffect(() => {
-    const handleUploadBank = () => {
+  useAdminModalListeners({
+    'upload-bank': () => {
       setUploadBankOpen(true)
       setUploadBankKey((k) => k + 1)
-    }
-    const handleNewApunte = () => setNewApunteOpen(true)
-    const handleNewEvent = () => setNewEventOpen(true)
-    const handleNewCommission = () => setNewCommissionOpen(true)
-    const handleEditSubject = () => setEditSubjectOpen(true)
-    const handleEditApunte = (e: Event) => {
-      const { apunte } = (e as CustomEvent<{ apunte: ApunteFull }>).detail
-      setEditingApunte(apunte)
-    }
-
-    window.addEventListener('open-admin-modal-upload-bank', handleUploadBank)
-    window.addEventListener('open-admin-modal-new-apunte', handleNewApunte)
-    window.addEventListener('open-admin-modal-new-event', handleNewEvent)
-    window.addEventListener('open-admin-modal-new-commission', handleNewCommission)
-    window.addEventListener('open-admin-modal-edit-subject', handleEditSubject)
-    window.addEventListener('open-admin-modal-edit-apunte', handleEditApunte)
-
-    return () => {
-      window.removeEventListener('open-admin-modal-upload-bank', handleUploadBank)
-      window.removeEventListener('open-admin-modal-new-apunte', handleNewApunte)
-      window.removeEventListener('open-admin-modal-new-event', handleNewEvent)
-      window.removeEventListener('open-admin-modal-new-commission', handleNewCommission)
-      window.removeEventListener('open-admin-modal-edit-subject', handleEditSubject)
-      window.removeEventListener('open-admin-modal-edit-apunte', handleEditApunte)
-    }
-  }, [])
+    },
+    'new-apunte': () => setNewApunteOpen(true),
+    'new-event': () => setNewEventOpen(true),
+    'new-commission': () => setNewCommissionOpen(true),
+    'edit-subject': () => setEditSubjectOpen(true),
+    'edit-apunte': ({ apunte }) => setEditingApunte(apunte),
+  })
 
   return (
     <AdminControls yearId={yearId} yearSlug={yearSlug} noWrapper>

@@ -9,7 +9,7 @@ import {
   deleteSubjectStorage,
   listQuizBankContributionRevocations,
 } from '@/lib/storage'
-import { slugify, uniqueSlug } from '@/lib/slug'
+import { ensureUniqueSlug, slugify } from '@/lib/slug'
 import { AUDIT_ACTIONS, recordAudit } from '@/lib/audit'
 import { revokeContributionBatch } from '@/lib/contributions'
 import {
@@ -80,7 +80,7 @@ export async function createSubjectAction(
   })
   const takenSlugs = new Set(existingSlugs.map((s) => s.slug))
   const base = slugify(nombre)
-  const slug = uniqueSlug(base, takenSlugs)
+  const slug = ensureUniqueSlug(base, takenSlugs)
 
   // Crear materia + agenda general + comisión inicial + agenda específica en una transacción
   const subject = await prisma.$transaction(async (tx) => {
@@ -155,7 +155,7 @@ export async function createCommissionAction(
     })
     const takenSlugs = new Set(existingSlugs.map((item) => item.slug))
     const base = slugify(nombre)
-    const slug = uniqueSlug(base, takenSlugs)
+    const slug = ensureUniqueSlug(base, takenSlugs)
 
     const created = await tx.commission.create({
       data: {
@@ -231,7 +231,7 @@ export async function updateSubjectAction(
   })
   const takenSlugs = new Set(existingSlugs.map((s) => s.slug))
   const base = slugify(nombre)
-  const newSlug = uniqueSlug(base, takenSlugs)
+  const newSlug = ensureUniqueSlug(base, takenSlugs)
 
   await prisma.$transaction(async (tx) => {
     await tx.subject.update({

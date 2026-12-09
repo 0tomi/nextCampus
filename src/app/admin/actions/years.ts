@@ -7,7 +7,7 @@ import {
   deleteYearStorage,
   listQuizBankContributionRevocations,
 } from '@/lib/storage'
-import { uniqueSlug, yearSlugFromNumber } from '@/lib/slug'
+import { ensureUniqueSlug, yearSlugFromNumber } from '@/lib/slug'
 import { AUDIT_ACTIONS, recordAudit } from '@/lib/audit'
 import { revokeContributionBatch } from '@/lib/contributions'
 import { isReservedYearSlug, reservedYearSlugSet } from '@/lib/year-slugs'
@@ -78,7 +78,7 @@ export async function createYearAction(
     ...existingSlugs.map((y) => y.slug),
     ...reservedYearSlugSet(),
   ])
-  const slug = uniqueSlug(base, takenSlugs)
+  const slug = ensureUniqueSlug(base, takenSlugs)
 
   const year = await prisma.academicYear.create({
     data: {
@@ -151,7 +151,7 @@ export async function updateYearAction(
     ...existingSlugs.map((y) => y.slug),
     ...reservedYearSlugSet(),
   ])
-  const newSlug = uniqueSlug(base, takenSlugs)
+  const newSlug = ensureUniqueSlug(base, takenSlugs)
 
   await prisma.$transaction(async (tx) => {
     await tx.academicYear.update({

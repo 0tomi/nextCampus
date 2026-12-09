@@ -206,7 +206,7 @@ export function isOffensiveParticipantName(value: string): boolean {
   return OFFENSIVE_COMPACT_PATTERNS.some((pattern) => pattern.test(compact))
 }
 
-export type ParticipantNameValidation =
+type ParticipantNameValidation =
   | { ok: true; name: string; normalizedName: string }
   | { ok: false; error: string }
 

@@ -15,7 +15,7 @@ import {
   deletePeriodo,
   createCategoriaAction,
   type PeriodoActionState,
-} from '@/app/admin/actions'
+} from '@/app/admin/actions/periodos'
 import {
   PERIODO_TONES,
   PERIODO_TONE_BG,

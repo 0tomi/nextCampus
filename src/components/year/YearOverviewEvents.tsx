@@ -11,7 +11,7 @@ import {
   AdminTriggerButton,
   DeleteEventoButton,
 } from '@/components/admin/SubjectPageAdminOverlay'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildSubjectHref } from '@/lib/routes'
 import { formatEventDateTime } from '@/lib/utils'
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown'
 import { RelatedApunteLinks } from '@/components/events/RelatedApunteLinks'

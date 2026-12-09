@@ -3,10 +3,9 @@
 import { useMemo } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
-import { DashboardShell } from '@/components/shell/DashboardShell'
+import { AppShell, type CareerDrawerYear } from '@/components/shell/AppShell'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { EventCalendarAdmin } from '@/components/calendar/EventCalendarAdmin'
-import { MobileShell, type MobileShellDrawerYear } from '@/components/mobile/shell/MobileShell'
 import { MobileCalendar } from '@/components/mobile/calendar/MobileCalendar'
 import { InstallPWATopbarButton } from '@/components/pwa/InstallPWA'
 import {
@@ -59,7 +58,7 @@ interface YearCalendarViewProps {
       nombre: string
     }
   }
-  allYears: MobileShellDrawerYear[]
+  allYears: CareerDrawerYear[]
   sidebarItems: Array<{
     id: string
     href: string
@@ -115,7 +114,7 @@ export function YearCalendarView({
   return (
     <>
       <div className="hidden lg:block">
-        <DashboardShell
+        <AppShell
           topbar={
             <div className="flex items-center gap-4">
               <Link
@@ -159,17 +158,19 @@ export function YearCalendarView({
               subjects={subjects}
             />
           </section>
-        </DashboardShell>
+        </AppShell>
       </div>
 
       <div className="lg:hidden">
-        <MobileShell
-          title="Calendario"
-          subtitle={year.nombre}
-          onBack={`/${year.slug}`}
-          drawerYears={allYears}
-          careerName={year.career.nombre}
-          currentYearSlug={year.slug}
+        <AppShell
+          navigation={{
+            title: 'Calendario',
+            subtitle: year.nombre,
+            onBack: `/${year.slug}`,
+            drawerYears: allYears,
+            careerName: year.career.nombre,
+            currentYearSlug: year.slug,
+          }}
         >
           <div className="pt-4">
             <MobileCalendar
@@ -201,7 +202,7 @@ export function YearCalendarView({
               subjects={subjects}
             />
           </div>
-        </MobileShell>
+        </AppShell>
       </div>
     </>
   )

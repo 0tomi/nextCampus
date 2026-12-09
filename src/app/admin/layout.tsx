@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { getAdminUser } from '@/lib/auth'
-import { DashboardShell } from '@/components/shell/DashboardShell'
+import { AppShell } from '@/components/shell/AppShell'
 import { AdminSidebar } from './AdminSidebar'
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -13,8 +13,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   return (
-    <DashboardShell sidebar={<AdminSidebar />} mainClassName="p-6 sm:p-8">
+    <AppShell sidebar={<AdminSidebar />} mainClassName="p-6 sm:p-8">
       {children}
-    </DashboardShell>
+    </AppShell>
   )
 }

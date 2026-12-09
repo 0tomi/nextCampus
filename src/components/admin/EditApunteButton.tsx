@@ -2,6 +2,7 @@
 
 import { Pencil } from 'lucide-react'
 import type { ApunteFull } from './ApunteModal'
+import { openAdminModal } from '@/lib/admin-modal-events'
 
 interface EditApunteButtonProps {
   apunte: ApunteFull
@@ -11,14 +12,12 @@ interface EditApunteButtonProps {
 
 /**
  * Botón inline que abre ApunteModal en modo edición.
- * Dispara el CustomEvent 'open-admin-modal-edit-apunte' con el apunte como detail.
+ * Abre el modal 'edit-apunte' del bus de modales admin con el apunte como payload.
  * SubjectPageAdminOverlay escucha el evento y abre el modal con la data correcta.
  */
 export function EditApunteButton({ apunte }: EditApunteButtonProps) {
   const editApunte = () => {
-    window.dispatchEvent(
-      new CustomEvent('open-admin-modal-edit-apunte', { detail: { apunte } }),
-    )
+    openAdminModal('edit-apunte', { apunte })
   }
 
   return (

@@ -207,7 +207,7 @@ export function driveThumbnailUrl(parsed: DriveParsed, width = 1200): string {
   return u.toString()
 }
 
-export type DrivePreviewMode = 'embed' | 'thumbnail' | 'fallback'
+type DrivePreviewMode = 'embed' | 'thumbnail' | 'fallback'
 
 const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'avif'])
 const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'm4v'])

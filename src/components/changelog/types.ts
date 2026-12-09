@@ -1,4 +1,4 @@
-export type ChangelogAudienceView = 'PUBLIC' | 'AYUDANTE' | 'SUPERVISOR' | 'ADMIN'
+type ChangelogAudienceView = 'PUBLIC' | 'AYUDANTE' | 'SUPERVISOR' | 'ADMIN'
 
 export interface ChangelogEntryView {
   id: string

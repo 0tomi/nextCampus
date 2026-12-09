@@ -10,7 +10,7 @@ import {
   SubjectAdminRow,
   AddSubjectButton,
 } from '@/components/admin/HomeAdminOverlay'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildSubjectHref } from '@/lib/routes'
 import type { SubjectLinkDTO } from '@/lib/subjectLinks'
 
 interface CarouselYear {

@@ -4,20 +4,19 @@ import type {
   getLatestApuntesByYear,
   getYearBySlug,
 } from '@/lib/queries'
-import { buildSubjectHref } from '@/components/mobile/shared/subjectRoutes'
+import { buildSubjectHref } from '@/lib/routes'
 import {
   getSubjectVisibleEvents,
-  isUpcomingEvent,
   sortEventsByDateTime,
   toEventSummaryItems,
 } from './event-adapters'
 
 export type YearPageYear = NonNullable<Awaited<ReturnType<typeof getYearBySlug>>>
 export type YearPageCareer = Awaited<ReturnType<typeof getCareer>>
-export type YearPageCategorias = Awaited<ReturnType<typeof getCategoriasApunte>>
-export type YearPageSubject = YearPageYear['subjects'][number]
-export type YearPageEvent = YearPageSubject['agendas'][number]['eventos'][number]
-export type RawYearLatestApunte = Awaited<ReturnType<typeof getLatestApuntesByYear>>[number]
+type YearPageCategorias = Awaited<ReturnType<typeof getCategoriasApunte>>
+type YearPageSubject = YearPageYear['subjects'][number]
+type YearPageEvent = YearPageSubject['agendas'][number]['eventos'][number]
+type RawYearLatestApunte = Awaited<ReturnType<typeof getLatestApuntesByYear>>[number]
 
 export type YearLatestApunteItem = {
   id: string
@@ -152,10 +151,6 @@ function buildYearEventsWithTitle(
   )
 }
 
-export function buildYearOverviewEvents(subjects: readonly YearPageSubject[]) {
-  return buildYearEventsWithTitle(subjects, (event, subject) => `${event.titulo} (${subject.nombre})`)
-}
-
 export function buildYearCalendarEvents(subjects: readonly YearPageSubject[]) {
   return buildYearEventsWithTitle(subjects, (event, subject) => `${event.titulo} · ${subject.nombre}`)
 }
@@ -187,40 +182,6 @@ export function buildYearEventItems(subjects: readonly YearPageSubject[]) {
 }
 
 export type YearEventItem = ReturnType<typeof buildYearEventItems>[number]
-
-export function buildYearUpcomingEvents(
-  subjects: readonly YearPageSubject[],
-  todayKey: string,
-) {
-  return sortEventsByDateTime(
-    subjects.flatMap((subject) =>
-      getSubjectVisibleEvents(subject).flatMap((event) => {
-        if (!isUpcomingEvent(event, todayKey)) return []
-
-        return [
-          {
-            id: event.id,
-            titulo: event.titulo,
-            fecha: event.fecha,
-            hora: event.hora,
-            tipo: event.tipoEvento.nombre,
-            tipoId: event.tipoEventoId,
-            subjectId: subject.id,
-            subjectSlug: subject.slug,
-            subjectNombre: subject.nombre,
-            materiaNombre: subject.nombre,
-            descripcion: event.descripcion,
-            commissionId: event.commissionId,
-            commissionSlug: event.commission?.slug ?? null,
-            commissionNombre: event.commission?.nombre ?? null,
-            createdByUserId: event.createdByUserId,
-            apuntes: event.apuntes,
-          },
-        ]
-      }),
-    ),
-  )
-}
 
 export function buildMobileYear(year: YearPageYear) {
   return {

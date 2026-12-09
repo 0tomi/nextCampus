@@ -19,7 +19,7 @@ type AdminLoginKeyPair = {
   countKey: string
 }
 
-export type AdminLoginAttemptStatus =
+type AdminLoginAttemptStatus =
   | {
       allowed: true
       remaining: number
