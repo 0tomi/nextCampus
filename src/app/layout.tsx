@@ -6,6 +6,7 @@ import { getAdminClientSession } from '@/lib/auth'
 import { AdminSessionProvider } from '@/components/admin/AdminSessionProvider'
 import { PWARegister } from '@/components/pwa/PWARegister'
 import { Toaster } from '@/components/ui/Toaster'
+import { APP_NAME, APP_TAGLINE } from '@/lib/brand'
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -22,12 +23,12 @@ const sora = Sora({
 })
 
 export const metadata: Metadata = {
-  title: 'NextCampus — Campus Estudiantil',
+  title: `${APP_NAME} — ${APP_TAGLINE}`,
   description: 'Calendario, quiz y apuntes por asignatura',
-  applicationName: 'NextCampus',
+  applicationName: APP_NAME,
   appleWebApp: {
     capable: true,
-    title: 'NextCampus',
+    title: APP_NAME,
     statusBarStyle: 'black-translucent',
   },
   icons: {

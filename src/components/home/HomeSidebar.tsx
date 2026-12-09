@@ -45,51 +45,45 @@ export function HomeSidebar({ initialPrefs, years }: HomeSidebarProps) {
   )
 
   const items: SidebarItem[] = []
-  const isSubjectsView = totalVisibleSubjects < 10
+  const hasPreferences = effectivePrefs !== null
+  const showMySubjects = hasPreferences && totalVisibleSubjects > 0 && totalVisibleSubjects < 10
 
-  if (isSubjectsView) {
+  if (showMySubjects) {
+    items.push({ id: 'header-my-subjects', href: '#', label: 'Mis materias', badge: null, isHeader: true })
+
     yearsWithFilteredSubjects.forEach((y) => {
-      if (y.subjects.length === 0) return
-      
-      items.push({
-        id: `header-${y.id}`,
-        href: '#',
-        label: y.nombre,
-        badge: null,
-        isHeader: true,
-      })
-
-      y.subjects.forEach((subject, subjectIndex) => {
-        const colors = getYearColorClasses({ slug: y.slug, color: y.color })
+      const colors = getYearColorClasses({ slug: y.slug, color: y.color })
+      y.subjects.forEach((subject) => {
         items.push({
           id: subject.id,
           href: `/${y.slug}/${subject.slug}`,
           label: subject.nombre,
-          badge: String(subjectIndex + 1),
+          // El número del badge es el del año: identifica a qué año pertenece cada materia.
+          badge: String(y.originalIndex + 1),
+          meta: y.nombre,
           badgeClassName: colors.progressClassName + ' text-white',
           badgeStyle: colors.style,
         })
       })
     })
-  } else {
-    yearsWithFilteredSubjects.forEach((y) => {
-      const colors = getYearColorClasses({ slug: y.slug, color: y.color })
-      items.push({
-        id: y.id,
-        href: `/${y.slug}`,
-        label: y.nombre,
-        badge: String(y.originalIndex + 1),
-        meta: `${y.subjects.length} ${y.subjects.length === 1 ? 'materia' : 'materias'}`,
-        badgeClassName: colors.progressClassName + ' text-white',
-        badgeStyle: colors.style,
-      })
-    })
   }
 
+  // Los años académicos quedan siempre a mano, aunque el inicio esté personalizado.
+  items.push({ id: 'header-years', href: '#', label: 'Años académicos', badge: null, isHeader: true })
+  years.forEach((y, index) => {
+    const colors = getYearColorClasses({ slug: y.slug, color: y.color })
+    items.push({
+      id: y.id,
+      href: `/${y.slug}`,
+      label: y.nombre,
+      badge: String(index + 1),
+      meta: `${y.subjects.length} ${y.subjects.length === 1 ? 'materia' : 'materias'}`,
+      badgeClassName: colors.progressClassName + ' text-white',
+      badgeStyle: colors.style,
+    })
+  })
+
   return (
-    <Sidebar
-      secondaryEyebrow={isSubjectsView ? 'MATERIAS' : 'AÑOS ACADÉMICOS'}
-      items={items}
-    />
+    <Sidebar items={items} />
   )
 }
