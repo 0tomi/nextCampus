@@ -9,7 +9,7 @@ import {
   buildSubjectHref,
   buildSubjectQuizHref,
 } from '@/components/mobile/shared/subjectRoutes'
-import { QuizRunner } from './QuizRunner'
+import { QuizRunnerClient } from '@/components/quiz/QuizRunnerClient'
 
 export const metadata: Metadata = {
   title: 'Quiz | NextCampus',
@@ -72,7 +72,7 @@ export default async function QuizPage({
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <QuizRunner
+        <QuizRunnerClient
           subjectSlug={subject.slug}
           subjectNombre={subject.nombre}
           bancos={bancos}
